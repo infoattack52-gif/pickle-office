@@ -664,6 +664,14 @@ function fitText(text, fs, maxW){
   return (out || src.slice(0, 1)) + '…';
 }
 
+/* 지도가 작게 그려질수록(모바일) 말풍선 글자를 viewBox 단위로 키워 화면에서 읽히게 */
+function mapScaleFactor(){
+  const el = $('#officeMap');
+  const w = el ? el.getBoundingClientRect().width : 720;
+  if (!w) return 1;
+  return clamp(w / 720, 0.35, 1.2);
+}
+
 function measureBubbleText(el, text, maxW){
   const src = String(text || '');
   el.textContent = src;
@@ -697,8 +705,9 @@ function updateBubble(n){
 
   n.bubbleText = info.text || '';
   const unit = Number(settings.bubble) || 1;
-  const fs = 11.5 * unit;
-  const maxW = 116 * Math.min(1.3, Math.max(0.85, unit));
+  const sc = mapScaleFactor();
+  const fs = Math.min(17, Math.max(11.5, 8 / sc)) * unit;
+  const maxW = (116 + (fs / unit - 11.5) * 4) * Math.min(1.3, Math.max(0.85, unit));
   n.btext.setAttribute('font-size', String(fs.toFixed(1)));
   const fit = measureBubbleText(n.btext, n.bubbleText, maxW - 12 * unit);
   n.btext.textContent = fit.text;
@@ -1633,6 +1642,15 @@ function wireEvents(){
   $('#tmSave')?.addEventListener('click', async () => {
     await createTask($('#tmTitle').value, $('#tmOwner').value, $('#tmStatus').value);
     tmClose();
+  });
+
+  /* 화면 폭이 바뀌면 말풍선 크기 다시 계산 */
+  let lastW = 0;
+  window.addEventListener('resize', () => {
+    const w = Math.round(window.innerWidth);
+    if (w === lastW) return;
+    lastW = w;
+    mapLayer.nodes.forEach(n => updateBubble(n));
   });
 
   /* 첫 사용자 동작에서 오디오 준비 */
