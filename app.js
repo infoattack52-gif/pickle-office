@@ -38,13 +38,13 @@ const ROOM_NAMES = { meeting:'회의실', desk:'작업실', lounge:'라운지', 
 
 /* 캐릭터가 돌아다닐 수 있는 구역 경계 (viewBox 720x400 기준) */
 const ROOM_BOUNDS = {
-  meeting: { x1: 46,  y1: 106, x2: 232, y2: 164 },
+  meeting: { x1: 52,  y1: 96,  x2: 246, y2: 160 },
   desk:    { x1: 316, y1: 104, x2: 646, y2: 164 },
   lounge:  { x1: 72,  y1: 282, x2: 300, y2: 340 },
   cafe:    { x1: 432, y1: 282, x2: 656, y2: 340 },
 };
 const SLOTS = {
-  meeting: [ {x:74,y:110}, {x:198,y:110}, {x:74,y:158}, {x:198,y:158}, {x:46,y:134}, {x:228,y:134} ],
+  meeting: [ {x:70,y:100}, {x:156,y:100}, {x:240,y:100}, {x:70,y:158}, {x:156,y:158}, {x:240,y:158} ],
   desk:    [ {x:330,y:118}, {x:420,y:118}, {x:510,y:118}, {x:600,y:118}, {x:330,y:158}, {x:420,y:158}, {x:510,y:158}, {x:600,y:158} ],
   lounge:  [ {x:98,y:292}, {x:182,y:292}, {x:266,y:292}, {x:98,y:336}, {x:182,y:336}, {x:266,y:336} ],
   cafe:    [ {x:454,y:292}, {x:538,y:292}, {x:622,y:292}, {x:454,y:336}, {x:538,y:336}, {x:622,y:336} ],
@@ -448,6 +448,11 @@ function isAway(m){
   return !!seen && (Date.now() - seen > STALE_MS);
 }
 
+function shortName(name){
+  const n = String(name || '').replace(/\s*비서$/, '').trim();
+  return n.length > 5 ? n.slice(0, 5) + '…' : n;
+}
+
 function slotFor(room, idx){
   const slots = SLOTS[room] || SLOTS.desk;
   if (idx < slots.length) return slots[idx];
@@ -539,13 +544,22 @@ function syncPeople(){
       /* 사람 모양 갱신 */
       n.avatar.setAttribute('fill', m.color || '#e5dcec');
       n.emoji.textContent = m.emoji || '🙂';
-      n.label.textContent = m.name || '이름없음';
       const waiting = /대기|초대/.test(m.status || '');
       n.presence.setAttribute('fill', waiting ? '#e8a33d' : '#57b894');
       n.g.setAttribute('aria-label', `${m.name || ''} ${m.handle || ''} ${m.status || ''} ${ROOM_NAMES[room]}`);
       n.g.classList.toggle('is-selected', m.id === selectedId);
       n.g.classList.toggle('away', isAway(m) && !isResting(m));
-      n.g.classList.toggle('compact', people.length > 3);
+      const compact = people.length > 3;
+      n.g.classList.toggle('compact', compact);
+      const R = compact ? 17 : 20;
+      n.avatar.setAttribute('r', String(R));
+      n.ring.setAttribute('r', String(R + 6));
+      n.emoji.setAttribute('font-size', String(compact ? 15 : 17));
+      n.presence.setAttribute('cx', String(R - 6));
+      n.presence.setAttribute('cy', String(-(R - 6)));
+      n.presence.setAttribute('r', String(compact ? 4 : 4.5));
+      n.label.setAttribute('y', String(compact ? 32 : 36));
+      n.label.textContent = compact ? shortName(m.name) : (m.name || '이름없음');
 
       /* 자리 잡기 / 구역 이동 */
       if (!n.placed){

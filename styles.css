@@ -349,7 +349,7 @@ body{
 #peopleLayer .person:focus-visible .avatar-ring{opacity:1}
 #peopleLayer .person.is-selected .avatar-ring{opacity:1;stroke-dasharray:none;stroke-width:3}
 .avatar-emoji{text-anchor:middle;pointer-events:none;font-size:17px}
-#peopleLayer .person.compact .person-label{font-size:calc(13.5px + (var(--fs-unit) - 1) * 6px)}
+#peopleLayer .person.compact .person-label{font-size:calc(12px + (var(--fs-unit) - 1) * 6px)}
 .presence{transition:fill .2s}
 .person.away .avatar{opacity:.72}
 
