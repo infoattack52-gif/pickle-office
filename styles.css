@@ -114,11 +114,11 @@ body{
 /* ---------- 오피스 맵 ---------- */
 .map-wrap{width:100%;border-radius:16px;overflow:hidden;background:#fbf4ea}
 #officeMap{display:block;width:100%;height:auto;max-height:var(--map-max-h)}
-.room-label{font-size:calc(20px * var(--fs-unit));font-weight:800;fill:#7b6d85;letter-spacing:.4px}
+.room-label{font-size:calc(20px + (var(--fs-unit) - 1) * 8px);font-weight:800;fill:#7b6d85;letter-spacing:.4px}
 #peopleLayer .person{cursor:pointer}
 #peopleLayer .person:hover .avatar-ring{opacity:1}
 .avatar-ring{opacity:0;transition:opacity .15s}
-.person-label{font-size:calc(15px * var(--fs-unit));font-weight:800;fill:#3d3548;text-anchor:middle;paint-order:stroke;stroke:rgba(255,255,255,.95);stroke-width:3.2px;stroke-linejoin:round}
+.person-label{font-size:calc(15px + (var(--fs-unit) - 1) * 7px);font-weight:800;fill:#3d3548;text-anchor:middle;paint-order:stroke;stroke:rgba(255,255,255,.95);stroke-width:3.2px;stroke-linejoin:round}
 .person-handle{font-size:calc(10.5px * var(--fs-unit));fill:#827591;text-anchor:middle}
 .bubble-box{rx:10}
 .bubble-text{fill:#4b3e5a;text-anchor:middle}
@@ -335,8 +335,8 @@ body{
   .task-form .btn-primary{width:100%}
   .card{padding:13px}
   .brand-text h1{font-size:calc(17px * var(--fs-unit))}
-  .room-label{font-size:calc(24px * var(--fs-unit))}
-  .person-label{font-size:calc(16px * var(--fs-unit))}
+  .room-label{font-size:calc(24px + (var(--fs-unit) - 1) * 8px)}
+  .person-label{font-size:calc(16px + (var(--fs-unit) - 1) * 7px)}
   .person-handle{font-size:calc(11.5px * var(--fs-unit))}
 }
 
@@ -349,7 +349,7 @@ body{
 #peopleLayer .person:focus-visible .avatar-ring{opacity:1}
 #peopleLayer .person.is-selected .avatar-ring{opacity:1;stroke-dasharray:none;stroke-width:3}
 .avatar-emoji{text-anchor:middle;pointer-events:none;font-size:17px}
-#peopleLayer .person.compact .person-label{font-size:calc(13.5px * var(--fs-unit))}
+#peopleLayer .person.compact .person-label{font-size:calc(13.5px + (var(--fs-unit) - 1) * 6px)}
 .presence{transition:fill .2s}
 .person.away .avatar{opacity:.72}
 

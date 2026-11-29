@@ -38,14 +38,14 @@ const ROOM_NAMES = { meeting:'회의실', desk:'작업실', lounge:'라운지', 
 
 /* 캐릭터가 돌아다닐 수 있는 구역 경계 (viewBox 720x400 기준) */
 const ROOM_BOUNDS = {
-  meeting: { x1: 46,  y1: 106, x2: 232, y2: 174 },
-  desk:    { x1: 316, y1: 104, x2: 646, y2: 172 },
+  meeting: { x1: 46,  y1: 106, x2: 232, y2: 164 },
+  desk:    { x1: 316, y1: 104, x2: 646, y2: 164 },
   lounge:  { x1: 72,  y1: 282, x2: 300, y2: 340 },
   cafe:    { x1: 432, y1: 282, x2: 656, y2: 340 },
 };
 const SLOTS = {
-  meeting: [ {x:78,y:112}, {x:194,y:112}, {x:78,y:168}, {x:194,y:168}, {x:44,y:140}, {x:228,y:140} ],
-  desk:    [ {x:330,y:120}, {x:420,y:120}, {x:510,y:120}, {x:600,y:120}, {x:330,y:164}, {x:420,y:164}, {x:510,y:164}, {x:600,y:164} ],
+  meeting: [ {x:74,y:110}, {x:198,y:110}, {x:74,y:158}, {x:198,y:158}, {x:46,y:134}, {x:228,y:134} ],
+  desk:    [ {x:330,y:118}, {x:420,y:118}, {x:510,y:118}, {x:600,y:118}, {x:330,y:158}, {x:420,y:158}, {x:510,y:158}, {x:600,y:158} ],
   lounge:  [ {x:98,y:292}, {x:182,y:292}, {x:266,y:292}, {x:98,y:336}, {x:182,y:336}, {x:266,y:336} ],
   cafe:    [ {x:454,y:292}, {x:538,y:292}, {x:622,y:292}, {x:454,y:336}, {x:538,y:336}, {x:622,y:336} ],
 };
@@ -565,8 +565,10 @@ function syncPeople(){
   Array.from(mapLayer.nodes.keys()).forEach(id => { if (!alive.has(id)) removeNode(id); });
 }
 
-function walkTo(n, x, y){
-  const b = ROOM_BOUNDS[n.room] || ROOM_BOUNDS.desk;
+/* 이전 이름 호환 */
+function renderPeople(){ syncPeople(); }
+
+function walkTo(n, x, y){  const b = ROOM_BOUNDS[n.room] || ROOM_BOUNDS.desk;
   n.tx = clamp(x, b.x1, b.x2);
   n.ty = clamp(y, b.y1, b.y2);
   if (!settings.move){
