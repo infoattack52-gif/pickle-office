@@ -93,7 +93,7 @@ let fileFilter = 'all';
 let sending = false;
 let staged = [];               // 전송 대기 첨부
 const knownMsgIds = new Set(); // 알림음용
-let soundArmed = false;
+let lastChatCount = 0;
 
 /* ---------- 유틸 ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -1019,10 +1019,12 @@ function renderChat(){
 
   if (!items.length){
     log.innerHTML = `<div class="empty">첫 메시지를 남겨 보세요. 예: <b>@이브</b> 오늘 할 일 정리해줘</div>`;
+    lastChatCount = 0;
     return;
   }
 
   const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 120;
+  const grew = items.length !== lastChatCount;
 
   log.innerHTML = items.map(m => {
     const mem = memberByHandle(m.from);
@@ -1053,7 +1055,8 @@ function renderChat(){
     });
   });
 
-  if (settings.autoScroll && (nearBottom || items.length)) log.scrollTop = log.scrollHeight;
+  if (settings.autoScroll && (nearBottom || grew)) log.scrollTop = log.scrollHeight;
+  lastChatCount = items.length;
 }
 
 /* =========================================================
