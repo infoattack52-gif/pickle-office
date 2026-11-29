@@ -108,6 +108,7 @@ def main():
     print("PUT rooms/main/drive ->", put("rooms/main/drive", drive))
     for k, v in files.items():
         print("PUT rooms/main/files/%s -> %s" % (k, put("rooms/main/files/" + k, v)))
+        print("PUT rooms/main/drive/files/%s -> %s" % (k, put("rooms/main/drive/files/" + k, v)))
     with urllib.request.urlopen(f"{DB}/rooms/main/drive.json") as r:
         got = json.load(r)
     print("readback projects:", list(got.get("projects", {}).keys()))

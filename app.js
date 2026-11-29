@@ -1337,6 +1337,13 @@ function dataUrlToFile(a){
   }catch(e){ return null; }
 }
 
+/* 드라이브 파일 메타를 파일함(rooms/main/files)과 가벼운 목록(rooms/main/drive/files)에 함께 남긴다 */
+async function registerDriveFile(att, msgId){
+  await apiPut(`${ROOM}/files/${att.id}`, { ...att, msgId });
+  try{ await apiPut(`${ROOM}/drive/files/${att.id}`, { ...att, msgId }); }
+  catch(e){ console.warn('[drive index]', e); }
+}
+
 /* ---------- ☁️ 파일함에서 드라이브로 올리기 (모달) ---------- */
 function renderDuProjects(){
   const sel = $('#duProject');
@@ -1434,7 +1441,7 @@ async function runDriveUpload(){
       });
       const att = driveAttachment(meta, target, Date.now());
       uploaded.push(att);
-      await apiPut(`${ROOM}/files/${att.id}`, { ...att, msgId });
+      await registerDriveFile(att, msgId);
     }
 
     if (uploaded.length){
@@ -1596,7 +1603,26 @@ function collectFiles(){
     if (!a || !a.id || seen.has(a.id)) return;
     seen.set(a.id, a);
   });
-  return Array.from(seen.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+  Object.values((state.drive && state.drive.files) || {}).forEach(a => {
+    if (!a || !a.id || seen.has(a.id)) return;
+    seen.set(a.id, a);
+  });
+
+  /* 같은 파일이 웹 파일함(base64)과 드라이브에 같이 있으면 드라이브 것만 보여 준다 */
+  const byNameSize = new Map();
+  const out = [];
+  Array.from(seen.values())
+    .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0))
+    .forEach(a => {
+      const key = `${String(a.name || '')}|${Number(a.size) || 0}`;
+      const prev = byNameSize.get(key);
+      if (!prev){ byNameSize.set(key, a); out.push(a); return; }
+      if (!isDriveAtt(prev) && isDriveAtt(a)){
+        byNameSize.set(key, a);
+        out[out.indexOf(prev)] = a;
+      }
+    });
+  return out.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
 }
 
 function renderFileBox(){
@@ -1906,7 +1932,7 @@ async function sendMessage(text){
           });
           const att = driveAttachment(meta, target, ts, a.id);
           outAtts.push(att);
-          await apiPut(`${ROOM}/files/${att.id}`, { ...att, msgId: id });
+          await registerDriveFile(att, id);
         }catch(err){
           console.warn('[drive upload]', err);
           failedIds.push(a.id);
