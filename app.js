@@ -473,8 +473,7 @@ function ensureNode(m){
     <circle class="avatar" r="20" stroke="#ffffff" stroke-width="2.5"/>
     <text class="avatar-emoji" y="6">🙂</text>
     <circle class="presence" cx="14" cy="-14" r="4.5" stroke="#ffffff" stroke-width="2"/>
-    <text class="person-label" y="38"></text>
-    <text class="person-handle" y="50"></text>`;
+    <text class="person-label" y="36"></text>`;
   const b = document.createElementNS(NS, 'g');
   b.setAttribute('class', 'bubble');
   b.innerHTML = `<rect class="bubble-box" rx="11" ry="11"/><path class="bubble-tail"/><text class="bubble-text" text-anchor="middle"></text>`;
@@ -489,7 +488,6 @@ function ensureNode(m){
     emoji: g.querySelector('.avatar-emoji'),
     presence: g.querySelector('.presence'),
     label: g.querySelector('.person-label'),
-    handleEl: g.querySelector('.person-handle'),
     box: b.querySelector('.bubble-box'),
     tail: b.querySelector('.bubble-tail'),
     btext: b.querySelector('.bubble-text'),
@@ -542,7 +540,6 @@ function syncPeople(){
       n.avatar.setAttribute('fill', m.color || '#e5dcec');
       n.emoji.textContent = m.emoji || '🙂';
       n.label.textContent = m.name || '이름없음';
-      n.handleEl.textContent = m.handle || '';
       const waiting = /대기|초대/.test(m.status || '');
       n.presence.setAttribute('fill', waiting ? '#e8a33d' : '#57b894');
       n.g.setAttribute('aria-label', `${m.name || ''} ${m.handle || ''} ${m.status || ''} ${ROOM_NAMES[room]}`);
@@ -699,7 +696,7 @@ function updateBubble(n){
   n.bubbleText = info.text || '';
   const unit = Number(settings.bubble) || 1;
   const fs = 11.5 * unit;
-  const maxW = 124 * Math.min(1.3, Math.max(0.85, unit));
+  const maxW = 116 * Math.min(1.3, Math.max(0.85, unit));
   n.btext.setAttribute('font-size', String(fs.toFixed(1)));
   const fit = measureBubbleText(n.btext, n.bubbleText, maxW - 12 * unit);
   n.btext.textContent = fit.text;
@@ -716,9 +713,9 @@ function layoutBubble(n){
   const h = n.bubbleH || (11.5 * unit + 10 * unit);
   const lift = n.lift || 0;
 
-  let above = (n.y - lift) >= 122;
-  let top = above ? (n.y - lift - 28 - h) : (n.y + 54);
-  if (top < 5){ above = false; top = n.y + 54; }
+  const aboveTop = n.y - 24 - h - lift;
+  const above = aboveTop >= 5;
+  let top = above ? aboveTop : (n.y + 44);
   if (top + h > 394) top = Math.max(5, 394 - h);
 
   const bx = clamp(n.x - w / 2, 5, 715 - w);

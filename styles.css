@@ -118,7 +118,7 @@ body{
 #peopleLayer .person{cursor:pointer}
 #peopleLayer .person:hover .avatar-ring{opacity:1}
 .avatar-ring{opacity:0;transition:opacity .15s}
-.person-label{font-size:calc(15px * var(--fs-unit));font-weight:800;fill:#3d3548;text-anchor:middle}
+.person-label{font-size:calc(15px * var(--fs-unit));font-weight:800;fill:#3d3548;text-anchor:middle;paint-order:stroke;stroke:rgba(255,255,255,.95);stroke-width:3.2px;stroke-linejoin:round}
 .person-handle{font-size:calc(10.5px * var(--fs-unit));fill:#827591;text-anchor:middle}
 .bubble-box{rx:10}
 .bubble-text{fill:#4b3e5a;text-anchor:middle}
@@ -349,8 +349,7 @@ body{
 #peopleLayer .person:focus-visible .avatar-ring{opacity:1}
 #peopleLayer .person.is-selected .avatar-ring{opacity:1;stroke-dasharray:none;stroke-width:3}
 .avatar-emoji{text-anchor:middle;pointer-events:none;font-size:17px}
-#peopleLayer .person.compact .person-handle{display:none}
-#peopleLayer .person.compact .person-label{font-size:calc(13px * var(--fs-unit))}
+#peopleLayer .person.compact .person-label{font-size:calc(13.5px * var(--fs-unit))}
 .presence{transition:fill .2s}
 .person.away .avatar{opacity:.72}
 
