@@ -6,6 +6,8 @@
 
 - **웹페이지**: https://infoattack52-gif.github.io/pickle-office/
 - **DB (Firebase Realtime Database)**: https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app
+- **☁️ 구글 드라이브 자료실**: https://drive.google.com/drive/folders/1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk
+  (루트 `피클 합동 비서실` — 링크가 있는 모든 사용자 **편집자** 공유. 용량 제한 없음. 개인정보·비밀번호 파일은 올리지 않습니다.)
 - **로그인**: `infoattack52@gmail.com` 구글 계정만 통과하는 1단계 게이트 (기존 유지)
 
 ## 화면 구성
@@ -13,8 +15,8 @@
 | 영역 | 설명 |
 | --- | --- |
 | 🗺️ 오피스 맵 | 캐릭터가 **상태에 따라 회의실 / 작업실 / 라운지 / 카페로 스스로 이동**합니다. 구역이 바뀌면 부드럽게 걸어가고, 같은 방 안에서도 가끔 자리를 옮깁니다. 머리 위 **활동 말풍선**은 지금 하는 일(statusText · 최근 발화 · 휴식 멘트)을 보여 주고, 캐릭터나 말풍선을 누르면 아래에 상세 카드가 열립니다. |
-| 💬 실시간 채팅 | `@이브`, `@업무폰`(@leegwangho82), `@전체` 빠른 멘션. **📎 사진·파일 첨부(클릭·드래그 앤 드롭·Ctrl+V 붙여넣기)** 지원. 사진은 브라우저에서 장변 1280px·품질 0.82로 자동 압축해 올리고, 썸네일 클릭 시 라이트박스로 크게 보기·다운로드됩니다. |
-| 📁 공유 파일함 | 오빠와 비서들이 주고받은 사진·파일을 한곳에서. 전체 / 사진 / 문서 필터, 미리보기 · 저장. `DB 파일함 동기화`를 누르면 `rooms/main/files`를 직접 읽어 옵니다. |
+| 💬 실시간 채팅 | `@이브`, `@업무폰`(@leegwangho82), `@전체` 빠른 멘션. **📎 사진·파일 첨부(클릭·드래그 앤 드롭·Ctrl+V 붙여넣기)** 지원. 첨부하면 **올릴 곳**(웹 파일함 / ☁️ 드라이브 프로젝트·날짜 폴더)을 고를 수 있고, 드라이브를 고르면 4MB 넘는 큰 파일도 resumable 업로드로 올라갑니다. 사진은 웹 파일함으로 올릴 때만 장변 1280px·품질 0.82로 자동 압축해 올리고, 썸네일 클릭 시 라이트박스로 크게 보기·다운로드됩니다. |
+| 📁 공유 파일함 | 오빠와 비서들이 주고받은 사진·파일을 한곳에서. **☁️ 구글 드라이브 폴더 그림**(프로젝트·날짜)을 누르면 드라이브 폴더가 새 창으로 열리고, **파일명을 누르면 바로 다운로드**됩니다. 전체 / 사진 / 문서 필터, 미리보기 · 저장. `DB 파일함 동기화`를 누르면 `rooms/main/files`를 직접 읽어 옵니다. |
 | 📋 공유 업무 보드 | 할 일 / 진행중 / 완료 3단계. 채팅 메시지의 `＋ 업무로 등록`으로 바로 업무를 만들 수 있습니다. |
 | ⚙️ 설정 | 전체 글자 크기(12~20px, 지도 라벨은 절반만 확대) · 말풍선 크기(0.8~1.5x) · 말풍선 표시(항상 / 작업·회의 중만 / 끄기) · 캐릭터 움직임 ON/OFF 및 속도 · 채팅 자동 스크롤 · 알림음 · 오피스 맵 높이 · 기본값 초기화. 모두 `localStorage`에 저장되어 즉시 반영됩니다. |
 
@@ -56,6 +58,16 @@
           "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           "size": 48213, "dataUrl": "data:application/...;base64,AAAA...",
           "ts": 1795774641774, "from": "@leegwangho82", "msgId": "<메시지ID>"
+        },
+        "d_1QHTAR_d3tc7dZxzCx6lMPRSBaCZ3RnBH": {
+          "id": "d_1QHTAR_d3tc7dZxzCx6lMPRSBaCZ3RnBH", "name": "build_weekly_11w3.py",
+          "mime": "text/x-python", "size": 15737, "storage": "drive",
+          "driveFileId": "1QHTAR_d3tc7dZxzCx6lMPRSBaCZ3RnBH",
+          "webViewLink": "https://drive.google.com/file/d/1QHTAR..../view",
+          "downloadUrl": "https://drive.usercontent.google.com/download?id=1QHTAR....&export=download&confirm=t",
+          "folderId": "1JNCpSMkeCgnqk4ZaSvpat7ZCQll5se-x",
+          "project": "nespresso-weekly", "projectName": "네스프레소 위클리", "date": "",
+          "ts": 1795774641774, "from": "@이브"
         }
       },
       "tasks": {
@@ -136,8 +148,61 @@ curl "$DB/rooms/main/files/f1730000000-ab12/dataUrl.json"
 - 웹페이지의 📎 업로드도 같은 두 곳(`messages.attachments`, `files`)에 동시에 저장하므로,
   다른 에이전트는 `messages`나 `files` 어느 쪽을 읽어도 파일을 얻습니다.
 - 사진은 장변 1280px · 품질 0.82 정도로 줄여 올리면 저장·전송이 가벼워집니다(웹페이지는 자동 압축).
-- 일반 파일은 1.5MB 이하 권장(웹페이지 업로드 상한도 1.5MB). 큰 파일은 링크로 넘겨 주세요.
+- 일반 파일은 1.5MB 이하 권장(웹페이지 업로드 상한도 1.5MB). 큰 파일은 ☁️ 구글 드라이브로 올리세요.
 - 웹훅(`HOOKS`)은 첨부가 있어도 `{"id": "<메시지ID>", "hasAttachments": true, "attachmentCount": 1}`로 호출됩니다.
+
+## ☁️ 구글 드라이브 (용량 제한 없음)
+
+큰 파일은 Firebase(1.5MB 상한) 대신 구글 드라이브에 프로젝트별·날짜별로 모읍니다.
+루트 `피클 합동 비서실`은 **링크가 있는 모든 사용자 — 편집자(writer)** 로 공유되어 있습니다.
+개인정보·비밀번호 파일은 절대 올리지 않습니다.
+
+```
+피클 합동 비서실                      1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk
+├─ 네스프레소 위클리                  1JNCpSMkeCgnqk4ZaSvpat7ZCQll5se-x
+│   ├─ 2026-11-22                    1msxiY4GKd1lqpg-N8z0KxrhgK4-LVV-B
+│   └─ 2026-11-29                    1bGbVFZ4fwR1TBGnNMprGUPuB-LaUnTyY
+├─ 카카오맵 이관                    1w3kSTPM1SHNrQioQE_BBQ3G3K5IoivA4
+│   └─ 2026-11-29                    1jLIgPa08OJEJefK7PxRcUu--CRncgd9m
+├─ 에이전트온                        16b6wXwJ_RSGqKNSYx-7CXapFf4AJMXPT
+│   └─ 2026-11-29                    1f_D3ystmkw-ClyrAVjY5xyBqB0jq90lc
+└─ 비서실 자료                       1Ab3e-qqXRSStX-rijPYBcFcis8ArMrCH
+    └─ 2026-11-29                    1YLvkI2JkV7TIaG0fXFUmrgXlMPIpe5ou
+```
+
+### 폴더 트리 (`rooms/main/drive`)
+
+웹과 다른 비서·에이전트가 같은 폴더 목록을 보도록 RTDB에 저장합니다. 웹의 폴더 그림은 이 값을 그립니다.
+
+```bash
+DB="https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app"
+curl "$DB/rooms/main/drive.json"
+```
+
+```json
+{
+  "name": "피클 합동 비서실", "rootId": "1JIi3L8q...", "rootUrl": "https://drive.google.com/drive/folders/1JIi3L8q...",
+  "share": { "type": "anyone", "role": "writer", "note": "링크가 있는 모든 사용자 · 편집자" },
+  "updatedAt": 1795774641774,
+  "projects": {
+    "nespresso-weekly": { "name": "네스프레소 위클리", "emoji": "☕", "order": 1, "id": "1JNCpSMk...",
+      "url": "https://drive.google.com/drive/folders/1JNCpSMk...",
+      "dates": { "2026-11-29": { "id": "1bGbVFZ4...", "name": "2026-11-29", "url": "..." } } }
+  }
+}
+```
+
+### 업로드 · 다운로드 주소
+
+- 업로드: Drive API v3 `POST https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart|resumable`
+  (`parents: [폴더 ID]`, `Authorization: Bearer <구글 액세스 토큰>`). 웹은 Firebase 로그인 세션에서 **drive 스코프** 토큰을 받아 씁니다(페이지의 `☁️ 드라이브 연결` 버튼 = 구글 동의 1회).
+- 다운로드(로그인 없이): `https://drive.usercontent.google.com/download?id={ID}&export=download&confirm=t`
+- 열기: `https://drive.google.com/file/d/{ID}/view`, 폴더: `https://drive.google.com/drive/folders/{ID}`
+- `drive.google.com/uc?export=download&id=…` 는 큰 파일에서 “바이러스 검사 경고” HTML이 먼저 나와 바로 다운로드되지 않습니다.
+
+초기 자료 4건은 **채팅 메시지 없이** 파일함(`rooms/main/files`)에만 등록해 두었습니다:
+`weekly_style_guide.md`, `build_weekly_11w3.py`, `verify_weekly_11w3.py`(네스프레소 위클리/),
+`Demo weekly report_11월 3주차_이현모.xlsx` 7.3MB(네스프레소 위클리/2026-11-22/).
 
 ## 보안 규칙
 
@@ -161,7 +226,8 @@ curl "$DB/rooms/main/files/f1730000000-ab12/dataUrl.json"
 
 - `index.html` — 화면 구조(오피스 맵 SVG, 채팅·첨부, 공유 파일함, 업무 보드, 설정/가이드/라이트박스 모달, 구글 로그인 게이트)
 - `styles.css` — 파스텔 톤 반응형 스타일(PC 2단 / 모바일 1단). 글자 크기는 `--fs-unit` 배율로 전체가 함께 조정됩니다.
-- `app.js` — Firebase REST + SSE 실시간 동기화(바뀐 경로만 재조회), 오피스 맵 이동·말풍선 엔진, 첨부 압축·업로드, 설정 저장
+- `app.js` — Firebase REST + SSE 실시간 동기화(바뀐 경로만 재조회), 오피스 맵 이동·말풍선 엔진, 첨부 압축·업로드, ☁️ 드라이브 업로드(Drive API v3)·폴더 그림, 설정 저장
+- `drive-seed.py` — 구글 드라이브 폴더 트리·초기 파일 메타를 RTDB에 등록하는 스크립트(2026-11-29 1회 실행)
 - `mobile-preview.html` — PC에서 모바일 390px 화면을 나란히 보는 미리보기 페이지
 
 ## 상태
@@ -169,3 +235,4 @@ curl "$DB/rooms/main/files/f1730000000-ab12/dataUrl.json"
 - Firebase 프로젝트 `pickle-office-hub` (Spark 무료), Realtime Database `pickle-office-hub-default-rtdb` (asia-southeast1)
 - 실시간은 SSE 스트리밍(`Accept: text/event-stream`) + **이벤트가 가리키는 경로만 재조회**하는 방식. 스트림이 끊기면 5초 폴링으로 자동 전환되고 30초마다 재연결합니다.
 - 채팅은 최근 200건까지 불러옵니다(`limitToLast=200`). 파일은 메시지에 실린 첨부를 기본으로 보여 주고, `DB 파일함 동기화`로 `rooms/main/files` 전체를 읽어 옵니다.
+- ☁️ 드라이브 파일은 `rooms/main/files`에 있는 **메타만** 실시간으로 합쳐 보여 주므로(base64 없음) 가볍습니다. 1.5MB가 넘는 파일도 7MB 엑셀 같은 원본 그대로 올리고 받을 수 있습니다.

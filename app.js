@@ -18,6 +18,20 @@ const HOOKS = [
 
 const NS = 'http://www.w3.org/2000/svg';
 
+/* ---------- ☁️ 구글 드라이브 ---------- */
+const DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3/files';
+const DRIVE_FILES_API  = 'https://www.googleapis.com/drive/v3/files';
+const DRIVE_SCOPE      = 'https://www.googleapis.com/auth/drive';
+const DRIVE_FIELDS     = 'id,name,mimeType,size,webViewLink,thumbnailLink';
+const DRIVE_TOKEN_KEY  = 'pickle.office.drive.token.v1';
+const DRIVE_TARGET_KEY = 'pickle.office.uploadTarget.v1';
+const LOCAL_TARGET     = 'local';
+const DRIVE_FOLDER_URL = (id) => `https://drive.google.com/drive/folders/${id}`;
+const DRIVE_FILE_URL   = (id) => `https://drive.google.com/file/d/${id}/view`;
+/* 로그인 없이 바로 내려받아지는 주소 (uc?export=download 는 바이러스 검사 경고 페이지가 뜬다) */
+const DRIVE_DL_URL     = (id) => `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+const DRIVE_THUMB_URL  = (id, w) => `https://drive.google.com/thumbnail?id=${id}&sz=w${w || 512}`;
+
 /* 첨부 제한 */
 const MAX_FILE_BYTES    = 1.5 * 1024 * 1024;  // 일반 파일 1.5MB
 const MAX_IMAGE_SIDE    = 1280;               // 사진 장변
@@ -79,9 +93,13 @@ const state = {
   messages: {},
   tasks: {},
   files: {},            // DB 파일함에서 직접 읽어 온 것 (지연 로딩)
+  drive: {},            // rooms/main/drive — 구글 드라이브 폴더 트리
   lastMsgByHandle: {},
   newestTs: 0,
 };
+/* ☁️ 드라이브 액세스 토큰 (브라우저 탭 안에서만 보관) */
+let driveAuth = { token:'', exp:0, email:'' };
+let uploadTargetId = LOCAL_TARGET;
 let me = { ...IDENTITIES.owner };
 let selectedId = null;
 let streaming = false;
@@ -203,11 +221,12 @@ function indexMessages(){
 
 async function loadAll(opts = {}){
   try{
-    const jobs = [http('GET','members'), http('GET', MSG_QUERY), http('GET', `${ROOM}/tasks`)];
-    const [members, messages, tasks] = await Promise.all(jobs);
+    const jobs = [http('GET','members'), http('GET', MSG_QUERY), http('GET', `${ROOM}/tasks`), http('GET', `${ROOM}/drive`)];
+    const [members, messages, tasks, drive] = await Promise.all(jobs);
     state.members  = normalizeMap(members);
     state.messages = normalizeMap(messages);
     state.tasks    = normalizeMap(tasks);
+    state.drive    = normalizeMap(drive);
     indexMessages();
     loadedOnce = true;
     lastFullLoad = Date.now();
@@ -218,7 +237,6 @@ async function loadAll(opts = {}){
     if (!streaming) setConn('off');
   }
 }
-
 async function loadMembers(){
   try{
     state.members = normalizeMap(await http('GET','members'));
@@ -238,6 +256,13 @@ async function loadMessages(){
     renderChat(); renderPeople(); renderStrip(); renderPersonDetail(); renderFileBox();
     maybeNotify();
   }catch(e){ console.warn('[messages]', e); }
+}
+async function loadDriveTree(announce){
+  try{
+    state.drive = normalizeMap(await http('GET', `${ROOM}/drive`));
+    renderDriveBox(); renderUploadTargets();
+    if (announce) toast(driveProjects().length ? '드라이브 폴더를 새로 불러왔어요' : '아직 드라이브 폴더 정보가 없어요');
+  }catch(e){ console.warn('[drive]', e); }
 }
 
 /* ---------- 실시간 스트림 (SSE) ---------- */
@@ -293,8 +318,28 @@ function handleStreamEvent(ev, payload){
     } else queue('tasks');
     return;
   }
+  if (path.startsWith('/rooms/main/drive')){
+    loadDriveTree();
+    return;
+  }
+  if (path === '/rooms/main/files'){
+    state.filesStale = true;
+    return;
+  }
+  m = path.match(/^\/rooms\/main\/files\/([^/]+)$/);
+  if (m && (data === null || typeof data === 'object')){
+    // 파일함은 지연 로딩이지만, 새로 생긴 파일 한 건은 메타만 바로 합쳐 실시간으로 보여 준다
+    const id = m[1];
+    if (ev === 'cancel' || data === null){
+      delete state.files[id];
+    } else {
+      const prev = state.files[id] || {};
+      state.files[id] = { ...prev, ...data, id: prev.id || id };
+    }
+    renderFileBox();
+    return;
+  }
   if (path.startsWith('/rooms/main/files')){
-    // 파일함은 지연 로딩이라 여기서는 캐시만 무효화
     state.filesStale = true;
     return;
   }
@@ -881,10 +926,36 @@ function renderStrip(){
 function attachmentsOf(m){
   const a = m && m.attachments;
   if (!a) return [];
-  if (Array.isArray(a)) return a.filter(x => x && (x.dataUrl || x.name));
-  return Object.keys(a).sort().map(k => a[k]).filter(x => x && (x.dataUrl || x.name));
+  if (Array.isArray(a)) return a.filter(x => x && (x.dataUrl || x.driveFileId || x.name));
+  return Object.keys(a).sort().map(k => a[k]).filter(x => x && (x.dataUrl || x.driveFileId || x.name));
 }
-function isImageAtt(a){ return /^image\//.test(String(a && a.mime || '')); }
+function isImageAtt(a){
+  if (!a) return false;
+  if (/^image\//i.test(String(a.mime || ''))) return true;
+  return /\.(png|jpe?g|gif|webp|bmp|heic|heif)$/i.test(String(a.name || ''));
+}
+function isDriveAtt(a){ return !!(a && (a.driveFileId || a.storage === 'drive')); }
+function mediaUrlFor(a, w){
+  if (!a) return '';
+  if (a.dataUrl) return a.dataUrl;
+  if (isDriveAtt(a)) return a.thumbnailLink || DRIVE_THUMB_URL(a.driveFileId, w || 1024);
+  return '';
+}
+function downloadUrlFor(a){
+  if (!a) return '';
+  if (isDriveAtt(a)) return a.downloadUrl || DRIVE_DL_URL(a.driveFileId);
+  return a.dataUrl || '';
+}
+function openUrlFor(a){
+  if (!a) return '';
+  if (isDriveAtt(a)) return a.webViewLink || DRIVE_FILE_URL(a.driveFileId);
+  return a.dataUrl || '';
+}
+function dataUrlBytes(url){
+  const s = String(url || '');
+  const i = s.indexOf(',');
+  return i < 0 ? 0 : Math.round((s.length - i - 1) * 0.75);
+}
 
 const EXT_ICON = {
   pdf:'📄', xlsx:'📊', xls:'📊', csv:'📊', docx:'📝', doc:'📝', pptx:'📈', ppt:'📈',
@@ -947,26 +1018,40 @@ async function compressImage(file){
 async function prepareFile(file){
   const name = file.name || 'file';
   const isImg = /^image\//i.test(file.type || '') || /\.(png|jpe?g|gif|webp|bmp|heic|heif)$/i.test(name);
-  let dataUrl = '', mime = file.type || 'application/octet-stream', size = file.size || 0;
-
-  let finalName = name;
+  const item = {
+    id: `f${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
+    name,
+    mime: file.type || 'application/octet-stream',
+    size: file.size || 0,
+    dataUrl: '',
+    ts: Date.now(),
+    from: me.handle,
+    file,
+  };
   if (isImg){
     try{
       const out = await compressImage(file);
-      dataUrl = out.dataUrl; mime = out.mime; size = out.size;
-      if (!/\.(jpe?g|webp)$/i.test(finalName)) finalName = finalName.replace(/\.[^./]+$/, '') + (mime === 'image/webp' ? '.webp' : '.jpg');
+      item.dataUrl = out.dataUrl;
+      item.localMime = out.mime;
+      item.localSize = out.size;
+      item.localName = /\.(jpe?g|webp)$/i.test(name)
+        ? name
+        : name.replace(/\.[^./]+$/, '') + (out.mime === 'image/webp' ? '.webp' : '.jpg');
     }catch(e){
-      if ((file.size || 0) > MAX_FILE_BYTES) throw new Error(`‘${name}’ 사진이 너무 커요 (최대 1.5MB)`);
-      dataUrl = await readAsDataURL(file);
+      if ((file.size || 0) <= MAX_FILE_BYTES){
+        item.dataUrl = await readAsDataURL(file);
+        item.localMime = item.mime;
+        item.localSize = file.size;
+        item.localName = name;
+      }
     }
-  } else {
-    if ((file.size || 0) > MAX_FILE_BYTES) throw new Error(`‘${name}’은(는) 1.5MB를 넘어요 — 링크로 보내 주세요`);
-    dataUrl = await readAsDataURL(file);
+  } else if ((file.size || 0) <= MAX_FILE_BYTES){
+    item.dataUrl = await readAsDataURL(file);
+    item.localMime = item.mime;
+    item.localSize = file.size;
+    item.localName = name;
   }
-  return {
-    id: `f${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
-    name: finalName, mime, size, dataUrl, ts: Date.now(), from: me.handle,
-  };
+  return item;
 }
 
 async function addFiles(fileList){
@@ -975,35 +1060,46 @@ async function addFiles(fileList){
   for (const file of files){
     if (staged.length >= MAX_ATTACHMENTS){ toast(`첨부는 한 번에 ${MAX_ATTACHMENTS}개까지 가능해요`); break; }
     try{
-      if (file.size > MAX_FILE_BYTES && !/^image\//i.test(file.type || '')){
-        toast(`‘${file.name}’은(는) 1.5MB를 넘어요 — 링크로 보내 주세요`);
-        continue;
-      }
       const item = await prepareFile(file);
       staged.push(item);
-      renderTray();
     }catch(err){
       toast(err && err.message ? err.message : '파일을 붙이지 못했어요');
     }
   }
+  renderTray();
+}
+
+function localTooBig(a){
+  if (!a) return true;
+  const bytes = Number(a.localSize || dataUrlBytes(a.dataUrl)) || 0;
+  return !a.dataUrl || bytes > MAX_FILE_BYTES || bytes === 0;
 }
 
 function renderTray(){
   const tray = $('#attachTray');
+  const row = $('#upTargetRow');
+  if (row) row.hidden = !staged.length;
   if (!tray) return;
   if (!staged.length){ tray.hidden = true; tray.innerHTML = ''; return; }
   tray.hidden = false;
-  tray.innerHTML = staged.map((a, i) => `
+  const target = currentTarget();
+  tray.innerHTML = staged.map((a, i) => {
+    const over = localTooBig(a);
+    const sub = target.kind === 'local' && over
+      ? '1.5MB 초과 — ☁️ 드라이브 폴더로'
+      : fmtSize(a.size);
+    return `
     <div class="at-item">
-      ${isImageAtt(a)
+      ${a.dataUrl
         ? `<img class="at-thumb" src="${esc(a.dataUrl)}" alt="${esc(a.name)}" />`
         : `<span class="at-ic">${fileIcon(a)}</span>`}
       <span class="at-info">
         <span class="at-name">${esc(a.name)}</span>
-        <span class="at-size">${esc(fmtSize(a.size))}</span>
+        <span class="at-size">${esc(sub)}</span>
       </span>
       <button type="button" class="at-x" data-rm="${i}" title="빼기">✕</button>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   $$('.at-x', tray).forEach(btn => btn.addEventListener('click', () => {
     staged.splice(Number(btn.getAttribute('data-rm')), 1);
     renderTray();
@@ -1011,19 +1107,383 @@ function renderTray(){
 }
 
 /* =========================================================
+   ☁️ 구글 드라이브 — 권한 연결 · 업로드
+   ========================================================= */
+function loadDriveAuth(){
+  try{
+    const raw = JSON.parse(sessionStorage.getItem(DRIVE_TOKEN_KEY) || 'null');
+    if (raw && raw.token && Number(raw.exp) > Date.now() + 30000){
+      driveAuth = { ...driveAuth, ...raw };
+    }
+  }catch(e){ /* 무시 */ }
+}
+function saveDriveAuth(){
+  try{ sessionStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify(driveAuth)); }catch(e){}
+}
+function clearDriveAuth(){
+  driveAuth = { token:'', exp:0, email:'' };
+  try{ sessionStorage.removeItem(DRIVE_TOKEN_KEY); }catch(e){}
+  syncDriveStatusUI();
+}
+function driveReady(){
+  return !!driveAuth.token && Number(driveAuth.exp) > Date.now() + 30000;
+}
+function syncDriveStatusUI(){
+  const el = $('#driveStatus');
+  const btn = $('#driveConnectBtn');
+  if (el){
+    el.classList.remove('is-on', 'is-warn');
+    const label = el.querySelector('span');
+    if (driveReady()){
+      el.classList.add('is-on');
+      el.title = '드라이브 업로드 가능' + (driveAuth.email ? ' · ' + driveAuth.email : '');
+      if (label) label.textContent = '드라이브 연결됨 · 업로드 가능';
+    } else {
+      el.title = '☁️ 드라이브 연결을 누르면 구글 동의 한 번으로 업로드할 수 있어요';
+      if (label) label.textContent = '드라이브 연결 안 됨';
+    }
+  }
+  if (btn) btn.textContent = driveReady() ? '↻ 다시 연결' : '☁️ 드라이브 연결';
+}
+function showDriveHint(msg){
+  const st = $('#duStatus');
+  if (st) st.textContent = msg;
+  const hint = $('#upTargetHint');
+  if (hint) hint.textContent = msg;
+}
+
+async function connectDrive(){
+  if (driveReady()) return true;
+  if (typeof firebase === 'undefined' || !firebase.auth){
+    showDriveHint('지금은 로그인 없는 미리보기 모드예요 — 실제 페이지에서 Google 로그인한 뒤 ☁️ 드라이브 연결을 눌러 주세요.');
+    toast('미리보기 모드예요 — 실제 페이지에서 로그인 후 드라이브를 연결할 수 있어요');
+    return false;
+  }
+  const auth = firebase.auth();
+  const user = auth.currentUser;
+  if (!user){
+    toast('먼저 Google 계정으로 로그인해 주세요');
+    return false;
+  }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.addScope(DRIVE_SCOPE);
+  provider.setCustomParameters({ prompt: 'consent' });
+  let msg = '☁️ 드라이브 연결 중…';
+  showDriveHint(msg);
+  try{
+    let res = null;
+    if (typeof user.reauthenticateWithPopup === 'function'){
+      try{ res = await user.reauthenticateWithPopup(provider); }
+      catch(e){
+        if (!/popup-closed|cancelled|canceled|popup-blocked/i.test(String(e && e.code))) throw e;
+      }
+    }
+    if (!res) res = await auth.signInWithPopup(provider);
+    const cred = res && res.credential;
+    const token = cred && cred.accessToken;
+    if (!token) throw new Error('드라이브 권한 토큰을 받지 못했어요 — 동의 화면에서 “계속”을 눌러 주세요');
+    driveAuth = {
+      token,
+      exp: Date.now() + (Number(cred.expiresIn) ? Number(cred.expiresIn) * 1000 : 50 * 60 * 1000),
+      email: (res.user && res.user.email) || user.email || '',
+    };
+    saveDriveAuth();
+    syncDriveStatusUI();
+    showDriveHint('☁️ 구글 드라이브 연결 완료 — 이제 드라이브 폴더로 바로 올릴 수 있어요.');
+    toast('☁️ 구글 드라이브 연결 완료');
+    return true;
+  }catch(err){
+    console.warn('[drive auth]', err);
+    const code = String((err && (err.code || err.error)) || '');
+    const text = String((err && err.message) || '');
+    if (/popup/i.test(code)) msg = '팝업이 막혔어요 — 주소창의 팝업 차단을 풀고 다시 눌러 주세요.';
+    else if (/access_denied|access-denied|scope|consent|invalid_request/i.test(code + ' ' + text)) msg = '구글 동의 화면에서 드라이브 권한이 막혔어요(테스트 앱 제한일 수 있어요). 1.5MB 이하 파일은 웹 파일함에 그대로 올릴 수 있고, 큰 파일은 폴더 그림을 눌러 드라이브에서 직접 올려 주세요.';
+    else if (/unauthorized-domain/i.test(code)) msg = '이 주소가 Firebase Auth 승인 도메인에 없어요 — Google 로그인 허용 도메인 설정을 확인해야 해요.';
+    else if (text) msg = text;
+    showDriveHint(msg);
+    toast(msg);
+    return false;
+  }
+}
+
+function driveError(status, text){
+  let detail = '';
+  try{
+    const j = JSON.parse(text);
+    detail = (j && j.error && (j.error.message || j.error.status)) || '';
+  }catch(e){ detail = String(text || '').replace(/<[^>]*>/g, ' ').slice(0, 120); }
+  let msg;
+  if (!status) msg = '드라이브 업로드에 실패했어요 — 연결을 확인해 주세요';
+  else if (status === 401){ clearDriveAuth(); msg = '드라이브 연결이 만료됐어요 — ☁️ 드라이브 연결을 한 번 더 눌러 주세요'; }
+  else if (status === 403) msg = '이 폴더에 쓸 권한이 없어요(공유 설정·Drive 권한 확인). 1.5MB 이하 파일은 웹 파일함에 올릴 수 있어요';
+  else if (status === 404) msg = '드라이브 폴더를 찾지 못했어요 — 폴더가 남아 있는지 확인해 주세요';
+  else if (status === 429) msg = '구글 요청 한도를 넘었어요 — 잠시 뒤 다시 시도해 주세요';
+  else msg = `드라이브 업로드 실패 (HTTP ${status})`;
+  if (detail) msg += ` · ${detail}`;
+  const err = new Error(msg);
+  err.status = status;
+  return err;
+}
+
+function driveAuthHeader(){
+  return { Authorization: 'Bearer ' + driveAuth.token };
+}
+
+async function createDriveFolder(name, parentId){
+  const res = await fetch(`${DRIVE_FILES_API}?supportsAllDrives=true&fields=${encodeURIComponent('id,name,webViewLink')}`, {
+    method: 'POST',
+    headers: { ...driveAuthHeader(), 'Content-Type': 'application/json; charset=UTF-8' },
+    body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: [parentId] }),
+  });
+  if (!res.ok) throw driveError(res.status, await res.text());
+  return res.json();
+}
+
+function putDriveBytes(location, blob, onProgress){
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', location, true);
+    xhr.setRequestHeader('Content-Type', blob.type || 'application/octet-stream');
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300){
+        try{ resolve(JSON.parse(xhr.responseText || '{}')); }catch(e){ resolve({}); }
+      } else {
+        reject(driveError(xhr.status, xhr.responseText));
+      }
+    };
+    xhr.onerror = () => reject(new Error('업로드 중 연결이 끊겼어요 — 다시 시도해 주세요'));
+    xhr.send(blob);
+  });
+}
+
+/* 파일 하나를 드라이브 폴더로 업로드한다. 4MB가 넘으면 resumable(조각) 업로드 */
+async function uploadToDrive(blob, fileMeta, folderId, onProgress){
+  if (!driveReady()) throw new Error('드라이브 연결이 필요해요 — ☁️ 드라이브 연결을 눌러 주세요');
+  const name = (fileMeta && fileMeta.name) || 'file';
+  const mime = (blob && blob.type) || (fileMeta && fileMeta.mime) || 'application/octet-stream';
+  const size = (blob && blob.size) || (fileMeta && fileMeta.size) || 0;
+  const fields = encodeURIComponent(DRIVE_FIELDS);
+  const meta = { name, parents: [folderId] };
+
+  if (size > 4 * 1024 * 1024){
+    const init = await fetch(`${DRIVE_UPLOAD_API}?uploadType=resumable&supportsAllDrives=true&fields=${fields}`, {
+      method: 'POST',
+      headers: {
+        ...driveAuthHeader(),
+        'Content-Type': 'application/json; charset=UTF-8',
+        'X-Upload-Content-Type': mime,
+        'X-Upload-Content-Length': String(size),
+      },
+      body: JSON.stringify(meta),
+    });
+    if (!init.ok) throw driveError(init.status, await init.text());
+    const location = init.headers.get('Location');
+    if (!location) throw new Error('드라이브 업로드 주소를 받지 못했어요');
+    return putDriveBytes(location, blob, onProgress);
+  }
+
+  const boundary = 'pickle' + Date.now().toString(36);
+  const body = new Blob([
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,
+    JSON.stringify(meta),
+    `\r\n--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`,
+    blob,
+    `\r\n--${boundary}--\r\n`,
+  ]);
+  const res = await fetch(`${DRIVE_UPLOAD_API}?uploadType=multipart&supportsAllDrives=true&fields=${fields}`, {
+    method: 'POST',
+    headers: { ...driveAuthHeader(), 'Content-Type': `multipart/related; boundary=${boundary}` },
+    body,
+  });
+  if (!res.ok) throw driveError(res.status, await res.text());
+  if (onProgress) onProgress(1);
+  return res.json();
+}
+
+function driveAttachment(meta, target, ts, localId){
+  const fid = (meta && (meta.id || meta.driveFileId)) || '';
+  if (!fid) throw new Error('드라이브 파일 ID를 받지 못했어요');
+  return {
+    id: localId || ('d_' + fid),
+    name: (meta && meta.name) || 'file',
+    mime: (meta && meta.mimeType) || 'application/octet-stream',
+    size: Number(meta && meta.size) || 0,
+    storage: 'drive',
+    driveFileId: fid,
+    webViewLink: (meta && meta.webViewLink) || DRIVE_FILE_URL(fid),
+    downloadUrl: DRIVE_DL_URL(fid),
+    thumbnailLink: (meta && meta.thumbnailLink) || DRIVE_THUMB_URL(fid, 512),
+    folderId: (target && target.folderId) || '',
+    project: (target && target.project) || '',
+    projectName: (target && target.projectName) || '',
+    date: (target && target.date) || '',
+    ts, from: me.handle,
+  };
+}
+
+function dataUrlToFile(a){
+  try{
+    const s = String((a && a.dataUrl) || '');
+    const i = s.indexOf(',');
+    if (i < 0) return null;
+    const mime = (s.slice(5, i).split(';')[0]) || (a && a.mime) || 'application/octet-stream';
+    const bin = atob(s.slice(i + 1));
+    const arr = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+    return new File([arr], (a && a.name) || 'file', { type: mime });
+  }catch(e){ return null; }
+}
+
+/* ---------- ☁️ 파일함에서 드라이브로 올리기 (모달) ---------- */
+function renderDuProjects(){
+  const sel = $('#duProject');
+  if (!sel) return;
+  const projects = driveProjects();
+  sel.innerHTML = projects.map(p => `<option value="${esc(p.key)}">${esc((p.emoji ? p.emoji + ' ' : '') + (p.name || p.key))}</option>`).join('');
+  renderDuDates();
+}
+function renderDuDates(){
+  const pSel = $('#duProject');
+  const dSel = $('#duDate');
+  if (!pSel || !dSel) return;
+  const p = driveProjects().find(x => x.key === pSel.value);
+  const dates = p ? driveDates(p) : [];
+  dSel.innerHTML = [
+    `<option value="__project__">📁 프로젝트 폴더 바로 아래</option>`,
+    ...dates.map(x => `<option value="${esc(x.name)}"${x.name === todayKST() ? ' selected' : ''}>📅 ${esc(x.name)}</option>`),
+    `<option value="__new__">＋ 새 날짜 폴더 만들기</option>`,
+  ].join('');
+  if (dates.some(x => x.name === todayKST())) dSel.value = todayKST();
+  toggleDuNewDate();
+}
+function toggleDuNewDate(){
+  const dSel = $('#duDate');
+  const field = $('#duNewDateField');
+  const input = $('#duNewDate');
+  if (!dSel || !field) return;
+  const isNew = dSel.value === '__new__';
+  field.hidden = !isNew;
+  if (isNew && input && !input.value) input.value = todayKST();
+}
+function openDriveUploadModal(){
+  const modal = $('#driveUploadModal');
+  if (!modal) return;
+  renderDuProjects();
+  const st = $('#duStatus');
+  if (st) st.textContent = driveReady() ? '' : '먼저 ☁️ 드라이브 연결(구글 동의 1회)이 필요해요. 올리기를 누르면 바로 연결 창이 떠요.';
+  modal.hidden = false;
+}
+function closeDriveUploadModal(){
+  const modal = $('#driveUploadModal');
+  if (modal) modal.hidden = true;
+}
+
+async function runDriveUpload(){
+  const st = $('#duStatus');
+  const files = Array.from(($('#duFile') && $('#duFile').files) || []);
+  const say = (t) => { if (st) st.textContent = t; };
+  if (!files.length){ say('올릴 파일을 골라 주세요.'); return; }
+  const pSel = $('#duProject');
+  const dSel = $('#duDate');
+  const newInput = $('#duNewDate');
+  const p = driveProjects().find(x => x.key === (pSel && pSel.value));
+  if (!p){ say('프로젝트 폴더 정보가 없어요 — 폴더를 다시 불러와 주세요.'); return; }
+
+  if (!driveReady()){
+    say('☁️ 구글 드라이브 연결 중… (동의 창이 뜨면 “계속”을 눌러 주세요)');
+    const ok = await connectDrive();
+    if (!ok){ say('드라이브 연결이 안 돼 올리지 못했어요. 위 안내를 확인해 주세요.'); return; }
+  }
+
+  const startBtn = $('#duStart');
+  if (startBtn){ startBtn.disabled = true; startBtn.textContent = '올리는 중…'; }
+  const ts = Date.now();
+  const msgId = `m${ts}-${Math.random().toString(36).slice(2, 6)}`;
+  const uploaded = [];
+  try{
+    let folderId = p.id;
+    let date = '';
+    if (dSel && dSel.value === '__new__'){
+      const name = String((newInput && newInput.value) || '').trim() || todayKST();
+      say(`📁 ${p.name || p.key} / ${name} 폴더를 만드는 중…`);
+      const folder = await createDriveFolder(name, p.id);
+      folderId = folder.id;
+      date = name;
+      try{
+        await apiPatch(`${ROOM}/drive/projects/${p.key}/dates/${name}`, {
+          id: folder.id, name, url: folder.webViewLink || DRIVE_FOLDER_URL(folder.id),
+        });
+        await apiPatch(`${ROOM}/drive`, { updatedAt: Date.now() });
+      }catch(e){ console.warn('[drive tree]', e); }
+    } else if (dSel && dSel.value && dSel.value !== '__project__'){
+      const d = driveDates(p).find(x => x.name === dSel.value);
+      if (d){ folderId = d.id; date = d.name; }
+    }
+
+    const target = { folderId, project: p.key, projectName: p.name || p.key, date };
+    let i = 0;
+    for (const file of files){
+      i++;
+      const label = `${p.name || p.key}${date ? ' / ' + date : ''}`;
+      say(`☁️ ${label} 에 올리는 중… (${i}/${files.length}) ${file.name}`);
+      const meta = await uploadToDrive(file, { name: file.name, mime: file.type, size: file.size }, folderId, (prog) => {
+        if (i === files.length || prog >= 1) say(`☁️ ${label} (${i}/${files.length}) ${Math.round((prog || 0) * 100)}%`);
+      });
+      const att = driveAttachment(meta, target, Date.now());
+      uploaded.push(att);
+      await apiPut(`${ROOM}/files/${att.id}`, { ...att, msgId });
+    }
+
+    if (uploaded.length){
+      const where = `${p.name || p.key}${date ? ' / ' + date : ''}`;
+      await apiPut(`${ROOM}/messages/${msgId}`, {
+        from: me.handle, name: me.name, ts,
+        text: `☁️ 드라이브 ${where} 폴더에 ${uploaded.length}개를 올렸어요.`,
+        attachments: uploaded,
+      });
+      state.messages[msgId] = { from: me.handle, name: me.name, ts,
+        text: `☁️ 드라이브 ${where} 폴더에 ${uploaded.length}개를 올렸어요.`, attachments: uploaded };
+      uploaded.forEach(a => { state.files[a.id] = { ...a, msgId }; });
+      indexMessages();
+      renderChat(); renderFileBox();
+      loadMessages();
+      HOOKS.forEach(url => {
+        fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: msgId, hasAttachments: true, attachmentCount: uploaded.length }) }).catch(() => {});
+      });
+      say(`✅ ${uploaded.length}개를 드라이브에 올렸어요.`);
+      const input = $('#duFile'); if (input) input.value = '';
+      toast(`☁️ 드라이브에 ${uploaded.length}개 올렸어요`);
+      loadDriveTree();
+    }
+  }catch(err){
+    console.warn('[drive upload]', err);
+    say((uploaded.length ? `✅ ${uploaded.length}개는 올라갔어요. ` : '') + (err && err.message ? err.message : '드라이브 업로드에 실패했어요'));
+    if (uploaded.length) toast(`☁️ ${uploaded.length}개 올림 · 일부 실패`);
+  }finally{
+    if (startBtn){ startBtn.disabled = false; startBtn.textContent = '드라이브에 올리기'; }
+  }
+}
+
+/* =========================================================
    라이트박스
    ========================================================= */
 let lbCurrent = null;
 function openLightbox(att){
-  if (!att || !att.dataUrl) return;
+  if (!att) return;
+  const src = mediaUrlFor(att, 1600);
+  if (!src) return;
   lbCurrent = att;
   const lb = $('#lightbox');
   if (!lb) return;
   const img = $('#lbImg');
-  img.src = att.dataUrl;
+  img.src = src;
   img.alt = att.name || '사진';
   $('#lbName').textContent = att.name || '사진';
-  $('#lbMeta').textContent = [fmtSize(att.size), att.from || '', fmtDate(att.ts)].filter(Boolean).join(' · ');
+  $('#lbMeta').textContent = [fmtSize(att.size), att.from || '', fmtDate(att.ts), isDriveAtt(att) ? '☁️ 드라이브' : ''].filter(Boolean).join(' · ');
   lb.hidden = false;
 }
 function closeLightbox(){
@@ -1047,11 +1507,19 @@ function attachmentsHTML(m){
   const docs = atts.filter(a => !isImageAtt(a));
   return `<div class="atts">
     ${imgs.length ? `<div class="att-thumbs">${imgs.map(a => `
-      <button type="button" class="att-thumb-btn" data-img="${esc(a.id)}" title="${esc(a.name || '')} · ${esc(fmtSize(a.size))}">
-        <img src="${esc(a.dataUrl)}" alt="${esc(a.name || '사진')}" loading="lazy" />
+      <button type="button" class="att-thumb-btn" data-img="${esc(a.id)}" title="${esc(a.name || '')} · ${esc(fmtSize(a.size))}${isDriveAtt(a) ? ' · ☁️ 드라이브' : ''}">
+        <img src="${esc(mediaUrlFor(a, 320))}" alt="${esc(a.name || '사진')}" loading="lazy" />
       </button>`).join('')}</div>` : ''}
-    ${docs.map(a => `
-      <a class="att-file" href="${esc(a.dataUrl)}" download="${esc(a.name || 'file')}" title="다운로드">
+    ${docs.map(a => isDriveAtt(a) ? `
+      <div class="att-file att-drive">
+        <span class="af-ic">${fileIcon(a)}</span>
+        <a class="af-txt" href="${esc(downloadUrlFor(a))}" target="_blank" rel="noopener" title="누르면 바로 다운로드" style="text-decoration:none;color:inherit">
+          <span class="af-name">${esc(a.name || 'file')}</span>
+          <span class="af-size">${esc(fmtSize(a.size))} · ☁️ 드라이브 · 누르면 다운로드</span>
+        </a>
+        <a class="att-open" href="${esc(openUrlFor(a))}" target="_blank" rel="noopener" title="드라이브에서 열기">열기 ↗</a>
+      </div>` : `
+      <a class="att-file" href="${esc(downloadUrlFor(a))}" download="${esc(a.name || 'file')}" title="다운로드">
         <span class="af-ic">${fileIcon(a)}</span>
         <span class="af-txt">
           <span class="af-name">${esc(a.name || 'file')}</span>
@@ -1143,24 +1611,35 @@ function renderFileBox(){
   if (count) count.textContent = all.length ? String(all.length) : '0';
 
   if (!list.length){
-    grid.innerHTML = `<div class="fempty">${all.length ? '이 종류의 파일이 없어요.' : '아직 주고받은 사진·파일이 없어요. 채팅의 📎로 첫 파일을 올려 보세요.'}</div>`;
+    grid.innerHTML = `<div class="fempty">${all.length ? '이 종류의 파일이 없어요.' : '아직 주고받은 사진·파일이 없어요. 채팅의 📎나 ☁️ 드라이브 업로드로 첫 파일을 올려 보세요.'}</div>`;
     return;
   }
 
-  grid.innerHTML = list.slice(0, 120).map(a => `
-    <div class="fitem">
+  grid.innerHTML = list.slice(0, 120).map(a => {
+    const drive = isDriveAtt(a);
+    const thumb = isImageAtt(a) ? mediaUrlFor(a, 512) : '';
+    return `
+    <div class="fitem${drive ? ' is-drive' : ''}">
       ${isImageAtt(a)
-        ? `<img class="fthumb" src="${esc(a.dataUrl)}" alt="${esc(a.name || '사진')}" loading="lazy" data-img="${esc(a.id)}" />`
+        ? `<img class="fthumb" src="${esc(thumb)}" alt="${esc(a.name || '사진')}" loading="lazy" data-img="${esc(a.id)}" />`
         : `<div class="ficon">${fileIcon(a)}</div>`}
       <div class="fbody">
-        <span class="fname" title="${esc(a.name || '')}">${esc(a.name || 'file')}</span>
-        <span class="fmeta"><span>${esc(fmtSize(a.size))}</span><span>${esc(a.from || '')}</span><span>${esc(fmtDate(a.ts))}</span></span>
+        <a class="fname" href="${esc(downloadUrlFor(a))}" title="${esc(a.name || '')}${drive ? ' · 누르면 바로 다운로드' : ''}"
+           ${drive ? 'target="_blank" rel="noopener"' : `download="${esc(a.name || 'file')}"`}>${esc(a.name || 'file')}</a>
+        <span class="fmeta">
+          <span>${esc(fmtSize(a.size))}</span>
+          <span>${esc(a.from || '')}</span>
+          <span>${esc(fmtDate(a.ts))}</span>
+        </span>
+        ${drive ? `<span><span class="fbadge">☁️ ${esc(a.projectName || a.project || '드라이브')}${a.date ? ' · ' + esc(a.date) : ''}</span></span>` : ''}
         <span class="facts">
           ${isImageAtt(a) ? `<button type="button" class="btn btn-tiny" data-preview="${esc(a.id)}">보기</button>` : ''}
-          <a class="btn btn-tiny" href="${esc(a.dataUrl)}" download="${esc(a.name || 'file')}">⬇ 저장</a>
+          <a class="btn btn-tiny" href="${esc(downloadUrlFor(a))}" ${drive ? 'target="_blank" rel="noopener"' : `download="${esc(a.name || 'file')}"`}>⬇ 저장</a>
+          ${drive ? `<a class="btn btn-tiny btn-ghost" href="${esc(openUrlFor(a))}" target="_blank" rel="noopener">↗ 드라이브</a>` : ''}
         </span>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   $$('[data-img]', grid).forEach(img => img.addEventListener('click', () => {
     const att = list.find(a => a.id === img.getAttribute('data-img'));
@@ -1170,6 +1649,96 @@ function renderFileBox(){
     const att = list.find(a => a.id === btn.getAttribute('data-preview'));
     if (att) openLightbox(att);
   }));
+}
+
+/* =========================================================
+   ☁️ 구글 드라이브 — 폴더 그림 · 올릴 곳 고르기
+   ========================================================= */
+function driveProjects(){
+  const p = (state.drive && state.drive.projects) || {};
+  return Object.entries(p)
+    .map(([key, v]) => ({ key, ...(v || {}) }))
+    .filter(v => v && v.id)
+    .sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99));
+}
+function driveDates(project){
+  const d = (project && project.dates) || {};
+  return Object.entries(d)
+    .map(([name, v]) => ({ name, ...(v || {}) }))
+    .filter(v => v && v.id)
+    .sort((a, b) => String(b.name).localeCompare(String(a.name)));
+}
+function todayKST(){
+  return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function renderDriveBox(){
+  const box = $('#driveBox');
+  if (!box) return;
+  const rootUrl = (state.drive && state.drive.rootUrl) || DRIVE_FOLDER_URL('1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk');
+  const rootLink = $('#driveRootLink');
+  if (rootLink) rootLink.href = rootUrl;
+
+  const projects = driveProjects();
+  if (!projects.length){
+    box.innerHTML = `<div class="drive-empty">드라이브 폴더 정보를 아직 못 받았어요. <button type="button" class="btn btn-ghost btn-tiny" id="driveReloadBtn">다시 불러오기</button></div>`;
+    const rb = $('#driveReloadBtn');
+    if (rb) rb.addEventListener('click', () => loadDriveTree(true));
+    return;
+  }
+  const today = todayKST();
+  box.innerHTML = `<div class="folder-grid">${projects.map(p => {
+    const dates = driveDates(p);
+    return `<div class="folder-tile">
+      <a class="ft-top" href="${esc(p.url || DRIVE_FOLDER_URL(p.id))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" title="${esc(p.name || p.key)} 폴더 열기">
+        <span class="folder-art"><span class="ft-emoji">${esc(p.emoji || '📁')}</span></span>
+        <span class="ft-txt">
+          <span class="ft-name">${esc(p.name || p.key)}</span>
+          <span class="ft-sub">${dates.length ? dates.length + '개 날짜 폴더 · ' : ''}드라이브에서 열기 ↗</span>
+        </span>
+      </a>
+      ${dates.length ? `<div class="folder-dates">${dates.slice(0, 4).map(x => `
+        <a class="date-chip${x.name === today ? ' is-today' : ''}" href="${esc(x.url || DRIVE_FOLDER_URL(x.id))}" target="_blank" rel="noopener">📅 ${esc(x.name)}</a>`).join('')}</div>` : ''}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function uploadTargets(){
+  const list = [{ value: LOCAL_TARGET, kind: 'local', label: '📎 웹 파일함 (1.5MB까지)' }];
+  driveProjects().forEach(p => {
+    list.push({ value: `p:${p.key}`, kind: 'drive', folderId: p.id, project: p.key,
+      projectName: p.name || p.key, date: '',
+      label: `☁️ ${p.name || p.key} (프로젝트 폴더)` });
+    driveDates(p).forEach(x => list.push({ value: `d:${p.key}:${x.name}`, kind: 'drive',
+      folderId: x.id, project: p.key, projectName: p.name || p.key, date: x.name,
+      label: `☁️ ${p.name || p.key} / ${x.name}` }));
+  });
+  return list;
+}
+function currentTarget(){
+  const list = uploadTargets();
+  return list.find(t => t.value === uploadTargetId) || list[0];
+}
+function renderUploadTargets(){
+  const sel = $('#uploadTarget');
+  const list = uploadTargets();
+  let saved = '';
+  try{ saved = localStorage.getItem(DRIVE_TARGET_KEY) || ''; }catch(e){}
+  if (!list.some(t => t.value === uploadTargetId)){
+    uploadTargetId = (saved && list.some(t => t.value === saved)) ? saved : LOCAL_TARGET;
+  }
+  if (!list.some(t => t.value === uploadTargetId)) uploadTargetId = LOCAL_TARGET;
+  if (sel){
+    sel.innerHTML = list.map(t => `<option value="${esc(t.value)}"${t.value === uploadTargetId ? ' selected' : ''}>${esc(t.label)}</option>`).join('');
+  }
+  const t = currentTarget();
+  const hint = $('#upTargetHint');
+  if (hint){
+    hint.textContent = t.kind === 'drive'
+      ? `구글 드라이브 ${t.projectName}${t.date ? ' / ' + t.date : ''} 폴더에 원본 그대로 올라가요`
+      : '웹 파일함은 1.5MB까지 · 큰 파일은 ☁️ 드라이브 폴더를 고르세요';
+  }
+  syncDriveStatusUI();
 }
 
 async function syncFilesFromDB(){
@@ -1187,6 +1756,7 @@ async function syncFilesFromDB(){
   }finally{
     if (btn){ btn.disabled = false; btn.textContent = 'DB 파일함 동기화'; }
   }
+  loadDriveTree();
 }
 
 /* =========================================================
@@ -1279,39 +1849,102 @@ function insertMention(name){
   input.setSelectionRange(pos, pos);
 }
 
+function localAttachment(a, ts){
+  return {
+    id: a.id,
+    name: a.localName || a.name,
+    mime: a.localMime || a.mime || 'application/octet-stream',
+    size: Number(a.localSize || dataUrlBytes(a.dataUrl)) || 0,
+    dataUrl: a.dataUrl,
+    ts, from: me.handle,
+  };
+}
+
 async function sendMessage(text){
   const t = String(text || '').trim();
   const atts = staged.slice();
   if (!t && !atts.length) return;
   if (sending) return;
+
+  const target = currentTarget();
+  let mode = (target && target.kind === 'drive') ? 'drive' : 'local';
+
+  /* 드라이브로 올릴 때 권한이 없으면 연결을 시도하고, 실패하면 소용량 파일은 웹 파일함으로 폴백 */
+  if (atts.length && mode === 'drive' && !driveReady()){
+    const ok = await connectDrive();
+    if (!ok) mode = 'local';
+  }
+  if (atts.length && mode === 'local'){
+    const over = atts.find(a => localTooBig(a));
+    if (over){
+      toast(target.kind === 'drive'
+        ? `드라이브 연결이 안 돼 웹 파일함으로 대신 올리기도 어려워요 — ‘${over.name}’이(가) 1.5MB를 넘어요. 파일함의 폴더 그림을 눌러 드라이브에서 직접 올려 주세요.`
+        : `‘${over.name}’은(는) 1.5MB를 넘어요 — 올릴 곳을 ☁️ 드라이브 폴더로 골라 주세요`);
+      return;
+    }
+  }
+
   sending = true;
   const btn = $('#sendBtn');
-  if (btn){ btn.disabled = true; btn.textContent = '올리는 중…'; }
+  if (btn){ btn.disabled = true; btn.textContent = mode === 'drive' ? '☁️ 올리는 중…' : '올리는 중…'; }
 
   const ts = Date.now();
   const id = `m${ts}-${Math.random().toString(36).slice(2, 6)}`;
+  const outAtts = [];
+  const failedIds = [];
   try{
-    for (const a of atts){
-      await apiPut(`${ROOM}/files/${a.id}`, { ...a, ts, from: me.handle, msgId: id });
+    if (mode === 'drive'){
+      let i = 0;
+      for (const a of atts){
+        i++;
+        try{
+          const blob = a.file || dataUrlToFile(a);
+          if (!blob) throw new Error(`‘${a.name}’ 파일을 다시 읽지 못했어요 — 📎로 다시 붙여 주세요`);
+          if (btn) btn.textContent = `☁️ ${i}/${atts.length}`;
+          const meta = await uploadToDrive(blob, { name: a.name, mime: a.mime, size: a.size }, target.folderId, (prog) => {
+            if (btn) btn.textContent = `☁️ ${i}/${atts.length} · ${Math.round((prog || 0) * 100)}%`;
+          });
+          const att = driveAttachment(meta, target, ts, a.id);
+          outAtts.push(att);
+          await apiPut(`${ROOM}/files/${att.id}`, { ...att, msgId: id });
+        }catch(err){
+          console.warn('[drive upload]', err);
+          failedIds.push(a.id);
+          toast(err && err.message ? err.message : '드라이브 업로드에 실패했어요');
+        }
+      }
+      if (!outAtts.length && !t){
+        toast('올린 파일이 없어요 — 드라이브 연결과 폴더를 확인해 주세요');
+        return;
+      }
+    } else {
+      for (const a of atts){
+        const local = localAttachment(a, ts);
+        await apiPut(`${ROOM}/files/${local.id}`, { ...local, msgId: id });
+        outAtts.push(local);
+      }
     }
-    await apiPut(`${ROOM}/messages/${id}`, {
-      from: me.handle, name: me.name, text: t, ts,
-      attachments: atts.map(a => ({ ...a, ts, from: me.handle })),
-    });
+
+    const driveCount = outAtts.filter(isDriveAtt).length;
+    const note = driveCount
+      ? `☁️ 드라이브 ${target.projectName || ''}${target.date ? ' / ' + target.date : ''} 폴더에 ${driveCount}개를 올렸어요.`
+      : (outAtts.length ? '📎 파일을 올렸어요.' : '');
+    const body = t || note;
+    const message = { from: me.handle, name: me.name, text: body, ts, attachments: outAtts };
+    await apiPut(`${ROOM}/messages/${id}`, message);
     HOOKS.forEach(url => {
       fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, hasAttachments: atts.length > 0, attachmentCount: atts.length }),
+        body: JSON.stringify({ id, hasAttachments: outAtts.length > 0, attachmentCount: outAtts.length }),
       }).catch(() => {});
     });
     const input = $('#chatInput'); if (input) input.value = '';
-    staged = [];
+    staged = staged.filter(a => failedIds.includes(a.id));
     renderTray();
-    // 즉시 화면 반영
-    state.messages[id] = { from: me.handle, name: me.name, text: t, ts,
-      attachments: atts.map(a => ({ ...a, ts, from: me.handle })) };
-    atts.forEach(a => { state.files[a.id] = { ...a, ts, from: me.handle, msgId: id }; });
+    /* 즉시 화면 반영 */
+    state.messages[id] = message;
+    outAtts.forEach(a => { state.files[a.id] = { ...a, msgId: id }; });
     indexMessages();
     renderChat(); renderFileBox(); renderPeople();
     loadMessages();
@@ -1442,6 +2075,8 @@ function renderAll(){
   renderStrip();
   renderPersonDetail();
   renderChat();
+  renderDriveBox();
+  renderUploadTargets();
   renderFileBox();
   renderBoard();
   renderOwnerSelects();
@@ -1547,9 +2182,12 @@ function wireEvents(){
     $('#lbClose')?.addEventListener('click', closeLightbox);
     $('#lbDownload')?.addEventListener('click', () => {
       if (!lbCurrent) return;
+      const url = downloadUrlFor(lbCurrent);
+      if (!url) return;
       const a = document.createElement('a');
-      a.href = lbCurrent.dataUrl;
+      a.href = url;
       a.download = lbCurrent.name || 'file';
+      if (isDriveAtt(lbCurrent)) a.target = '_blank';
       document.body.appendChild(a); a.click(); a.remove();
     });
   }
@@ -1634,10 +2272,29 @@ function wireEvents(){
   }));
   $('#fileSyncBtn')?.addEventListener('click', syncFilesFromDB);
 
+  /* ☁️ 구글 드라이브 */
+  $('#driveConnectBtn')?.addEventListener('click', () => connectDrive());
+  $('#driveUploadBtn')?.addEventListener('click', openDriveUploadModal);
+  const upSel = $('#uploadTarget');
+  if (upSel) upSel.addEventListener('change', () => {
+    uploadTargetId = upSel.value;
+    try{ localStorage.setItem(DRIVE_TARGET_KEY, uploadTargetId); }catch(e){}
+    renderUploadTargets();
+    renderTray();
+  });
+  const duModal = $('#driveUploadModal');
+  const duClose = () => closeDriveUploadModal();
+  $('#duClose')?.addEventListener('click', duClose);
+  $('#duCancel')?.addEventListener('click', duClose);
+  if (duModal) duModal.addEventListener('click', e => { if (e.target === duModal) duClose(); });
+  $('#duProject')?.addEventListener('change', renderDuDates);
+  $('#duDate')?.addEventListener('change', toggleDuNewDate);
+  $('#duStart')?.addEventListener('click', runDriveUpload);
+
   /* ESC 닫기 */
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    ['#guideModal', '#taskModal', '#settingsModal'].forEach(sel => {
+    ['#guideModal', '#taskModal', '#settingsModal', '#driveUploadModal'].forEach(sel => {
       const el = $(sel); if (el) el.hidden = true;
     });
     closeLightbox();
@@ -1709,9 +2366,12 @@ function init(){
   const foot = $('#dbUrlFoot'); if (foot) foot.textContent = DB;
 
   loadSettings();
+  loadDriveAuth();
   initMap();
   wireEvents();
   applySettings();
+  syncDriveStatusUI();
+  renderUploadTargets();
 
   let saved = null;
   try{ saved = JSON.parse(localStorage.getItem('pickle.office.me') || 'null'); }catch(e){}

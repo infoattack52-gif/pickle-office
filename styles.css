@@ -562,3 +562,108 @@ body[data-bubble="off"] #bubbleLayer{display:none}
   .att-file{max-width:100%}
   .lightbox-body img{max-height:66vh}
 }
+
+/* =========================================================
+   ☁️ 구글 드라이브 (폴더 그림 · 업로드)
+   ========================================================= */
+.drive-head{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  padding:9px 11px;margin-bottom:11px;border-radius:14px;
+  background:linear-gradient(145deg,#f2f8ff,#fff8ee);border:1px solid #e3ecf8;
+}
+.drive-head b{font-size:calc(14px * var(--fs-unit));letter-spacing:-.2px}
+.drive-head .hint{font-size:calc(11.5px * var(--fs-unit))}
+.drive-head .btn{margin-left:auto}
+.drive-head .btn + .btn{margin-left:0}
+.drive-status{
+  display:inline-flex;align-items:center;gap:6px;font-size:calc(11.5px * var(--fs-unit));
+  color:#a8563f;background:#fff;border:1px solid #f2ded7;border-radius:999px;padding:3px 9px;white-space:nowrap;
+}
+.drive-status i{width:7px;height:7px;border-radius:50%;background:#e08b74;display:inline-block}
+.drive-status.is-on{color:#2f7d61;border-color:#cdeadd;background:#f3fbf7}
+.drive-status.is-on i{background:var(--ok);box-shadow:0 0 0 3px rgba(87,184,148,.16)}
+.drive-status.is-warn{color:#9a6c1e;border-color:#f3e2c2;background:#fffaf0}
+.drive-status.is-warn i{background:var(--warn)}
+
+.drive-box{margin-bottom:13px}
+.drive-box[hidden]{display:none}
+.folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px}
+.folder-tile{
+  display:flex;flex-direction:column;gap:8px;padding:11px 12px;border-radius:14px;
+  background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink);
+  transition:.15s;min-width:0;
+}
+.folder-tile:hover{transform:translateY(-1px);border-color:#f0cf9d;box-shadow:0 8px 18px -12px rgba(120,86,30,.5)}
+.folder-tile.is-root{background:linear-gradient(145deg,#fffaf0,#f5f9ff);border-color:#f0e2c8}
+.ft-top{display:flex;align-items:center;gap:10px;min-width:0}
+.folder-art{
+  position:relative;flex:0 0 auto;width:46px;height:36px;margin-top:6px;
+  border-radius:4px 7px 7px 7px;
+  background:linear-gradient(165deg,#ffdfae,#ffc478);
+  box-shadow:inset 0 0 0 1px rgba(160,110,30,.16), 0 2px 4px -2px rgba(120,86,30,.35);
+}
+.folder-art::before{
+  content:'';position:absolute;left:0;top:-6px;width:20px;height:9px;
+  border-radius:5px 5px 0 0;background:#ffe6c4;box-shadow:inset 0 0 0 1px rgba(160,110,30,.14);
+}
+.folder-art::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 58%);
+}
+.folder-tile .ft-emoji{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-40%);font-size:15px;z-index:1;line-height:1;
+}
+.ft-txt{display:flex;flex-direction:column;min-width:0;gap:1px}
+.ft-name{font-size:calc(13.5px * var(--fs-unit));font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft-sub{font-size:calc(11px * var(--fs-unit));color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-dates{display:flex;gap:5px;flex-wrap:wrap}
+.date-chip{
+  display:inline-flex;align-items:center;gap:4px;font-size:calc(11px * var(--fs-unit));font-weight:700;
+  color:#6f5b8d;background:#faf5ff;border:1px solid #eee2fb;border-radius:8px;padding:3px 7px;
+  text-decoration:none;white-space:nowrap;
+}
+.date-chip:hover{background:var(--lilac-soft);border-color:var(--lilac)}
+.date-chip.is-today{background:#eefaf4;border-color:#cdeadd;color:#2f7d61}
+.drive-empty{font-size:calc(12.5px * var(--fs-unit));color:var(--muted);padding:10px 2px;grid-column:1/-1}
+
+/* 채팅 — 올릴 곳 고르기 */
+.up-target-row{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:7px 9px;margin-top:8px;border-radius:12px;
+  background:#f7fbff;border:1px dashed #d8e6f6;
+}
+.up-target-row[hidden]{display:none}
+.up-target-label{font-size:calc(12px * var(--fs-unit));font-weight:700;color:#5b7092}
+.up-target-row select{
+  font:inherit;font-size:calc(12.5px * var(--fs-unit));padding:5px 8px;border-radius:9px;
+  border:1px solid var(--line);background:#fff;color:var(--ink);max-width:min(320px,100%);
+}
+.up-target-hint{font-size:calc(11px * var(--fs-unit));color:var(--muted)}
+
+.du-status{font-size:calc(11.5px * var(--fs-unit));color:var(--ink-soft);min-height:1.2em;margin-top:4px;white-space:pre-wrap}
+.du-status b{color:var(--lilac-deep)}
+
+/* 파일함 — 드라이브 파일 표시 */
+.fitem.is-drive{border-color:#e3ecf8}
+.fitem .fname{
+  font-size:calc(12.5px * var(--fs-unit));font-weight:700;color:var(--ink);text-decoration:none;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;
+}
+.fitem a.fname:hover{color:var(--lilac-deep);text-decoration:underline}
+.fbadge{
+  display:inline-flex;align-items:center;gap:3px;font-size:calc(10.5px * var(--fs-unit));font-weight:700;
+  color:#2f6b8f;background:#eff8ff;border:1px solid #d8ebfa;border-radius:6px;padding:1px 5px;
+}
+.att-file .af-badge{font-size:calc(10px * var(--fs-unit));color:#2f6b8f;font-weight:700}
+.att-open{font-size:calc(11px * var(--fs-unit));color:var(--lilac-deep);text-decoration:none;white-space:nowrap;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:#fff}
+.att-open:hover{background:var(--lilac-soft);border-color:var(--lilac)}
+.att-drive{display:flex;align-items:center;gap:7px;max-width:340px;flex-wrap:wrap}
+
+@media (max-width:520px){
+  .folder-grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+  .folder-tile{padding:9px 10px}
+  .folder-art{width:40px;height:31px}
+  .drive-head .btn{margin-left:0}
+  .up-target-row select{max-width:100%;flex:1 1 160px}
+  .att-drive{max-width:100%}
+}
