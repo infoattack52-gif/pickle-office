@@ -633,6 +633,15 @@ function placeNode(n){
 }
 
 /* ---------- 말풍선 ---------- */
+const KO_STATUS = {
+  working:'작업 중', meeting:'회의 중', idle:'휴식 중', resting:'휴식 중',
+  online:'온라인', offline:'오프라인', away:'자리 비움', busy:'작업 중', done:'완료',
+};
+function koStatus(s){
+  const raw = String(s == null ? '' : s).trim();
+  return KO_STATUS[raw.toLowerCase()] || raw;
+}
+
 function bubbleSource(m, room){
   const own = (m.statusText || m.bubble || '').trim();
   const away = isAway(m);
@@ -644,7 +653,7 @@ function bubbleSource(m, room){
   else {
     const last = state.lastMsgByHandle[m.handle];
     if (last && Date.now() - (Number(last.ts) || 0) < 30 * 60 * 1000) text = String(last.text || '');
-    else if (m.status) text = String(m.status);
+    else if (m.status) text = koStatus(m.status);
     else text = '대기 중';
   }
   return {
@@ -819,7 +828,7 @@ function renderPersonDetail(){
     </div>
     <div class="pd-badges">
       <span class="badge room">${esc(ROOM_NAMES[room] || '작업실')}</span>
-      <span class="badge ${rest || away ? 'rest' : ''}">${esc(m.statusText || m.status || '상태 없음')}</span>
+      <span class="badge ${rest || away ? 'rest' : ''}">${esc(koStatus(m.statusText || m.status) || '상태 없음')}</span>
       ${away ? '<span class="badge stale">자리 비움</span>' : ''}
       ${m.mode ? `<span class="badge">mode: ${esc(m.mode)}</span>` : ''}
     </div>
