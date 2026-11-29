@@ -38,16 +38,16 @@ const ROOM_NAMES = { meeting:'회의실', desk:'작업실', lounge:'라운지', 
 
 /* 캐릭터가 돌아다닐 수 있는 구역 경계 (viewBox 720x400 기준) */
 const ROOM_BOUNDS = {
-  meeting: { x1: 48,  y1: 96,  x2: 232, y2: 166 },
-  desk:    { x1: 296, y1: 96,  x2: 686, y2: 166 },
-  lounge:  { x1: 44,  y1: 262, x2: 330, y2: 330 },
-  cafe:    { x1: 396, y1: 262, x2: 690, y2: 330 },
+  meeting: { x1: 58,  y1: 104, x2: 244, y2: 172 },
+  desk:    { x1: 316, y1: 104, x2: 646, y2: 172 },
+  lounge:  { x1: 72,  y1: 282, x2: 300, y2: 340 },
+  cafe:    { x1: 432, y1: 282, x2: 656, y2: 340 },
 };
 const SLOTS = {
-  meeting: [ {x:86,y:120}, {x:186,y:120}, {x:136,y:150}, {x:228,y:150}, {x:58,y:150}, {x:214,y:100} ],
-  desk:    [ {x:335,y:122}, {x:453,y:122}, {x:571,y:122}, {x:654,y:150}, {x:305,y:164}, {x:620,y:102}, {x:396,y:164}, {x:500,y:164} ],
-  lounge:  [ {x:110,y:300}, {x:232,y:300}, {x:316,y:318}, {x:168,y:270}, {x:64,y:268}, {x:286,y:328} ],
-  cafe:    [ {x:470,y:300}, {x:596,y:300}, {x:652,y:318}, {x:520,y:270}, {x:406,y:268}, {x:620,y:328} ],
+  meeting: [ {x:78,y:118}, {x:152,y:118}, {x:226,y:118}, {x:78,y:162}, {x:152,y:162}, {x:226,y:162} ],
+  desk:    [ {x:330,y:120}, {x:420,y:120}, {x:510,y:120}, {x:600,y:120}, {x:330,y:164}, {x:420,y:164}, {x:510,y:164}, {x:600,y:164} ],
+  lounge:  [ {x:98,y:292}, {x:182,y:292}, {x:266,y:292}, {x:98,y:336}, {x:182,y:336}, {x:266,y:336} ],
+  cafe:    [ {x:454,y:292}, {x:538,y:292}, {x:622,y:292}, {x:454,y:336}, {x:538,y:336}, {x:622,y:336} ],
 };
 
 /* 구역 판정 키워드 */
@@ -173,7 +173,8 @@ async function http(method, path, body){
     opt.headers = { 'Content-Type':'application/json' };
     opt.body = JSON.stringify(body);
   }
-  const res = await fetch(`${DB}/${path}.json`, opt);
+  const url = `${DB}/${path}${String(path).includes('.json') ? '' : '.json'}`;
+  const res = await fetch(url, opt);
   if (!res.ok) throw new Error(`${method} ${path} → HTTP ${res.status}`);
   return res.json().catch(() => null);
 }
@@ -468,12 +469,12 @@ function ensureNode(m){
   g.setAttribute('tabindex', '0');
   g.setAttribute('role', 'button');
   g.innerHTML = `
-    <circle class="avatar-ring" r="30" fill="none" stroke="#8f63c9" stroke-width="2" stroke-dasharray="4 4"/>
-    <circle class="avatar" r="23" stroke="#ffffff" stroke-width="2.5"/>
-    <text class="avatar-emoji" y="7">🙂</text>
-    <circle class="presence" cx="16" cy="-16" r="5" stroke="#ffffff" stroke-width="2"/>
-    <text class="person-label" y="43"></text>
-    <text class="person-handle" y="55"></text>`;
+    <circle class="avatar-ring" r="26" fill="none" stroke="#8f63c9" stroke-width="2" stroke-dasharray="4 4"/>
+    <circle class="avatar" r="20" stroke="#ffffff" stroke-width="2.5"/>
+    <text class="avatar-emoji" y="6">🙂</text>
+    <circle class="presence" cx="14" cy="-14" r="4.5" stroke="#ffffff" stroke-width="2"/>
+    <text class="person-label" y="38"></text>
+    <text class="person-handle" y="50"></text>`;
   const b = document.createElementNS(NS, 'g');
   b.setAttribute('class', 'bubble');
   b.innerHTML = `<rect class="bubble-box" rx="11" ry="11"/><path class="bubble-tail"/><text class="bubble-text" text-anchor="middle"></text>`;
@@ -492,7 +493,7 @@ function ensureNode(m){
     box: b.querySelector('.bubble-box'),
     tail: b.querySelector('.bubble-tail'),
     btext: b.querySelector('.bubble-text'),
-    x: 0, y: 0, tx: 0, ty: 0, phase: 0, bob: 0,
+    x: 0, y: 0, tx: 0, ty: 0, phase: 0, bob: 0, lift: 0,
     placed: false, room: null, anchor: null, moving: false, nextWander: 0,
     bubbleText: '', bubbleW: 0, bubbleH: 0,
   };
@@ -531,6 +532,7 @@ function syncPeople(){
       alive.add(m.id);
       n.m = m;
       n.room = room;
+      n.lift = (idx % 2) ? 26 : 0;   // 옆 사람과 말풍선이 겹치지 않게 높이를 엇갈림
       const anchor = slotFor(room, idx);
       const changedRoom = n.anchorRoom !== room;
       n.anchor = anchor;
@@ -546,6 +548,7 @@ function syncPeople(){
       n.g.setAttribute('aria-label', `${m.name || ''} ${m.handle || ''} ${m.status || ''} ${ROOM_NAMES[room]}`);
       n.g.classList.toggle('is-selected', m.id === selectedId);
       n.g.classList.toggle('away', isAway(m) && !isResting(m));
+      n.g.classList.toggle('compact', people.length > 3);
 
       /* 자리 잡기 / 구역 이동 */
       if (!n.placed){
@@ -627,7 +630,7 @@ function bubbleSource(m, room){
   else if (isResting(m)) text = room === 'cafe' ? '커피 한 잔 ☕' : '잠시 쉬는 중';
   else {
     const last = state.lastMsgByHandle[m.handle];
-    if (last && Date.now() - (Number(last.ts) || 0) < 30 * 60 * 1000) text = '💬 ' + String(last.text || '');
+    if (last && Date.now() - (Number(last.ts) || 0) < 30 * 60 * 1000) text = String(last.text || '');
     else if (m.status) text = String(m.status);
     else text = '대기 중';
   }
@@ -662,14 +665,31 @@ function fitText(text, fs, maxW){
   return (out || src.slice(0, 1)) + '…';
 }
 
+function measureBubbleText(el, text, maxW){
+  const src = String(text || '');
+  el.textContent = src;
+  let w = 0;
+  try{ w = el.getBBox().width; }catch(e){ w = textWidth(src, 12); }
+  if (w <= maxW || src.length <= 1) return { text: src, w };
+  let cut = src;
+  for (let i = 0; i < 40 && cut.length > 1; i++){
+    cut = cut.slice(0, -1).replace(/\s+$/, '');
+    el.textContent = cut + '…';
+    try{ w = el.getBBox().width; }catch(e){ w = textWidth(cut, 12); }
+    if (w <= maxW) return { text: cut + '…', w };
+  }
+  return { text: cut + '…', w };
+}
+
 function updateBubble(n){
   const m = n.m; if (!m || !n.b) return;
   const info = bubbleSource(m, n.room || 'desk');
   const isRest = info.rest && (isResting(m) || info.away);
+  const cls = isRest ? 'b-rest' : n.room === 'meeting' ? 'b-meeting' : 'b-work';
   n.g.classList.remove('b-rest','b-meeting','b-work');
   n.b.classList.remove('b-rest','b-meeting','b-work');
-  n.g.classList.add(isRest ? 'b-rest' : n.room === 'meeting' ? 'b-meeting' : 'b-work');
-  n.b.classList.add(isRest ? 'b-rest' : n.room === 'meeting' ? 'b-meeting' : 'b-work');
+  n.g.classList.add(cls);
+  n.b.classList.add(cls);
 
   const mode = settings.bubbleMode;
   const show = mode === 'always' || (mode === 'work' && (n.room === 'desk' || n.room === 'meeting'));
@@ -678,13 +698,13 @@ function updateBubble(n){
 
   n.bubbleText = info.text || '';
   const unit = Number(settings.bubble) || 1;
-  const fs = 13 * unit;
-  const maxW = 172 * Math.min(1.25, Math.max(0.85, unit));
-  const clipped = fitText(n.bubbleText, fs, maxW - 20 * unit);
-  n.btext.textContent = clipped;
-  n.bubbleW = Math.max(44 * unit, textWidth(clipped, fs) + 20 * unit);
-  n.bubbleH = fs + 12 * unit;
+  const fs = 11.5 * unit;
+  const maxW = 124 * Math.min(1.3, Math.max(0.85, unit));
   n.btext.setAttribute('font-size', String(fs.toFixed(1)));
+  const fit = measureBubbleText(n.btext, n.bubbleText, maxW - 12 * unit);
+  n.btext.textContent = fit.text;
+  n.bubbleW = Math.max(40 * unit, fit.w + 16 * unit);
+  n.bubbleH = fs + 10 * unit;
   layoutBubble(n);
 }
 
@@ -692,13 +712,14 @@ function layoutBubble(n){
   if (!n.b || !n.m) return;
   if (n.b.style.display === 'none') return;
   const unit = Number(settings.bubble) || 1;
-  const w = n.bubbleW || 60;
-  const h = n.bubbleH || (13 * unit + 12 * unit);
+  const w = n.bubbleW || 50;
+  const h = n.bubbleH || (11.5 * unit + 10 * unit);
+  const lift = n.lift || 0;
 
-  let above = n.y >= 118;
-  let top = above ? (n.y - 36 - h) : (n.y + 60);
-  if (top < 5){ above = false; top = n.y + 60; }
-  if (top + h > 395) top = Math.max(5, 395 - h);
+  let above = (n.y - lift) >= 122;
+  let top = above ? (n.y - lift - 28 - h) : (n.y + 54);
+  if (top < 5){ above = false; top = n.y + 54; }
+  if (top + h > 394) top = Math.max(5, 394 - h);
 
   const bx = clamp(n.x - w / 2, 5, 715 - w);
   n.b.setAttribute('transform', `translate(${bx.toFixed(1)},${top.toFixed(1)})`);
@@ -707,12 +728,12 @@ function layoutBubble(n){
   n.box.setAttribute('width', w.toFixed(1));
   n.box.setAttribute('height', h.toFixed(1));
 
-  const tx = clamp(n.x - bx, 10, Math.max(10, w - 10));
+  const tx = clamp(n.x - bx, 9, Math.max(9, w - 9));
   n.tail.setAttribute('d', above
-    ? `M${(tx - 5).toFixed(1)},${(h - 0.5).toFixed(1)} L${tx.toFixed(1)},${(h + 7).toFixed(1)} L${(tx + 5).toFixed(1)},${(h - 0.5).toFixed(1)} Z`
-    : `M${(tx - 5).toFixed(1)},0.5 L${tx.toFixed(1)},-6.5 L${(tx + 5).toFixed(1)},0.5 Z`);
+    ? `M${(tx - 4.5).toFixed(1)},${(h - 0.5).toFixed(1)} L${tx.toFixed(1)},${(h + 6).toFixed(1)} L${(tx + 4.5).toFixed(1)},${(h - 0.5).toFixed(1)} Z`
+    : `M${(tx - 4.5).toFixed(1)},0.5 L${tx.toFixed(1)},-5.5 L${(tx + 4.5).toFixed(1)},0.5 Z`);
   n.btext.setAttribute('x', (w / 2).toFixed(1));
-  n.btext.setAttribute('y', (h / 2 + (Number(n.btext.getAttribute('font-size')) || 13) * 0.35).toFixed(1));
+  n.btext.setAttribute('y', (h / 2 + (Number(n.btext.getAttribute('font-size')) || 11.5) * 0.36).toFixed(1));
 }
 
 /* 같은 방 안에서 살짝 산책 */
@@ -726,7 +747,7 @@ function wanderStep(){
     const b = ROOM_BOUNDS[n.room] || ROOM_BOUNDS.desk;
     let spot = null;
     for (let i = 0; i < 7; i++){
-      const p = { x: n.anchor.x + rand(-36, 36), y: n.anchor.y + rand(-20, 20) };
+      const p = { x: n.anchor.x + rand(-22, 22), y: n.anchor.y + rand(-12, 12) };
       if (p.x < b.x1 || p.x > b.x2 || p.y < b.y1 || p.y > b.y2) continue;
       const clash = Array.from(mapLayer.nodes.values()).some(o =>
         o !== n && Math.hypot(o.tx - p.x, o.ty - p.y) < 44);

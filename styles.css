@@ -118,10 +118,10 @@ body{
 #peopleLayer .person{cursor:pointer}
 #peopleLayer .person:hover .avatar-ring{opacity:1}
 .avatar-ring{opacity:0;transition:opacity .15s}
-.person-label{font-size:calc(18px * var(--fs-unit));font-weight:800;fill:#3d3548;text-anchor:middle}
-.person-handle{font-size:calc(13.5px * var(--fs-unit));fill:#827591;text-anchor:middle}
+.person-label{font-size:calc(15px * var(--fs-unit));font-weight:800;fill:#3d3548;text-anchor:middle}
+.person-handle{font-size:calc(10.5px * var(--fs-unit));fill:#827591;text-anchor:middle}
 .bubble-box{rx:10}
-.bubble-text{font-size:calc(14px * var(--fs-unit));fill:#4b3e5a;text-anchor:middle}
+.bubble-text{fill:#4b3e5a;text-anchor:middle}
 
 .member-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .member-chip{
@@ -336,9 +336,8 @@ body{
   .card{padding:13px}
   .brand-text h1{font-size:calc(17px * var(--fs-unit))}
   .room-label{font-size:calc(24px * var(--fs-unit))}
-  .person-label{font-size:calc(22px * var(--fs-unit))}
-  .person-handle{font-size:calc(16px * var(--fs-unit))}
-  .bubble-text{font-size:calc(16px * var(--fs-unit))}
+  .person-label{font-size:calc(16px * var(--fs-unit))}
+  .person-handle{font-size:calc(11.5px * var(--fs-unit))}
 }
 
 /* =========================================================
@@ -349,7 +348,9 @@ body{
 #peopleLayer .person:hover .avatar-ring,
 #peopleLayer .person:focus-visible .avatar-ring{opacity:1}
 #peopleLayer .person.is-selected .avatar-ring{opacity:1;stroke-dasharray:none;stroke-width:3}
-.avatar-emoji{text-anchor:middle;pointer-events:none}
+.avatar-emoji{text-anchor:middle;pointer-events:none;font-size:17px}
+#peopleLayer .person.compact .person-handle{display:none}
+#peopleLayer .person.compact .person-label{font-size:calc(13px * var(--fs-unit))}
 .presence{transition:fill .2s}
 .person.away .avatar{opacity:.72}
 
