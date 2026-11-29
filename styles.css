@@ -667,3 +667,6 @@ body[data-bubble="off"] #bubbleLayer{display:none}
   .up-target-row select{max-width:100%;flex:1 1 160px}
   .att-drive{max-width:100%}
 }
+
+/* hidden 속성은 어떤 display 보다 우선한다 (모달 내 숨김 필드 등) */
+[hidden]{display:none !important}

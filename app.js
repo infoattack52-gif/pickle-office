@@ -1657,7 +1657,7 @@ function renderFileBox(){
           <span>${esc(a.from || '')}</span>
           <span>${esc(fmtDate(a.ts))}</span>
         </span>
-        ${drive ? `<span><span class="fbadge">☁️ ${esc(a.projectName || a.project || '드라이브')}${a.date ? ' · ' + esc(a.date) : ''}</span></span>` : ''}
+        ${drive ? `<span title="☁️ ${esc((a.projectName || '') + (a.date ? ' / ' + a.date : ''))}"><span class="fbadge">☁️ ${esc(a.date || a.projectName || '드라이브')}</span></span>` : ''}
         <span class="facts">
           ${isImageAtt(a) ? `<button type="button" class="btn btn-tiny" data-preview="${esc(a.id)}">보기</button>` : ''}
           <a class="btn btn-tiny" href="${esc(downloadUrlFor(a))}" ${drive ? 'target="_blank" rel="noopener"' : `download="${esc(a.name || 'file')}"`}>⬇ 저장</a>
