@@ -670,3 +670,8 @@ body[data-bubble="off"] #bubbleLayer{display:none}
 
 /* hidden 속성은 어떤 display 보다 우선한다 (모달 내 숨김 필드 등) */
 [hidden]{display:none !important}
+
+@media (max-width:520px){
+  .ft-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+  .ft-sub{display:none}
+}
