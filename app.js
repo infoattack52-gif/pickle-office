@@ -707,7 +707,7 @@ function updateBubble(n){
   const unit = Number(settings.bubble) || 1;
   const sc = mapScaleFactor();
   const fs = Math.min(17, Math.max(11.5, 8 / sc)) * unit;
-  const maxW = (116 + (fs / unit - 11.5) * 4) * Math.min(1.3, Math.max(0.85, unit));
+  const maxW = (96 + (fs / unit - 11.5) * 4) * Math.min(1.3, Math.max(0.85, unit));
   n.btext.setAttribute('font-size', String(fs.toFixed(1)));
   const fit = measureBubbleText(n.btext, n.bubbleText, maxW - 12 * unit);
   n.btext.textContent = fit.text;
@@ -722,7 +722,8 @@ function layoutBubble(n){
   const unit = Number(settings.bubble) || 1;
   const w = n.bubbleW || 50;
   const h = n.bubbleH || (11.5 * unit + 10 * unit);
-  const lift = n.lift || 0;
+  const roomLabelGuard = 52;  // 방 이름을 가리지 않도록
+  const lift = Math.max(0, Math.min(n.lift || 0, (n.y - 24 - h) - roomLabelGuard));
 
   const aboveTop = n.y - 24 - h - lift;
   const above = aboveTop >= 5;
@@ -755,7 +756,7 @@ function wanderStep(){
     const b = ROOM_BOUNDS[n.room] || ROOM_BOUNDS.desk;
     let spot = null;
     for (let i = 0; i < 7; i++){
-      const p = { x: n.anchor.x + rand(-22, 22), y: n.anchor.y + rand(-12, 12) };
+      const p = { x: n.anchor.x + rand(-14, 14), y: n.anchor.y + rand(-10, 10) };
       if (p.x < b.x1 || p.x > b.x2 || p.y < b.y1 || p.y > b.y2) continue;
       const clash = Array.from(mapLayer.nodes.values()).some(o =>
         o !== n && Math.hypot(o.tx - p.x, o.ty - p.y) < 44);
