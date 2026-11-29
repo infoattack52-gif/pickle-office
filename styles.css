@@ -97,7 +97,7 @@ body{
   grid-template-areas:"map chat" "files files" "board board";
   max-width:1360px;margin:0 auto;
 }
-.map-card{grid-area:map}
+.map-card{grid-area:map;align-self:start}
 .chat-card{grid-area:chat}
 .files-card{grid-area:files}
 .board-card{grid-area:board}
