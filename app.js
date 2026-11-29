@@ -69,7 +69,7 @@ const DEFAULT_SETTINGS = {
   mapHeight: 'auto',   // auto | compact | large
   sound: false,
 };
-const MAP_HEIGHT = { auto: 'none', compact: '380px', large: '620px' };
+const MAP_HEIGHT = { auto: 'none', compact: '320px', large: 'none' };
 const SPEED_FACTOR = { slow: 0.55, normal: 1, fast: 1.9 };
 let settings = { ...DEFAULT_SETTINGS };
 
@@ -1384,6 +1384,9 @@ function applySettings(){
   root.style.setProperty('--bubble-unit', String(settings.bubble));
   root.style.setProperty('--map-max-h', MAP_HEIGHT[settings.mapHeight] || 'none');
   document.body.setAttribute('data-bubble', settings.bubbleMode);
+  /* '크게'는 지도를 넓게 그려 좁은 화면에서 옆으로 넘겨 볼 수 있게 */
+  const wrap = $('.map-wrap');
+  if (wrap) wrap.classList.toggle('is-wide', settings.mapHeight === 'large');
 
   mapLayer.nodes.forEach(n => { updateBubble(n); });
   if (!settings.move){

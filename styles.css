@@ -113,6 +113,8 @@ body{
 
 /* ---------- 오피스 맵 ---------- */
 .map-wrap{width:100%;border-radius:16px;overflow:hidden;background:#fbf4ea}
+.map-wrap.is-wide{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.map-wrap.is-wide #officeMap{min-width:660px}
 #officeMap{display:block;width:100%;height:auto;max-height:var(--map-max-h)}
 .room-label{font-size:calc(20px + (var(--fs-unit) - 1) * 8px);font-weight:800;fill:#7b6d85;letter-spacing:.4px}
 #peopleLayer .person{cursor:pointer}
