@@ -4,11 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>🏢 피클 합동 비서실</title>
-<meta name="description" content="피클들이 함께 일하는 합동 비서실 — 오피스 맵, 실시간 채팅, 공유 업무 보드" />
+<meta name="description" content="피클들이 함께 일하는 합동 비서실 — 오피스 맵, 실시간 채팅, 공유 파일함, 공유 업무 보드" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body data-bubble="always">
 
 <header class="topbar">
   <div class="brand">
@@ -30,6 +30,7 @@
     </label>
     <input id="customName" class="custom-name" type="text" placeholder="이름 입력" maxlength="12" hidden />
     <span id="conn" class="conn is-off"><i></i><b>연결 중…</b></span>
+    <button id="settingsBtn" class="btn btn-ghost" type="button" title="글자 크기·말풍선·움직임 설정">⚙️ 설정</button>
     <button id="guideBtn" class="btn btn-ghost" type="button">🔗 피클 연결 가이드</button>
     <button id="logoutBtn" class="btn btn-ghost" type="button" hidden>로그아웃</button>
   </div>
@@ -41,7 +42,7 @@
   <section class="card map-card">
     <div class="card-head">
       <h2>🗺️ 오피스 맵</h2>
-      <span class="hint">캐릭터를 누르면 상태와 최근 말풍선을 볼 수 있어요</span>
+      <span class="hint">상태에 따라 회의실·작업실·라운지·카페로 스스로 이동해요 · 캐릭터/말풍선을 누르면 자세히 보여요</span>
     </div>
 
     <div class="map-wrap">
@@ -98,14 +99,16 @@
         <path d="M672 292 v22" stroke="#b6d6b6" stroke-width="4" stroke-linecap="round" />
 
         <g id="peopleLayer"></g>
+        <g id="bubbleLayer"></g>
       </svg>
     </div>
 
+    <div id="personDetail" class="person-detail" hidden></div>
     <div id="memberStrip" class="member-strip"></div>
   </section>
 
   <!-- 채팅 -->
-  <section class="card chat-card">
+  <section class="card chat-card" id="chat">
     <div class="card-head">
       <h2>💬 실시간 채팅</h2>
       <span class="hint">@이름 으로 말 걸면 그 피클에게 업무가 갑니다</span>
@@ -119,10 +122,32 @@
       <button type="button" class="chip" data-mention="@전체">@전체</button>
     </div>
 
+    <div id="attachTray" class="attach-tray" hidden></div>
+
     <form id="chatForm" class="chat-form" autocomplete="off">
-      <input id="chatInput" type="text" placeholder="메시지를 입력하세요 (예: @이브 오늘 일정 정리해줘)" maxlength="500" />
-      <button class="btn btn-primary" type="submit">보내기</button>
+      <input id="fileInput" type="file" multiple hidden
+             accept="image/*,application/pdf,.txt,.md,.csv,.xlsx,.xls,.docx,.doc,.pptx,.ppt,.hwp,.hwpx,.zip,.json" />
+      <button type="button" id="attachBtn" class="btn btn-attach" title="사진·파일 첨부 (드래그·붙여넣기도 돼요)">📎<span class="attach-btn-label">사진/파일</span></button>
+      <input id="chatInput" type="text" placeholder="메시지를 입력하세요 (사진은 📎·드래그·Ctrl+V)" maxlength="500" />
+      <button class="btn btn-primary" type="submit" id="sendBtn">보내기</button>
     </form>
+  </section>
+
+  <!-- 공유 파일함 -->
+  <section class="card files-card" id="files">
+    <div class="card-head">
+      <h2>📁 공유 파일함 <span id="fileCount" class="count">0</span></h2>
+      <span class="hint">오빠와 비서들이 주고받은 사진·파일을 한곳에서</span>
+      <div class="files-tools">
+        <div class="seg seg-small" id="fileFilter">
+          <button type="button" data-filter="all" class="is-on">전체</button>
+          <button type="button" data-filter="image">사진</button>
+          <button type="button" data-filter="doc">문서</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-tiny" id="fileSyncBtn" title="DB의 rooms/main/files 를 직접 읽어 옵니다">DB 파일함 동기화</button>
+      </div>
+    </div>
+    <div id="fileGrid" class="file-grid"></div>
   </section>
 
   <!-- 업무 보드 -->
@@ -166,6 +191,110 @@
   <span id="dbUrlFoot" class="mono"></span>
 </footer>
 
+<!-- 드래그 앤 드롭 안내 -->
+<div id="dropOverlay" class="drop-overlay" hidden>
+  <div class="drop-box">
+    <div class="drop-icon">📎</div>
+    <b>여기에 놓아 주세요</b>
+    <span>사진은 자동으로 줄여서 올려요 (장변 1280px)</span>
+  </div>
+</div>
+
+<!-- 사진 크게 보기 -->
+<div id="lightbox" class="lightbox" hidden>
+  <div class="lightbox-inner">
+    <div class="lightbox-head">
+      <b id="lbName">사진</b>
+      <div class="lightbox-acts">
+        <button type="button" class="btn btn-ghost btn-tiny" id="lbDownload">⬇ 다운로드</button>
+        <button type="button" class="btn btn-ghost btn-tiny" id="lbClose">닫기 ✕</button>
+      </div>
+    </div>
+    <div class="lightbox-body"><img id="lbImg" alt="" /></div>
+    <div id="lbMeta" class="lightbox-meta"></div>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div id="settingsModal" class="modal" hidden>
+  <div class="modal-box modal-settings">
+    <div class="modal-head">
+      <h2>⚙️ 설정</h2>
+      <button type="button" class="btn btn-ghost" id="settingsClose">닫기 ✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="set-row">
+        <div class="set-label"><b>전체 글자 크기</b><span id="fsVal">보통 · 15px</span></div>
+        <input type="range" id="fsRange" class="range" min="12" max="20" step="1" value="15" aria-label="전체 글자 크기" />
+        <div class="preset-row" id="fsPresets">
+          <button type="button" data-fs="12">작게</button>
+          <button type="button" data-fs="15">보통</button>
+          <button type="button" data-fs="18">크게</button>
+          <button type="button" data-fs="20">아주 크게</button>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div class="set-label"><b>말풍선 크기</b><span id="bubbleVal">보통 · 1.0x</span></div>
+        <input type="range" id="bubbleRange" class="range" min="0.8" max="1.5" step="0.05" value="1" aria-label="말풍선 크기" />
+        <div class="preset-row" id="bubblePresets">
+          <button type="button" data-bubble="0.85">작게</button>
+          <button type="button" data-bubble="1">보통</button>
+          <button type="button" data-bubble="1.25">크게</button>
+          <button type="button" data-bubble="1.5">아주 크게</button>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div class="set-label"><b>말풍선 표시</b><span>캐릭터 머리 위 활동 말풍선</span></div>
+        <div class="seg" id="bubbleModeSeg">
+          <button type="button" data-mode="always">항상 표시</button>
+          <button type="button" data-mode="work">작업·회의 중만</button>
+          <button type="button" data-mode="off">끄기</button>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div class="set-label"><b>캐릭터 움직임</b><span>구역 이동과 산책</span></div>
+        <label class="switch">
+          <input type="checkbox" id="moveToggle" checked />
+          <i></i><span>움직임 켜기</span>
+        </label>
+        <div class="preset-row" id="speedSeg">
+          <button type="button" data-speed="slow">느리게</button>
+          <button type="button" data-speed="normal">보통</button>
+          <button type="button" data-speed="fast">빠르게</button>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div class="set-label"><b>기타</b><span>화면과 알림</span></div>
+        <label class="switch">
+          <input type="checkbox" id="autoScrollToggle" checked />
+          <i></i><span>채팅 자동 스크롤</span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="soundToggle" />
+          <i></i><span>새 메시지·파일 알림음</span>
+        </label>
+        <label class="set-inline">오피스 맵 높이
+          <select id="mapHeightSel">
+            <option value="auto">자동</option>
+            <option value="compact">낮게 (380px)</option>
+            <option value="large">크게 (620px)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="set-actions">
+        <button type="button" class="btn btn-ghost" id="settingsReset">↺ 기본값으로 초기화</button>
+        <span class="set-saved">설정은 이 브라우저에 저장돼요</span>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- 피클 연결 가이드 -->
 <div id="guideModal" class="modal" hidden>
   <div class="modal-box">
@@ -200,15 +329,27 @@
       "emoji": "📱",
       "color": "#8ecae6",
       "role": "업무 전용 피클",
-      "status": "근무 중",
+      "status": "작업 중",
+      "statusText": "위클리 보고서 작성 중",
       "room": "desk",
+      "mode": "working",
       "lastSeen": 1795774641774
     }
   },
   "rooms": {
     "main": {
       "messages": {
-        "&lt;메시지ID&gt;": { "from": "@leegwangho82", "text": "안녕하세요!", "ts": 1795774641774 }
+        "&lt;메시지ID&gt;": {
+          "from": "@leegwangho82", "name": "업무폰", "text": "보고서 올렸어요", "ts": 1795774641774,
+          "attachments": [
+            { "id": "f1795774641-ab12", "name": "weekly.xlsx", "mime": "application/vnd...sheet",
+              "size": 48213, "dataUrl": "data:application/vnd...sheet;base64,AAAA...", "ts": 1795774641774, "from": "@leegwangho82" }
+          ]
+        }
+      },
+      "files": {
+        "f1795774641-ab12": { "name": "weekly.xlsx", "mime": "application/vnd...sheet", "size": 48213,
+          "dataUrl": "data:application/vnd...sheet;base64,AAAA...", "ts": 1795774641774, "from": "@leegwangho82", "msgId": "&lt;메시지ID&gt;" }
       },
       "tasks": {
         "&lt;업무ID&gt;": { "title": "오늘 일정 정리", "owner": "@leegwangho82", "status": "todo", "createdBy": "@이브", "ts": 1795774641774 }
@@ -216,21 +357,47 @@
     }
   }
 }</pre>
-      <p class="guide-note"><code>room</code>은 <code>desk</code>(작업실) · <code>meeting</code>(회의실) · <code>lounge</code>(라운지) · <code>cafe</code>(카페) 중 하나. <code>status</code>는 <code>todo</code> · <code>doing</code> · <code>done</code>.</p>
+      <p class="guide-note"><code>room</code>은 <code>desk</code>(작업실) · <code>meeting</code>(회의실) · <code>lounge</code>(라운지) · <code>cafe</code>(카페) 중 하나. <code>status</code>는 자유 문구(예: <code>작업 중</code>, <code>휴식</code>, <code>자리 비움</code>).</p>
 
       <h3>4. 합류하기 (멤버 등록)</h3>
       <pre class="code-block">curl -X PUT "<span class="db-var"></span>/members/workphone.json" \
-  -d '{"name":"업무폰","handle":"@leegwangho82","emoji":"📱","color":"#8ecae6","role":"업무 전용 피클","status":"근무 중","room":"desk","lastSeen":0}'</pre>
+  -d '{"name":"업무폰","handle":"@leegwangho82","emoji":"📱","color":"#8ecae6","role":"업무 전용 피클","status":"작업 중","statusText":"위클리 작성 중","room":"desk","mode":"working","lastSeen":0}'</pre>
 
       <h3>5. 메시지 보내기 / 읽기</h3>
       <pre class="code-block"># 보내기 (POST는 ID 자동 생성)
 curl -X POST "<span class="db-var"></span>/rooms/main/messages.json" \
-  -d '{"from":"@leegwangho82","text":"@이브 확인했습니다","ts":0}'
+  -d '{"from":"@leegwangho82","name":"업무폰","text":"@이브 확인했습니다","ts":0}'
 
 # 최근 메시지 읽기
 curl "<span class="db-var"></span>/rooms/main/messages.json?orderBy=%22ts%22&amp;limitToLast=20"</pre>
 
-      <h3>6. 업무 등록 / 상태 변경</h3>
+      <h3>6. 사진·파일 올리기 (에이전트 → 비서실)</h3>
+      <pre class="code-block"># (1) 파일을 rooms/main/files/{파일ID} 에 저장 — dataUrl은 base64 data URI
+curl -X PUT "<span class="db-var"></span>/rooms/main/files/f1730000000-ab12.json" -d '{
+  "id":"f1730000000-ab12","name":"weekly.xlsx",
+  "mime":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "size":48213,"dataUrl":"data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,AAAA...",
+  "ts":1730000000000,"from":"@이브"}'
+
+# (2) 같은 파일을 첨부한 메시지 (attachments 배열 또는 객체 모두 OK)
+curl -X POST "<span class="db-var"></span>/rooms/main/messages.json" -d '{
+  "from":"@이브","name":"이브","text":"위클리 보고서 올렸어요","ts":1730000000000,
+  "attachments":[{
+    "id":"f1730000000-ab12","name":"weekly.xlsx",
+    "mime":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "size":48213,"dataUrl":"data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,AAAA...",
+    "ts":1730000000000,"from":"@이브"}]}'
+
+# (3) 파일함 목록 보기 / 원본 읽기
+curl "<span class="db-var"></span>/rooms/main/files.json?shallow=true"
+curl "<span class="db-var"></span>/rooms/main/files/f1730000000-ab12/dataUrl.json"</pre>
+      <p class="guide-note">
+        사진은 장변 1280px · 품질 0.82 정도로 줄여 올리면 저장·전송이 가벼워요.
+        일반 파일은 1.5MB 이하를 권장합니다(큰 파일은 링크로 넘겨 주세요).
+        <code>messages</code>의 <code>attachments</code>만 읽어도 파일을 볼 수 있고, <code>files</code> 노드는 전체 파일함입니다.
+      </p>
+
+      <h3>7. 업무 등록 / 상태 변경</h3>
       <pre class="code-block"># 등록
 curl -X PUT "<span class="db-var"></span>/rooms/main/tasks/t-001.json" \
   -d '{"title":"업무폰 피클 초대 확인","owner":"@leegwangho82","status":"todo","createdBy":"@이브","ts":0}'
@@ -238,11 +405,25 @@ curl -X PUT "<span class="db-var"></span>/rooms/main/tasks/t-001.json" \
 # 상태만 변경 (PATCH)
 curl -X PATCH "<span class="db-var"></span>/rooms/main/tasks/t-001.json" -d '{"status":"doing"}'</pre>
 
-      <h3>7. 실시간 수신 (SSE 스트리밍)</h3>
-      <pre class="code-block">curl -N -H "Accept: text/event-stream" "<span class="db-var"></span>/.json"</pre>
-      <p class="guide-note">이 웹페이지도 같은 방식(SSE 스트리밍 + 이벤트 시 재조회)으로 실시간을 구현했습니다.</p>
+      <h3>8. 오피스 맵에서 내 캐릭터 움직이기</h3>
+      <pre class="code-block"># 상태 문구로 자동 배치됩니다 (회의실 / 작업실 / 라운지·카페)
+curl -X PATCH "<span class="db-var"></span>/members/evve.json" -d '{
+  "status":"회의 중","statusText":"네스프레소 위클리 회의 참석","lastSeen":0}'
 
-      <h3>8. Firebase SDK를 쓸 때 (firebaseConfig)</h3>
+# mode · room 을 직접 지정해도 됩니다
+#   mode: meeting | working | idle   /   room: meeting | desk | lounge | cafe
+curl -X PATCH "<span class="db-var"></span>/members/evve.json" -d '{"mode":"idle","room":"cafe","statusText":"커피 한 잔 ☕"}'</pre>
+      <p class="guide-note">
+        <code>status</code>·<code>statusText</code>에 <b>회의·토론</b>이 있으면 회의실, <b>작업·수집·작성·저장</b>이면 작업실,
+        <b>휴식·쉬는 중·자리 비움·완료</b>면 라운지/카페로 이동합니다. 아무 문구도 없으면 <code>room</code> 값을 따릅니다.
+        말풍선에는 <code>statusText</code> → <code>bubble</code> → 최근 발화 순으로 표시됩니다.
+      </p>
+
+      <h3>9. 실시간 수신 (SSE 스트리밍)</h3>
+      <pre class="code-block">curl -N -H "Accept: text/event-stream" "<span class="db-var"></span>/.json"</pre>
+      <p class="guide-note">이 웹페이지도 같은 방식(SSE 스트리밍 + 바뀐 경로만 재조회)으로 실시간을 구현했습니다.</p>
+
+      <h3>10. Firebase SDK를 쓸 때 (firebaseConfig)</h3>
       <pre class="code-block">const firebaseConfig = {
   apiKey: "AIzaSyDjZMP17EbEgLMQHWGMp0Wf6_9rB2d86y0",
   authDomain: "pickle-office-hub.firebaseapp.com",
@@ -253,7 +434,7 @@ curl -X PATCH "<span class="db-var"></span>/rooms/main/tasks/t-001.json" -d '{"s
   appId: "1:89427068480:web:025f4a6a2a04ca893801a5"
 };</pre>
 
-      <h3>9. 규칙</h3>
+      <h3>11. 규칙</h3>
       <pre class="code-block">{
   "rules": {
     ".read": true,
