@@ -211,6 +211,22 @@ curl "$DB/rooms/main/drive.json"
 - 배지(`#driveStatus`)는 30초마다 · 탭 포커스 복귀 시 다시 계산되고, 만료되면 `↻ 드라이브 재연결` 버튼과 이유·복구 방법(`#driveNote`)을 보여 준다.
 - 로그아웃하면 토큰과 마지막 계정 기억(`pickle.office.drive.last.v1`)을 모두 지운다.
 
+### ☁️ Apps Script 중계 — 1시간 만료 없애기 (2026-11-30)
+
+구글 OAuth 액세스 토큰을 브라우저에 두는 방식은 **1시간마다 만료**된다는 한계가 남는다.
+그래서 폴더 생성·업로드는 **Apps Script 웹앱**(`피클 합동 비서실 드라이브 중계`)이
+`infoattack52@gmail.com` 계정 권한으로 대신 처리한다.
+
+- 앱: `DRIVE_PROXY_URL`(app.js 상단) = 배포된 `/exec` 주소. 채워져 있으면 **중계 모드**.
+- 브라우저는 Firebase 로그인 사용자의 **ID 토큰**(`user.getIdToken()`, SDK가 자동 갱신)만 보낸다 → 1시간 문제 없음, 팝업 없음.
+- 중계 웹앱(`apps-script/Code.gs`)이 그 토큰을 `identitytoolkit accounts:lookup`(보조: `oauth2 tokeninfo`)으로 검증해 **infoattack52@gmail.com** 만 통과시킨다. 그 밖의 요청은 `{ok:false,error:'wrong_email'|'invalid_token'|'no_token'}`.
+- 액션: `ping`(연결 확인) · `ensureFolder`(`parentId`,`name` → 없으면 생성) · `upload`(`folderId`,`fileName`,`mimeType`,`base64Data`).
+- 업로드·폴더 생성은 비서실 자료실 `1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk` **하위 폴더만** 허용(상위 폴더를 따라 올라가 확인). 파일 상한 25MB.
+- CORS: 브라우저는 `Content-Type: text/plain;charset=utf-8` 로 JSON 을 POST(프리플라이트 없음), 웹앱은 `ContentService` JSON 으로 응답. 배포는 실행 주체 **나**, 액세스 **모든 사용자**.
+- 25MB 초과 파일만 기존 구글 직접 업로드(OAuth)로 보낸다.
+- 배지: 중계 모드에서는 `드라이브 연결됨 · 자동 유지`(재연결 버튼 숨김). 앱을 열 때 `ping` 으로 조용히 점검하고, 실패해도 업로드할 때 다시 시도한다.
+- 중계 코드 원본은 `apps-script/Code.gs`, 배포본은 `apps-script/Code.deploy.gs`(Apps Script 편집기에 넣은 1줄 빌드), 검증은 `apps-script/test-deploy.mjs`.
+
 초기 자료 4건은 **채팅 메시지 없이** 파일함(`rooms/main/files`)에만 등록해 두었습니다:
 `weekly_style_guide.md`, `build_weekly_11w3.py`, `verify_weekly_11w3.py`(네스프레소 위클리/),
 `Demo weekly report_11월 3주차_이현모.xlsx` 7.3MB(네스프레소 위클리/2026-11-22/).

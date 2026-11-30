@@ -34,6 +34,19 @@ const DRIVE_FILE_URL   = (id) => `https://drive.google.com/file/d/${id}/view`;
 const DRIVE_DL_URL     = (id) => `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
 const DRIVE_THUMB_URL  = (id, w) => `https://drive.google.com/thumbnail?id=${id}&sz=w${w || 512}`;
 
+/* ---------- ☁️ Apps Script 중계 (2026-11-30) ----------
+   구글 액세스 토큰 수명이 1시간이라 연결이 계속 끊기던 문제를 없애기 위해,
+   드라이브 폴더 생성·업로드는 Apps Script 웹앱(DRIVE_PROXY_URL)이
+   infoattack52@gmail.com 계정 권한으로 대신 처리한다.
+   브라우저는 Firebase 로그인 사용자의 ID 토큰(SDK 가 자동 갱신)만 보내고,
+   웹앱이 그 토큰을 구글 서버에서 검증해 이메일이 일치할 때만 처리한다.
+   → 로그인만 되어 있으면 팝업·재연결 없이 언제나 업로드 가능.
+     중계 상한(DRIVE_PROXY_MAX)을 넘는 큰 파일만 기존 OAuth 경로로 보낸다. */
+const DRIVE_PROXY_URL  = '';                 // Apps Script 웹앱 /exec 주소 (배포 후 채움)
+const DRIVE_PROXY_MAX  = 25 * 1024 * 1024;   // 중계 업로드 상한(원본 바이트)
+let driveProxyState = 'unknown';             // unknown | ok | error
+let driveProxyError = '';
+
 /* 첨부 제한 */
 const MAX_FILE_BYTES    = 1.5 * 1024 * 1024;  // 일반 파일 1.5MB
 const MAX_IMAGE_SIDE    = 1280;               // 사진 장변
@@ -1222,7 +1235,94 @@ function driveMinutesLeft(){
   if (!driveAuth.token) return 0;
   return Math.max(0, Math.round((Number(driveAuth.exp) - Date.now()) / 60000));
 }
+/* 중계 모드인가 — 주소가 채워져 있으면 중계를 기본 경로로 쓴다 */
+function proxyMode(){ return !!DRIVE_PROXY_URL; }
+
+function firebaseUserEmail(){
+  try{
+    const auth = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth() : null;
+    const user = auth && auth.currentUser;
+    return (user && user.email) ? String(user.email).toLowerCase() : '';
+  }catch(e){ return ''; }
+}
+
+/* Firebase ID 토큰 — SDK 가 만료 직전에 알아서 갱신해 준다(1시간 문제 없음) */
+async function driveIdToken(force){
+  try{
+    const auth = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth() : null;
+    const user = auth && auth.currentUser;
+    if (!user || typeof user.getIdToken !== 'function') return '';
+    return await user.getIdToken(!!force);
+  }catch(e){ console.warn('[drive idtoken]', e); return ''; }
+}
+
+/* 중계 웹앱 호출 — 실패하면 {ok:false,...} 를 Error 로 바꿔 던진다 */
+async function driveProxy(payload, opts){
+  const quiet = !!(opts && opts.quiet);
+  if (!DRIVE_PROXY_URL) throw new Error('드라이브 중계 주소가 아직 설정되지 않았어요');
+  const body = { ...payload };
+  let token = await driveIdToken(false);
+  if (!token){
+    if (!quiet) showDriveHint('먼저 Google 계정으로 로그인해 주세요.');
+    throw new Error('Google 로그인이 필요해요 — 페이지를 새로 열고 로그인한 뒤 다시 시도해 주세요');
+  }
+  for (let attempt = 0; attempt < 2; attempt++){
+    body.idToken = token;
+    let res;
+    try{
+      res = await fetch(DRIVE_PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },  /* 프리플라이트 없는 단순 요청 */
+        body: JSON.stringify(body),
+        redirect: 'follow',
+      });
+    }catch(e){
+      driveProxyState = 'error'; driveProxyError = '연결 실패';
+      throw new Error('드라이브 중계에 연결하지 못했어요 — 네트워크를 확인하고 다시 시도해 주세요');
+    }
+    let out = null;
+    try{ out = await res.json(); }
+    catch(e){ throw new Error(`드라이브 중계 응답을 읽지 못했어요 (HTTP ${res.status})`); }
+    if (out && out.ok){ driveProxyState = 'ok'; driveProxyError = ''; return out; }
+
+    const code = String((out && out.error) || '');
+    /* 토큰이 만료·무효면 새 토큰으로 한 번만 더 */
+    if ((code === 'invalid_token' || code === 'no_token') && attempt === 0){
+      const fresh = await driveIdToken(true);
+      if (fresh){ token = fresh; continue; }
+    }
+    driveProxyState = 'error';
+    driveProxyError = (out && out.message) || code || '중계 오류';
+    let msg = driveProxyError;
+    if (code === 'invalid_token' || code === 'no_token') msg = 'Google 로그인 정보가 만료됐어요 — 페이지를 새로고침한 뒤 다시 시도해 주세요';
+    else if (code === 'wrong_email') msg = '이 비서실은 infoattack52@gmail.com 계정으로만 올릴 수 있어요';
+    else if (code === 'server_error') msg = `드라이브 중계 오류 — ${driveProxyError}`;
+    const err = new Error(msg);
+    err.code = code; err.status = res.status;
+    throw err;
+  }
+  throw new Error('드라이브 중계에 실패했어요');
+}
+
+/* 배포 상태 점검(조용히) — 실패해도 업로드 때 다시 시도한다 */
+async function proxyPing(announce){
+  if (!proxyMode()) return false;
+  try{
+    const out = await driveProxy({ action: 'ping' }, { quiet: true });
+    driveProxyState = (out && out.ok) ? 'ok' : 'error';
+    driveProxyError = (out && out.ok) ? '' : ((out && (out.message || out.error)) || '');
+  }catch(e){
+    driveProxyState = 'error';
+    driveProxyError = (e && e.message) || '';
+  }
+  syncDriveStatusUI();
+  if (announce) toast(driveProxyState === 'ok' ? '☁️ 드라이브 중계 정상' : `드라이브 중계 점검 실패 — ${driveProxyError}`);
+  return driveProxyState === 'ok';
+}
+
 function driveReady(){
+  /* 중계 모드: Firebase 로그인만 되어 있으면 언제나 준비 완료(만료 없음) */
+  if (proxyMode()) return !!firebaseUserEmail();
   return !!driveAuth.token && Number(driveAuth.exp) > Date.now() + 30000;
 }
 /* 팝업 로그인 결과의 credential.accessToken 을 곧바로 드라이브 토큰으로 채택한다 */
@@ -1248,6 +1348,30 @@ function syncDriveStatusUI(){
   const note = $('#driveNote');
   const ready = driveReady();
   const email = driveAuth.email || '';
+  /* 중계 모드 — 팝업 재연결이 필요 없으므로 상태만 알려 준다 */
+  if (proxyMode()){
+    const who = firebaseUserEmail();
+    if (el){
+      el.classList.remove('is-on', 'is-warn');
+      const label = el.querySelector('span');
+      if (!who){
+        el.title = 'Google 로그인 후에는 ☁️ 드라이브가 자동으로 붙어 있어요(팝업 없음) — 지금은 로그인 전이에요';
+        if (label) label.textContent = '로그인 후 자동 사용';
+      } else if (driveProxyState === 'error'){
+        el.classList.add('is-warn');
+        el.title = `드라이브 중계 점검 실패: ${driveProxyError || '잠시 후 다시'}\n로그인은 그대로라 업로드할 때 다시 시도해요.`;
+        if (label) label.textContent = '드라이브 중계 점검 필요';
+      } else {
+        el.classList.add('is-on');
+        el.title = `드라이브 연결됨 · ${who}\nApps Script 중계(내 구글 계정)로 올려서 1시간 만료가 없어요. 팝업도 필요 없습니다.`;
+        if (label) label.textContent = '드라이브 연결됨 · 자동 유지';
+      }
+    }
+    if (btn){ btn.hidden = true; }
+    if (note){ note.hidden = true; note.textContent = ''; }
+    return;
+  }
+  if (btn) btn.hidden = false;
   if (el){
     el.classList.remove('is-on', 'is-warn');
     const label = el.querySelector('span');
@@ -1388,6 +1512,8 @@ async function withDriveAuthRetry(run){
 }
 
 async function createDriveFolder(name, parentId){
+  /* 중계 모드: 웹앱이 같은 이름 폴더가 있으면 그대로, 없으면 만들어 준다 */
+  if (proxyMode()) return driveProxy({ action: 'ensureFolder', parentId, name });
   return withDriveAuthRetry(async () => {
     const res = await fetch(`${DRIVE_FILES_API}?supportsAllDrives=true&fields=${encodeURIComponent('id,name,webViewLink')}`, {
       method: 'POST',
@@ -1421,6 +1547,28 @@ function putDriveBytes(location, blob, onProgress){
 
 /* 파일 하나를 드라이브 폴더로 업로드한다. 4MB가 넘으면 resumable(조각) 업로드 */
 async function uploadToDrive(blob, fileMeta, folderId, onProgress){
+  const size = (blob && blob.size) || (fileMeta && fileMeta.size) || 0;
+  /* 중계 모드: 25MB 이하는 Apps Script 로, 그보다 큰 파일만 구글 직접 업로드(OAuth) */
+  if (proxyMode() && size <= DRIVE_PROXY_MAX){
+    if (onProgress) onProgress(0.15);
+    const dataUrl = await readAsDataURL(blob);
+    const s = String(dataUrl || '');
+    const comma = s.indexOf(',');
+    if (comma < 0) throw new Error('파일을 읽지 못했어요 — 다시 붙여 주세요');
+    if (onProgress) onProgress(0.45);
+    const out = await driveProxy({
+      action: 'upload',
+      folderId,
+      fileName: (fileMeta && fileMeta.name) || (blob && blob.name) || 'file',
+      mimeType: (blob && blob.type) || (fileMeta && fileMeta.mime) || 'application/octet-stream',
+      base64Data: s.slice(comma + 1),
+    });
+    if (onProgress) onProgress(1);
+    return {
+      id: out.id, name: out.name, mimeType: out.mimeType, size: out.size,
+      webViewLink: out.webViewLink, downloadUrl: out.downloadUrl, thumbnailLink: out.thumbnailLink,
+    };
+  }
   if (!driveReady()){
     const ok = await connectDrive();
     if (!ok) throw new Error('드라이브 연결이 필요해요 — ☁️ 드라이브 연결을 눌러 주세요');
@@ -1547,9 +1695,11 @@ function openDriveUploadModal(){
   if (!modal) return;
   renderDuProjects();
   const st = $('#duStatus');
-  if (st) st.textContent = driveReady() ? '' : (hadDriveBefore()
-    ? '드라이브 토큰이 만료됐어요(구글 정책상 1시간). 올리기를 누르면 팝업 한 번으로 바로 다시 연결해 이어서 올려요.'
-    : '먼저 ☁️ 드라이브 연결(구글 동의 1회)이 필요해요. 올리기를 누르면 바로 연결 창이 떠요.');
+  if (st) st.textContent = proxyMode()
+    ? (driveReady() ? '' : '먼저 Google 로그인해 주세요 — 로그인만 되면 팝업 없이 바로 올릴 수 있어요.')
+    : (driveReady() ? '' : (hadDriveBefore()
+      ? '드라이브 토큰이 만료됐어요(구글 정책상 1시간). 올리기를 누르면 팝업 한 번으로 바로 다시 연결해 이어서 올려요.'
+      : '먼저 ☁️ 드라이브 연결(구글 동의 1회)이 필요해요. 올리기를 누르면 바로 연결 창이 떠요.'));
   modal.hidden = false;
 }
 function closeDriveUploadModal(){
@@ -2567,6 +2717,8 @@ function init(){
   applySettings();
   syncDriveStatusUI();
   renderUploadTargets();
+  /* 중계가 살아 있는지 조용히 한 번 확인 (실패해도 업로드 때 다시 시도) */
+  if (proxyMode()) setTimeout(() => { proxyPing(); }, 1200);
 
   let saved = null;
   try{ saved = JSON.parse(localStorage.getItem('pickle.office.me') || 'null'); }catch(e){}
