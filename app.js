@@ -533,6 +533,10 @@ function shortName(name){
 function slotFor(room, idx, total){
   const slots = SLOTS[room] || SLOTS.desk;
   const n = Math.max(1, Number(total) || slots.length);
+  if (idx < slots.length){
+    const half = Math.ceil(slots.length / 2);
+    return { x: slots[idx].x, y: slots[idx].y, row: idx < half ? 0 : 1 };
+  }
   /* 자리보다 사람이 많으면 구역 폭에 맞춰 두 줄로 고르게 편다 */
   if (n > slots.length){
     const b = ROOM_BOUNDS[room] || ROOM_BOUNDS.desk;
@@ -542,7 +546,7 @@ function slotFor(room, idx, total){
     const lastCol = row === 0 ? cols - 1 : n - cols - 1;
     const left = b.x1 + 22, right = b.x2 - 22;
     const x = lastCol <= 0 ? (left + right) / 2 : left + (right - left) * (col / lastCol);
-    return { x, y: row === 0 ? b.y1 + 14 : b.y2 - 12 };
+    return { x, y: row === 0 ? b.y1 + 14 : b.y2 - 12, row };
   }
   return slots[idx];
 }
@@ -632,9 +636,12 @@ function syncPeople(){
       n.g.classList.toggle('is-selected', m.id === selectedId);
       n.g.classList.toggle('away', isAway(m) && !isResting(m));
       const compact = people.length > 3;
+      const crowded = people.length > 5;
       n.roomCount = people.length;
       n.g.classList.toggle('compact', compact);
-      n.lift = (people.length > 5 ? (idx % 3) * 20 : (idx % 2) * 26);   // 붐비는 방은 3단으로 엇갈림
+      /* 붐비는 방: 윗줄 말풍선은 위에서 엇갈리고, 아랫줄 말풍선은 발밑으로 */
+      n.below = crowded && anchor.row === 1;
+      n.lift = crowded ? (anchor.row === 0 ? (idx % 2) * 22 : 0) : ((idx % 2) * 26);
       const R = compact ? 17 : 20;
       n.avatar.setAttribute('r', String(R));
       n.ring.setAttribute('r', String(R + 6));
@@ -835,7 +842,7 @@ function layoutBubble(n){
   const lift = Math.max(0, Math.min(n.lift || 0, (n.y - 24 - h) - roomLabelGuard));
 
   const aboveTop = n.y - 24 - h - lift;
-  const above = aboveTop >= 5;
+  const above = n.below ? false : aboveTop >= 5;
   let top = above ? aboveTop : (n.y + 44);
   if (top + h > 394) top = Math.max(5, 394 - h);
 
