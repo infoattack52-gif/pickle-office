@@ -200,6 +200,16 @@ curl "$DB/rooms/main/drive.json"
 - 열기: `https://drive.google.com/file/d/{ID}/view`, 폴더: `https://drive.google.com/drive/folders/{ID}`
 - `drive.google.com/uc?export=download&id=…` 는 큰 파일에서 “바이러스 검사 경고” HTML이 먼저 나와 바로 다운로드되지 않습니다.
 
+### ☁️ 연결 유지 규칙 (2026-11-30)
+
+- 구글 **액세스 토큰은 1시간**이면 만료된다(구글 OAuth 정책 · 브라우저에는 갱신 토큰을 주지 않는다).
+- 토큰은 `localStorage` `pickle.office.drive.token.v2` 에 보관한다. 예전 `sessionStorage` 방식은 창을 닫거나 모바일 브라우저가 탭을 다시 로드하면 연결이 통째로 사라졌다.
+- **로그인 단계에서부터 `drive` 스코프**를 함께 요청하고, 로그인 결과의 `credential.accessToken` 을 바로 드라이브 토큰으로 쓴다(로그인 직후부터 업로드 가능).
+- `connectDrive()` 는 `prompt: 'consent'` 를 붙이지 않는다 — 이미 동의한 계정은 동의 화면 없이 통과한다.
+- 업로드·폴더 생성이 **401(만료)** 로 실패하면 팝업 1회로 새 토큰을 받아 같은 요청을 **한 번 더** 시도한다(`withDriveAuthRetry`).
+- 배지(`#driveStatus`)는 30초마다 · 탭 포커스 복귀 시 다시 계산되고, 만료되면 `↻ 드라이브 재연결` 버튼과 이유·복구 방법(`#driveNote`)을 보여 준다.
+- 로그아웃하면 토큰과 마지막 계정 기억(`pickle.office.drive.last.v1`)을 모두 지운다.
+
 초기 자료 4건은 **채팅 메시지 없이** 파일함(`rooms/main/files`)에만 등록해 두었습니다:
 `weekly_style_guide.md`, `build_weekly_11w3.py`, `verify_weekly_11w3.py`(네스프레소 위클리/),
 `Demo weekly report_11월 3주차_이현모.xlsx` 7.3MB(네스프레소 위클리/2026-11-22/).

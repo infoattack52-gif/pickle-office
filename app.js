@@ -23,7 +23,9 @@ const DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3/files';
 const DRIVE_FILES_API  = 'https://www.googleapis.com/drive/v3/files';
 const DRIVE_SCOPE      = 'https://www.googleapis.com/auth/drive';
 const DRIVE_FIELDS     = 'id,name,mimeType,size,webViewLink,thumbnailLink';
-const DRIVE_TOKEN_KEY  = 'pickle.office.drive.token.v1';
+/* 액세스 토큰은 localStorage 에 둔다(v1 은 sessionStorage — 창을 닫으면 연결이 사라졌다) */
+const DRIVE_TOKEN_KEY  = 'pickle.office.drive.token.v2';
+const DRIVE_LAST_KEY   = 'pickle.office.drive.last.v1';   // 마지막으로 연결했던 계정(재연결 안내용)
 const DRIVE_TARGET_KEY = 'pickle.office.uploadTarget.v1';
 const LOCAL_TARGET     = 'local';
 const DRIVE_FOLDER_URL = (id) => `https://drive.google.com/drive/folders/${id}`;
@@ -97,8 +99,8 @@ const state = {
   lastMsgByHandle: {},
   newestTs: 0,
 };
-/* ☁️ 드라이브 액세스 토큰 (브라우저 탭 안에서만 보관) */
-let driveAuth = { token:'', exp:0, email:'' };
+/* ☁️ 드라이브 액세스 토큰 (localStorage 보관 · 로그아웃하면 흔적까지 삭제) */
+let driveAuth = { token:'', exp:0, email:'', last:0 };
 let uploadTargetId = LOCAL_TARGET;
 let me = { ...IDENTITIES.owner };
 let selectedId = null;
@@ -1109,41 +1111,118 @@ function renderTray(){
 /* =========================================================
    ☁️ 구글 드라이브 — 권한 연결 · 업로드
    ========================================================= */
+/* ---------- ☁️ 드라이브 토큰 보관 ----------
+   구글 액세스 토큰 수명은 1시간이다(구글 OAuth 정책 · 브라우저에는 갱신 토큰을 주지 않음).
+   예전에는 sessionStorage 에 둬서 창을 닫거나 모바일 브라우저가 탭을 다시 로드하면 연결이 통째로 사라졌다.
+   이제는 localStorage 에 두어 새로고침·재방문·다른 탭에서도 이어 쓰고,
+   만료 뒤에는 버튼(또는 업로드) 한 번 → 팝업 1회로 다시 받아 그대로 이어 간다.          */
+function driveStore(){
+  try{ return window.localStorage; }catch(e){ return null; }
+}
 function loadDriveAuth(){
+  const store = driveStore();
+  if (!store) return;
   try{
-    const raw = JSON.parse(sessionStorage.getItem(DRIVE_TOKEN_KEY) || 'null');
-    if (raw && raw.token && Number(raw.exp) > Date.now() + 30000){
-      driveAuth = { ...driveAuth, ...raw };
+    const raw = JSON.parse(store.getItem(DRIVE_TOKEN_KEY) || 'null');
+    if (raw && raw.token){
+      const exp = Number(raw.exp) || 0;
+      if (exp > Date.now() + 30000){
+        driveAuth = { ...driveAuth, token: String(raw.token), exp, email: String(raw.email || '') };
+      } else {
+        /* 만료된 토큰은 쓰지 않는다 — 계정 기억만 남겨 '한 번 더 누르면 복구' 안내를 띄운다 */
+        driveAuth = { ...driveAuth, token:'', exp:0, email: String(raw.email || '') };
+        try{ store.removeItem(DRIVE_TOKEN_KEY); }catch(e){}
+      }
     }
+    const last = JSON.parse(store.getItem(DRIVE_LAST_KEY) || 'null');
+    if (last && last.ts) driveAuth.last = Number(last.ts);
   }catch(e){ /* 무시 */ }
 }
 function saveDriveAuth(){
-  try{ sessionStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify(driveAuth)); }catch(e){}
+  const store = driveStore();
+  if (!store) return;
+  try{
+    if (driveAuth.token){
+      store.setItem(DRIVE_TOKEN_KEY, JSON.stringify({
+        token: driveAuth.token, exp: Number(driveAuth.exp) || 0, email: driveAuth.email || '',
+      }));
+    } else {
+      store.removeItem(DRIVE_TOKEN_KEY);
+    }
+    if (driveAuth.email) store.setItem(DRIVE_LAST_KEY, JSON.stringify({ email: driveAuth.email, ts: driveAuth.last || Date.now() }));
+  }catch(e){ /* 사생활 보호 모드 등 저장이 막힌 경우 — 세션 동안만 쓴다 */ }
 }
-function clearDriveAuth(){
-  driveAuth = { token:'', exp:0, email:'' };
-  try{ sessionStorage.removeItem(DRIVE_TOKEN_KEY); }catch(e){}
+/* 토큰만 지우고 계정 기억은 남긴다(만료·401). 로그아웃은 clearDriveAuthAll 로 흔적까지 지운다 */
+function clearDriveAuth(opts){
+  driveAuth = { token:'', exp:0, email: (opts && opts.keepEmail) ? (driveAuth.email || '') : '', last: driveAuth.last || 0 };
+  const store = driveStore();
+  if (store){ try{ store.removeItem(DRIVE_TOKEN_KEY); }catch(e){} }
   syncDriveStatusUI();
+}
+function clearDriveAuthAll(){
+  driveAuth = { token:'', exp:0, email:'', last:0 };
+  const store = driveStore();
+  if (store){
+    try{ store.removeItem(DRIVE_TOKEN_KEY); store.removeItem(DRIVE_LAST_KEY); }catch(e){}
+  }
+  syncDriveStatusUI();
+}
+function hadDriveBefore(){
+  return !!(driveAuth.email || Number(driveAuth.last));
+}
+function driveMinutesLeft(){
+  if (!driveAuth.token) return 0;
+  return Math.max(0, Math.round((Number(driveAuth.exp) - Date.now()) / 60000));
 }
 function driveReady(){
   return !!driveAuth.token && Number(driveAuth.exp) > Date.now() + 30000;
 }
+/* 팝업 로그인 결과의 credential.accessToken 을 곧바로 드라이브 토큰으로 채택한다 */
+function useDriveCredential(res){
+  const cred = res && res.credential;
+  const token = cred && cred.accessToken;
+  if (!token) return false;
+  const secs = Number(cred.expiresIn);
+  driveAuth = {
+    token: String(token),
+    /* expiresIn 이 없으면 보수적으로 50분 (구글 기본 3600초) */
+    exp: Date.now() + (secs > 0 ? secs * 1000 : 50 * 60 * 1000),
+    email: (res.user && res.user.email) || driveAuth.email || '',
+    last: Date.now(),
+  };
+  saveDriveAuth();
+  syncDriveStatusUI();
+  return true;
+}
 function syncDriveStatusUI(){
   const el = $('#driveStatus');
   const btn = $('#driveConnectBtn');
+  const note = $('#driveNote');
+  const ready = driveReady();
+  const email = driveAuth.email || '';
   if (el){
     el.classList.remove('is-on', 'is-warn');
     const label = el.querySelector('span');
-    if (driveReady()){
+    if (ready){
       el.classList.add('is-on');
-      el.title = '드라이브 업로드 가능' + (driveAuth.email ? ' · ' + driveAuth.email : '');
+      el.title = `드라이브 연결됨${email ? ' · ' + email : ''} (남은 시간 약 ${driveMinutesLeft()}분 · 구글 토큰 수명 1시간)\n창을 닫아도 만료 전에는 그대로 쓰고, 만료돼도 업로드할 때 팝업 한 번이면 자동으로 다시 이어져요.`;
       if (label) label.textContent = '드라이브 연결됨 · 업로드 가능';
+    } else if (hadDriveBefore()){
+      el.classList.add('is-warn');
+      el.title = `이전에 연결했던 ${email || 'Google'} 계정의 토큰이 만료됐어요.\n구글 액세스 토큰은 1시간 동안만 유효해요 — '↻ 드라이브 재연결'을 한 번 누르면 동의 화면 없이 바로 붙어요.`;
+      if (label) label.textContent = '드라이브 재연결 필요';
     } else {
-      el.title = '☁️ 드라이브 연결을 누르면 구글 동의 한 번으로 업로드할 수 있어요';
+      el.title = '☁️ 드라이브 연결을 누르면 구글 동의 한 번으로 업로드할 수 있어요 (1시간 유지 · 만료되면 버튼 한 번으로 복구)';
       if (label) label.textContent = '드라이브 연결 안 됨';
     }
   }
-  if (btn) btn.textContent = driveReady() ? '↻ 다시 연결' : '☁️ 드라이브 연결';
+  if (btn) btn.textContent = ready ? '↻ 다시 연결' : (hadDriveBefore() ? '↻ 드라이브 재연결' : '☁️ 드라이브 연결');
+  if (note){
+    note.hidden = ready || !hadDriveBefore();
+    note.textContent = (!ready && hadDriveBefore())
+      ? `드라이브는 연결됐던 ${email || '구글'} 계정으로 이어집니다. 구글 로그인 토큰은 1시간 동안만 유효해서 만료되면 위 '↻ 드라이브 재연결'을 한 번 누르면 돼요(이미 동의한 계정은 동의 화면 없이 바로 붙고, 업로드할 때도 자동으로 다시 시도해요).`
+      : '';
+  }
 }
 function showDriveHint(msg){
   const st = $('#duStatus');
@@ -1152,58 +1231,75 @@ function showDriveHint(msg){
   if (hint) hint.textContent = msg;
 }
 
-async function connectDrive(){
-  if (driveReady()) return true;
-  if (typeof firebase === 'undefined' || !firebase.auth){
-    showDriveHint('지금은 로그인 없는 미리보기 모드예요 — 실제 페이지에서 Google 로그인한 뒤 ☁️ 드라이브 연결을 눌러 주세요.');
-    toast('미리보기 모드예요 — 실제 페이지에서 로그인 후 드라이브를 연결할 수 있어요');
-    return false;
-  }
-  const auth = firebase.auth();
-  const user = auth.currentUser;
-  if (!user){
-    toast('먼저 Google 계정으로 로그인해 주세요');
-    return false;
-  }
+/* 팝업이 겹치지 않게 진행 중인 연결을 공유한다 */
+let driveConnectPromise = null;
+
+function drivePopupProvider(){
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.addScope(DRIVE_SCOPE);
-  provider.setCustomParameters({ prompt: 'consent' });
-  let msg = '☁️ 드라이브 연결 중…';
-  showDriveHint(msg);
-  try{
-    let res = null;
-    if (typeof user.reauthenticateWithPopup === 'function'){
-      try{ res = await user.reauthenticateWithPopup(provider); }
-      catch(e){
-        if (!/popup-closed|cancelled|canceled|popup-blocked/i.test(String(e && e.code))) throw e;
+  /* 예전에는 prompt:'consent' 로 매번 동의 화면을 다시 눌렀다.
+     이미 동의한 계정은 그대로 통과하도록 prompt 를 붙이지 않는다. */
+  return provider;
+}
+
+/* opts.quiet: 업로드 중 자동 복구처럼 조용히 시도할 때(실패 토스트 없이 false) */
+async function connectDrive(opts){
+  const quiet = !!(opts && opts.quiet);
+  if (driveReady()) return true;
+  if (driveConnectPromise) return driveConnectPromise;
+  driveConnectPromise = (async () => {
+    if (typeof firebase === 'undefined' || !firebase.auth){
+      if (!quiet){
+        showDriveHint('지금은 로그인 없는 미리보기 모드예요 — 실제 페이지에서 Google 로그인한 뒤 ☁️ 드라이브 연결을 눌러 주세요.');
+        toast('미리보기 모드예요 — 실제 페이지에서 로그인 후 드라이브를 연결할 수 있어요');
       }
+      return false;
     }
-    if (!res) res = await auth.signInWithPopup(provider);
-    const cred = res && res.credential;
-    const token = cred && cred.accessToken;
-    if (!token) throw new Error('드라이브 권한 토큰을 받지 못했어요 — 동의 화면에서 “계속”을 눌러 주세요');
-    driveAuth = {
-      token,
-      exp: Date.now() + (Number(cred.expiresIn) ? Number(cred.expiresIn) * 1000 : 50 * 60 * 1000),
-      email: (res.user && res.user.email) || user.email || '',
-    };
-    saveDriveAuth();
-    syncDriveStatusUI();
-    showDriveHint('☁️ 구글 드라이브 연결 완료 — 이제 드라이브 폴더로 바로 올릴 수 있어요.');
-    toast('☁️ 구글 드라이브 연결 완료');
-    return true;
-  }catch(err){
-    console.warn('[drive auth]', err);
-    const code = String((err && (err.code || err.error)) || '');
-    const text = String((err && err.message) || '');
-    if (/popup/i.test(code)) msg = '팝업이 막혔어요 — 주소창의 팝업 차단을 풀고 다시 눌러 주세요.';
-    else if (/access_denied|access-denied|scope|consent|invalid_request/i.test(code + ' ' + text)) msg = '구글 동의 화면에서 드라이브 권한이 막혔어요(테스트 앱 제한일 수 있어요). 1.5MB 이하 파일은 웹 파일함에 그대로 올릴 수 있고, 큰 파일은 폴더 그림을 눌러 드라이브에서 직접 올려 주세요.';
-    else if (/unauthorized-domain/i.test(code)) msg = '이 주소가 Firebase Auth 승인 도메인에 없어요 — Google 로그인 허용 도메인 설정을 확인해야 해요.';
-    else if (text) msg = text;
-    showDriveHint(msg);
-    toast(msg);
-    return false;
-  }
+    const auth = firebase.auth();
+    const user = auth.currentUser;
+    if (!user){
+      if (!quiet){ showDriveHint('먼저 Google 계정으로 로그인해 주세요.'); toast('먼저 Google 계정으로 로그인해 주세요'); }
+      return false;
+    }
+    const provider = drivePopupProvider();
+    if (!quiet) showDriveHint('☁️ 드라이브 연결 중…');
+    try{
+      let res = null;
+      /* 로그인 세션이 남아 있으면 재인증 팝업 — 이미 동의한 계정은 동의 화면 없이 통과한다 */
+      if (typeof user.reauthenticateWithPopup === 'function'){
+        try{ res = await user.reauthenticateWithPopup(provider); }
+        catch(e){
+          const code = String((e && e.code) || '');
+          if (!/popup-closed|cancelled|canceled|popup-blocked|operation-not-supported|web-storage-unsupported/i.test(code)) throw e;
+          res = null;
+        }
+      }
+      if (!res) res = await auth.signInWithPopup(provider);
+      if (!useDriveCredential(res)) throw new Error('드라이브 권한 토큰을 받지 못했어요 — 동의 화면에서 “계속”을 눌러 주세요');
+      if (quiet){
+        toast('☁️ 드라이브 연결을 자동으로 다시 붙였어요');
+      } else {
+        showDriveHint('☁️ 구글 드라이브 연결 완료 — 이제 드라이브 폴더로 바로 올릴 수 있어요.');
+        toast('☁️ 구글 드라이브 연결 완료');
+      }
+      return true;
+    }catch(err){
+      console.warn('[drive auth]', err);
+      const code = String((err && (err.code || err.error)) || '');
+      const text = String((err && err.message) || '');
+      let msg;
+      if (/popup-closed|cancelled|canceled/i.test(code)) msg = '드라이브 연결을 취소했어요 — 필요할 때 다시 눌러 주세요.';
+      else if (/popup-blocked|popup/i.test(code)) msg = '팝업이 막혔어요 — 주소창의 팝업 차단을 풀고 다시 눌러 주세요.';
+      else if (/access_denied|access-denied|scope|consent|invalid_request/i.test(code + ' ' + text)) msg = '구글 동의 화면에서 드라이브 권한이 막혔어요(테스트 앱 제한일 수 있어요). 1.5MB 이하 파일은 웹 파일함에 그대로 올릴 수 있고, 큰 파일은 폴더 그림을 눌러 드라이브에서 직접 올려 주세요.';
+      else if (/unauthorized-domain/i.test(code)) msg = '이 주소가 Firebase Auth 승인 도메인에 없어요 — Google 로그인 허용 도메인 설정을 확인해야 해요.';
+      else if (/network|timeout/i.test(code + ' ' + text)) msg = '구글 연결이 잠시 끊겼어요 — 네트워크를 확인하고 다시 눌러 주세요.';
+      else msg = text || '드라이브 연결에 실패했어요 — 다시 시도해 주세요';
+      if (!quiet){ showDriveHint(msg); toast(msg); }
+      return false;
+    }
+  })();
+  try{ return await driveConnectPromise; }
+  finally{ driveConnectPromise = null; }
 }
 
 function driveError(status, text){
@@ -1214,7 +1310,7 @@ function driveError(status, text){
   }catch(e){ detail = String(text || '').replace(/<[^>]*>/g, ' ').slice(0, 120); }
   let msg;
   if (!status) msg = '드라이브 업로드에 실패했어요 — 연결을 확인해 주세요';
-  else if (status === 401){ clearDriveAuth(); msg = '드라이브 연결이 만료됐어요 — ☁️ 드라이브 연결을 한 번 더 눌러 주세요'; }
+  else if (status === 401){ clearDriveAuth({ keepEmail: true }); msg = '드라이브 연결이 만료됐어요 — 새 토큰을 자동으로 받지 못했어요. ↻ 드라이브 재연결을 한 번 눌러 주세요(이미 동의한 계정은 동의 화면 없이 바로 붙어요)'; }
   else if (status === 403) msg = '이 폴더에 쓸 권한이 없어요(공유 설정·Drive 권한 확인). 1.5MB 이하 파일은 웹 파일함에 올릴 수 있어요';
   else if (status === 404) msg = '드라이브 폴더를 찾지 못했어요 — 폴더가 남아 있는지 확인해 주세요';
   else if (status === 429) msg = '구글 요청 한도를 넘었어요 — 잠시 뒤 다시 시도해 주세요';
@@ -1229,14 +1325,30 @@ function driveAuthHeader(){
   return { Authorization: 'Bearer ' + driveAuth.token };
 }
 
+/* 만료된 토큰(401)이면 팝업 1회로 새 토큰을 받아 같은 요청을 한 번 더 시도한다 */
+async function withDriveAuthRetry(run){
+  try{
+    return await run();
+  }catch(err){
+    if (!err || Number(err.status) !== 401) throw err;
+    console.warn('[drive] 401 — 새 토큰을 받아 한 번 더 시도');
+    clearDriveAuth({ keepEmail: true });
+    const ok = await connectDrive({ quiet: true });
+    if (!ok) throw err;
+    return await run();
+  }
+}
+
 async function createDriveFolder(name, parentId){
-  const res = await fetch(`${DRIVE_FILES_API}?supportsAllDrives=true&fields=${encodeURIComponent('id,name,webViewLink')}`, {
-    method: 'POST',
-    headers: { ...driveAuthHeader(), 'Content-Type': 'application/json; charset=UTF-8' },
-    body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: [parentId] }),
+  return withDriveAuthRetry(async () => {
+    const res = await fetch(`${DRIVE_FILES_API}?supportsAllDrives=true&fields=${encodeURIComponent('id,name,webViewLink')}`, {
+      method: 'POST',
+      headers: { ...driveAuthHeader(), 'Content-Type': 'application/json; charset=UTF-8' },
+      body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: [parentId] }),
+    });
+    if (!res.ok) throw driveError(res.status, await res.text());
+    return res.json();
   });
-  if (!res.ok) throw driveError(res.status, await res.text());
-  return res.json();
 }
 
 function putDriveBytes(location, blob, onProgress){
@@ -1261,7 +1373,14 @@ function putDriveBytes(location, blob, onProgress){
 
 /* 파일 하나를 드라이브 폴더로 업로드한다. 4MB가 넘으면 resumable(조각) 업로드 */
 async function uploadToDrive(blob, fileMeta, folderId, onProgress){
-  if (!driveReady()) throw new Error('드라이브 연결이 필요해요 — ☁️ 드라이브 연결을 눌러 주세요');
+  if (!driveReady()){
+    const ok = await connectDrive();
+    if (!ok) throw new Error('드라이브 연결이 필요해요 — ☁️ 드라이브 연결을 눌러 주세요');
+  }
+  return withDriveAuthRetry(() => uploadToDriveOnce(blob, fileMeta, folderId, onProgress));
+}
+
+async function uploadToDriveOnce(blob, fileMeta, folderId, onProgress){
   const name = (fileMeta && fileMeta.name) || 'file';
   const mime = (blob && blob.type) || (fileMeta && fileMeta.mime) || 'application/octet-stream';
   const size = (blob && blob.size) || (fileMeta && fileMeta.size) || 0;
@@ -1380,7 +1499,9 @@ function openDriveUploadModal(){
   if (!modal) return;
   renderDuProjects();
   const st = $('#duStatus');
-  if (st) st.textContent = driveReady() ? '' : '먼저 ☁️ 드라이브 연결(구글 동의 1회)이 필요해요. 올리기를 누르면 바로 연결 창이 떠요.';
+  if (st) st.textContent = driveReady() ? '' : (hadDriveBefore()
+    ? '드라이브 토큰이 만료됐어요(구글 정책상 1시간). 올리기를 누르면 팝업 한 번으로 바로 다시 연결해 이어서 올려요.'
+    : '먼저 ☁️ 드라이브 연결(구글 동의 1회)이 필요해요. 올리기를 누르면 바로 연결 창이 떠요.');
   modal.hidden = false;
 }
 function closeDriveUploadModal(){
@@ -2410,6 +2531,19 @@ function init(){
   setInterval(touchPresence, 120000);
   setInterval(wanderStep, 1500);
 
+  /* ☁️ 드라이브 상태 배지 — 만료가 오래 남지 않게 30초마다 + 탭에 돌아올 때마다 다시 계산 */
+  setInterval(syncDriveStatusUI, 30000);
+  window.addEventListener('focus', syncDriveStatusUI);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncDriveStatusUI();
+  });
+  /* 다른 탭에서 연결·해제하면 이 탭도 따라간다 (localStorage 공유) */
+  window.addEventListener('storage', (e) => {
+    if (!e || e.key !== DRIVE_TOKEN_KEY) return;
+    if (!e.newValue) clearDriveAuth({ keepEmail: true });
+    else { loadDriveAuth(); syncDriveStatusUI(); }
+  });
+
   /* 화면으로 돌아오면 한 번 맞춰 보기 */
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && !streaming) loadAll({ quiet:true });
@@ -2431,8 +2565,19 @@ function bootAuth(){
 
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
-  const provider = new firebase.auth.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
+  /* 새로고침·재방문에도 구글 로그인이 유지되도록 명시 (기본값) */
+  if (auth.setPersistence) auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+  /* 로그인 단계에서부터 드라이브 스코프를 함께 요청한다 — 로그인 직후 바로 드라이브 업로드 가능 */
+  const loginProvider = () => {
+    const p = new firebase.auth.GoogleAuthProvider();
+    p.addScope(DRIVE_SCOPE);
+    p.setCustomParameters({ prompt: 'select_account' });
+    return p;
+  };
+
+  /* 리디렉션 로그인으로 돌아온 경우에도 드라이브 토큰을 바로 채택 */
+  auth.getRedirectResult().then(r => { if (r && r.user) useDriveCredential(r); }).catch(() => {});
 
   const showLogin = (message) => {
     if (gate) gate.hidden = false;
@@ -2450,6 +2595,7 @@ function bootAuth(){
       const email = (user.email || '').toLowerCase();
       if (!ALLOWED_EMAILS.includes(email)){
         await auth.signOut();
+        clearDriveAuthAll();
         showLogin(`허용되지 않은 계정입니다 (${user.email || '알 수 없음'}). 허용된 Google 계정으로 로그인해 주세요.`);
         return;
       }
@@ -2457,7 +2603,11 @@ function bootAuth(){
       if (err) err.hidden = true;
       if (logoutBtn) logoutBtn.hidden = false;
       init();
+      /* 저장된 드라이브 토큰이 다른 구글 계정 것이면 남기지 않는다 */
+      if (driveAuth.email && driveAuth.email.toLowerCase() !== email) clearDriveAuthAll();
     } else {
+      /* 로그아웃 — 저장된 드라이브 토큰·기억도 함께 삭제 */
+      clearDriveAuthAll();
       showLogin('');
     }
   });
@@ -2466,10 +2616,12 @@ function bootAuth(){
     btn.addEventListener('click', async () => {
       if (err) err.hidden = true;
       try{
-        await auth.signInWithPopup(provider);
+        const res = await auth.signInWithPopup(loginProvider());
+        /* 로그인과 동시에 받은 액세스 토큰을 그대로 드라이브에 쓴다 */
+        useDriveCredential(res);
       }catch(e){
         if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')){
-          auth.signInWithRedirect(provider);
+          auth.signInWithRedirect(loginProvider());
         }else if (e && e.code !== 'auth/popup-closed-by-user'){
           showLogin('로그인 중 오류가 발생했어요: ' + (e.message || e.code || '다시 시도해 주세요'));
         }
@@ -2479,6 +2631,7 @@ function bootAuth(){
 
   if (logoutBtn){
     logoutBtn.addEventListener('click', async () => {
+      clearDriveAuthAll();   // 드라이브 토큰·계정 기억도 깔끔히 삭제
       await auth.signOut();
       location.reload();
     });

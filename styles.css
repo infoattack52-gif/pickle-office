@@ -585,6 +585,12 @@ body[data-bubble="off"] #bubbleLayer{display:none}
 .drive-status.is-warn{color:#9a6c1e;border-color:#f3e2c2;background:#fffaf0}
 .drive-status.is-warn i{background:var(--warn)}
 
+.drive-note{
+  margin:-4px 0 10px;padding:7px 11px;border-radius:10px;background:#fffbf2;border:1px solid #f3e6cb;
+  color:#8a6a2c;font-size:calc(11.5px * var(--fs-unit));line-height:1.5;
+}
+.drive-note[hidden]{display:none}
+
 .drive-box{margin-bottom:13px}
 .drive-box[hidden]{display:none}
 .folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px}
