@@ -530,15 +530,21 @@ function shortName(name){
   return n.length > 5 ? n.slice(0, 5) + '…' : n;
 }
 
-function slotFor(room, idx){
+function slotFor(room, idx, total){
   const slots = SLOTS[room] || SLOTS.desk;
-  if (idx < slots.length) return slots[idx];
-  const b = ROOM_BOUNDS[room];
-  const extra = idx - slots.length;
-  return {
-    x: clamp(b.x1 + 30 + ((extra * 64) % Math.max(40, b.x2 - b.x1 - 40)), b.x1, b.x2),
-    y: clamp(b.y2 - 14 - Math.floor(extra / 4) * 30, b.y1, b.y2),
-  };
+  const n = Math.max(1, Number(total) || slots.length);
+  /* 자리보다 사람이 많으면 구역 폭에 맞춰 두 줄로 고르게 편다 */
+  if (n > slots.length){
+    const b = ROOM_BOUNDS[room] || ROOM_BOUNDS.desk;
+    const cols = Math.ceil(n / 2);
+    const row = idx < cols ? 0 : 1;
+    const col = idx < cols ? idx : idx - cols;
+    const lastCol = row === 0 ? cols - 1 : n - cols - 1;
+    const left = b.x1 + 22, right = b.x2 - 22;
+    const x = lastCol <= 0 ? (left + right) / 2 : left + (right - left) * (col / lastCol);
+    return { x, y: row === 0 ? b.y1 + 14 : b.y2 - 12 };
+  }
+  return slots[idx];
 }
 
 function ensureNode(m){
@@ -612,8 +618,7 @@ function syncPeople(){
       alive.add(m.id);
       n.m = m;
       n.room = room;
-      n.lift = (idx % 2) ? 26 : 0;   // 옆 사람과 말풍선이 겹치지 않게 높이를 엇갈림
-      const anchor = slotFor(room, idx);
+      const anchor = slotFor(room, idx, people.length);
       const changedRoom = n.anchorRoom !== room;
       n.anchor = anchor;
       n.anchorRoom = room;
@@ -627,7 +632,9 @@ function syncPeople(){
       n.g.classList.toggle('is-selected', m.id === selectedId);
       n.g.classList.toggle('away', isAway(m) && !isResting(m));
       const compact = people.length > 3;
+      n.roomCount = people.length;
       n.g.classList.toggle('compact', compact);
+      n.lift = (people.length > 5 ? (idx % 3) * 20 : (idx % 2) * 26);   // 붐비는 방은 3단으로 엇갈림
       const R = compact ? 17 : 20;
       n.avatar.setAttribute('r', String(R));
       n.ring.setAttribute('r', String(R + 6));
@@ -809,7 +816,7 @@ function updateBubble(n){
   const unit = Number(settings.bubble) || 1;
   const sc = mapScaleFactor();
   const fs = Math.min(17, Math.max(11.5, 8 / sc)) * unit;
-  const maxW = (96 + (fs / unit - 11.5) * 4) * Math.min(1.3, Math.max(0.85, unit));
+  const maxW = (96 + (fs / unit - 11.5) * 4) * Math.min(1.3, Math.max(0.85, unit)) * ((n.roomCount || 0) > 5 ? 0.8 : 1);
   n.btext.setAttribute('font-size', String(fs.toFixed(1)));
   const fit = measureBubbleText(n.btext, n.bubbleText, maxW - 12 * unit);
   n.btext.textContent = fit.text;
