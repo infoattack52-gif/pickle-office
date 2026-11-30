@@ -1,0 +1,55 @@
+# 피클 합동 비서실 드라이브 중계 — 배포 안내 (2026-11-30)
+
+구글 드라이브 연결이 1시간마다 끊기는 문제를 없애기 위한 Apps Script 웹앱 중계.
+브라우저는 Firebase 로그인 사용자의 **ID 토큰**만 보내고, 웹앱이 `infoattack52@gmail.com` 계정 권한으로
+드라이브 폴더 생성·업로드를 대신한다. → 로그인만 되어 있으면 재연결 팝업이 필요 없다.
+
+## 지금 상태 (2026-11-30 11:20 KST)
+
+- Apps Script 프로젝트 생성·코드 저장 **완료**
+  - 이름: `피클 합동 비서실 드라이브 중계`
+  - scriptId: `1p86ZTUXdsq2011FhRsIT2-TOnwRhDo2BhWli8HSXLv8gPg4FIWBtECq1`
+  - 편집기: https://script.google.com/home/projects/1p86ZTUXdsq2011FhRsIT2-TOnwRhDo2BhWli8HSXLv8gPg4FIWBtECq1/edit
+  - 들어간 코드: `Code.deploy.gs` (한 줄 빌드). 검증: `test-deploy.mjs` 24건 통과.
+- 배포 설정 입력까지 진행했고, **구글 본인 확인(2단계 인증)에서 멈춤** — 오빠 폰에서만 승인 가능.
+- 클라이언트(`app.js`)는 준비 완료. `DRIVE_PROXY_URL` 이 비어 있어 지금은 기존 OAuth 경로로 동작한다(무해).
+
+## 남은 절차 (오빠 승인 후, 약 2분)
+
+1. 위 편집기를 연다 → 오른쪽 위 **배포 → 새 배포**.
+2. 톱니(배포 유형 사용 설정) → **웹 앱**.
+3. 설명: `v1 - 피클 비서실 드라이브 중계`, 실행 주체 **나(infoattack52@gmail.com)**, 액세스 권한 **모든 사용자**.
+4. **배포** → **액세스 승인** → 구글 계정 선택 → (필요하면 폰에서 본인 확인) → **허용/계속** → **완료**.
+5. 표시되는 웹 앱 URL(`https://script.google.com/macros/s/…/exec`)을 복사.
+6. `work/pickle-office/app.js` 의 `const DRIVE_PROXY_URL  = '';` 에 그 URL을 넣고, `index.html` 의
+   `app.js?v=`·`styles.css?v=` 를 오늘 날짜+알파벳으로 올린 뒤 커밋·푸시.
+7. GitHub Pages 빌드가 `built` 가 되면 사이트를 열어 ☁️ 파일함에서 파일 하나를 드라이브 폴더로 올려 확인하고,
+   드라이브에서 그 파일을 지운다. 배지는 `드라이브 연결됨 · 자동 유지` 로 보여야 한다.
+
+## 검증 명령
+
+```
+# 웹앱이 살아 있는지 (배포 직후)
+curl -s -L "<EXEC_URL>"            # {"ok":true,"service":"pickle-office-drive-proxy","owner":"infoattack52@gmail.com",...}
+# 토큰 없이 POST → 거부되어야 정상
+curl -s -L -X POST "<EXEC_URL>" -H "Content-Type: text/plain" -d '{"action":"ping"}'
+#   {"ok":false,"error":"no_token",...}
+```
+
+## 클라이언트 검증 (배포 전 코드 기준)
+
+```
+cd "handoffs/☁️-비서실-apps-script-드라이브-영구-연결-구현/verify"
+python3 run-verify.py /workspace/.local/lib/python3.12/site-packages/nodejs/bin/node   # 28건 통과
+cd work/pickle-office/apps-script
+/workspace/.local/lib/python3.12/site-packages/nodejs/bin/node test-deploy.mjs          # 24건 통과
+```
+
+## 주의
+
+- 프로젝트 소유자는 `infoattack52@gmail.com`. 다른 계정으로 배포하면 파일이 그 계정 드라이브에 쌓인다.
+- 액세스 권한이 **모든 사용자**인 이유: 브라우저 `fetch` 가 리다이렉트를 따라가려면 필요하다.
+  실제 접근 제어는 코드의 ID 토큰 검증(이메일 일치)이 담당한다.
+- 업로드·폴더 생성은 비서실 자료실 `1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk` 하위 폴더만 허용.
+- Apps Script 무료(Gmail) 계정 쿼터: 실행 6분/회, 하루 드라이브 생성 용량 제한이 있어 대량 업로드는
+  하루 한도에 걸릴 수 있다. 걸리면 다음 날 자동으로 풀린다.
