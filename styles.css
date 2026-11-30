@@ -364,6 +364,8 @@ body{
 .bubble.b-meeting .bubble-box{fill:#eefaf3;stroke:#cfe9dc}
 .bubble.b-meeting .bubble-tail{fill:#eefaf3}
 .bubble.b-work .bubble-box{fill:#fffdfb;stroke:#e3d8cb}
+.bubble.b-wait .bubble-box{fill:#f4f7fd;stroke:#dbe4f0}
+.bubble.b-wait .bubble-tail{fill:#f4f7fd}
 body[data-bubble="off"] #bubbleLayer{display:none}
 @media (prefers-reduced-motion: reduce){ #peopleLayer .person{transition:none} }
 

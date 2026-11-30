@@ -66,11 +66,12 @@ const SLOTS = {
   cafe:    [ {x:454,y:292}, {x:538,y:292}, {x:622,y:292}, {x:454,y:336}, {x:538,y:336}, {x:622,y:336} ],
 };
 
-/* 구역 판정 키워드 */
+/* 구역 판정 키워드 — 회의실은 진짜 회의할 때만, 카페는 쉬는 비서만 */
 const RX = {
-  meeting: /회의|토론|의견|협의|라운드\s*테이블|브레인\s*스토밍|meeting|회의실|브리핑|아젠다/,
-  desk:    /작업|업무|수집|빌드|저장|분석|조사|리서치|작성|정리|검토|번역|코딩|보고서|업로드|working|진행|처리|측정|대조/,
-  rest:    /휴식|쉬는|쉼|idle|resting|자리\s*비움|완료|점심|커피|대기|오프라인|offline/,
+  meeting: /회의|토론|협의|의견|라운드\s*테이블|브레인\s*스토밍|아젠다|meeting|회의실/,
+  desk:    /작업|업무|근무|수집|빌드|저장|분석|조사|리서치|작성|정리|검토|번역|코딩|보고서|업로드|발행|응모|배포|진행|처리|측정|대조|working|work|busy/i,
+  wait:    /대기|기다리|idle|waiting|초대\s*대기|지시\s*대기|명령\s*대기/i,
+  rest:    /휴식|쉬는|쉬고|쉼|식사|점심|저녁|커피|간식|티타임|퇴근|자리\s*비움|외출|오프라인|offline|resting|break|lunch|coffee|away/i,
 };
 
 /* ---------- ⚙️ 설정 ---------- */
@@ -470,25 +471,54 @@ function initMap(){
   mapLayer.bubbles = $('#bubbleLayer');
 }
 
+/* 4개 구역 배치 — 오빠가 정한 규칙
+   ① 회의실: 진짜 회의할 때만   ② 작업실: 진짜 일할 때만
+   ③ 라운지: 오빠 업무 지시를 기다릴 때   ④ 카페: 쉬는 비서만 */
+function roomMode(m){
+  return String((m && m.mode) || '').trim().toLowerCase();
+}
 function decideRoom(m){
-  const strong = `${m.mode || ''} ${m.statusText || ''} ${m.bubble || ''} ${m.status || ''} ${m.zone || ''}`;
-  if (m.mode === 'meeting' || RX.meeting.test(strong)) return 'meeting';
-  if (m.mode === 'working') return 'desk';
-  if (RX.desk.test(strong)) return 'desk';
-  if (m.mode === 'idle' || RX.rest.test(strong)) return restRoom(m);
-  if (ROOM_BOUNDS[m.room]) return m.room;
+  const mode = roomMode(m);
+  const own = String((m && m.room) || '').trim().toLowerCase();
+  const ownRoom = ROOM_BOUNDS[own] ? own : '';
+  const text = `${m.statusText || ''} ${m.bubble || ''} ${m.status || ''} ${m.zone || ''}`;
+
+  /* ① 지금 상태를 직접 적은 mode 가 가장 세다 */
+  if (mode === 'meeting') return 'meeting';
+  if (mode === 'working' || mode === 'work') return 'desk';
+  if (mode === 'resting' || mode === 'break' || mode === 'away') return 'cafe';
+  if (mode === 'idle' || mode === 'waiting' || mode === 'lounge') return 'lounge';
+
+  /* ② 상태 문구 — 회의 → 휴식 → 대기 → 작업 순으로 본다 */
+  if (RX.meeting.test(text)) return 'meeting';
+  if (RX.rest.test(text)) return 'cafe';
+  if (RX.wait.test(text)) return 'lounge';
+  if (RX.desk.test(text)) return 'desk';
+
+  /* ③ 오빠는 기본이 작업실 */
+  if (m.id === 'owner') return 'desk';
+
+  /* ④ 최근 15분 안에 남긴 말이 회의·작업·휴식·대기 중 무엇이었는지 */
   const last = state.lastMsgByHandle[m.handle];
   if (last && Date.now() - (Number(last.ts) || 0) < 15 * 60 * 1000){
     const txt = String(last.text || '');
-    if (RX.meeting.test(txt) || /@전체/.test(txt)) return 'meeting';
+    if (RX.meeting.test(txt)) return 'meeting';
+    if (RX.rest.test(txt)) return 'cafe';
+    if (RX.wait.test(txt)) return 'lounge';
     if (RX.desk.test(txt)) return 'desk';
   }
-  if (m.id === 'owner') return 'desk';
-  return restRoom(m);
+
+  /* ⑤ 직접 지정한 room */
+  if (ownRoom) return ownRoom;
+
+  /* ⑥ 아무 신호가 없으면 라운지 — 오빠 업무 지시 대기 */
+  return 'lounge';
 }
-function restRoom(m){ return (hashOf(m.id) % 2) ? 'cafe' : 'lounge'; }
 function isResting(m){
-  return m.mode === 'idle' || RX.rest.test(`${m.status || ''} ${m.statusText || ''}`);
+  const mode = roomMode(m);
+  if (mode === 'resting' || mode === 'break' || mode === 'away') return true;
+  if (mode === 'idle' || mode === 'waiting' || mode === 'lounge') return false;
+  return RX.rest.test(`${m.status || ''} ${m.statusText || ''} ${m.bubble || ''}`);
 }
 function isAway(m){
   const seen = Number(m.lastSeen) || 0;
@@ -692,16 +722,18 @@ function koStatus(s){
 function bubbleSource(m, room){
   const own = (m.statusText || m.bubble || '').trim();
   const away = isAway(m);
-  const rest = isResting(m) || room === 'lounge' || room === 'cafe';
+  const rest = room === 'cafe' || isResting(m);
   let text = '';
   if (own) text = own;
   else if (away) text = '자리 비움 🌙';
-  else if (isResting(m)) text = room === 'cafe' ? '커피 한 잔 ☕' : '잠시 쉬는 중';
+  else if (room === 'meeting') text = '회의 중';
+  else if (room === 'cafe') text = '잠시 쉬는 중 ☕';
+  else if (room === 'lounge') text = '업무 지시 대기 중';
   else {
     const last = state.lastMsgByHandle[m.handle];
     if (last && Date.now() - (Number(last.ts) || 0) < 30 * 60 * 1000) text = String(last.text || '');
     else if (m.status) text = koStatus(m.status);
-    else text = '대기 중';
+    else text = '작업 중';
   }
   return {
     text: String(text).replace(/\s+/g, ' ').trim(),
@@ -762,9 +794,9 @@ function updateBubble(n){
   const m = n.m; if (!m || !n.b) return;
   const info = bubbleSource(m, n.room || 'desk');
   const isRest = info.rest && (isResting(m) || info.away);
-  const cls = isRest ? 'b-rest' : n.room === 'meeting' ? 'b-meeting' : 'b-work';
-  n.g.classList.remove('b-rest','b-meeting','b-work');
-  n.b.classList.remove('b-rest','b-meeting','b-work');
+  const cls = isRest ? 'b-rest' : n.room === 'meeting' ? 'b-meeting' : n.room === 'lounge' ? 'b-wait' : 'b-work';
+  n.g.classList.remove('b-rest','b-meeting','b-wait','b-work');
+  n.b.classList.remove('b-rest','b-meeting','b-wait','b-work');
   n.g.classList.add(cls);
   n.b.classList.add(cls);
 
