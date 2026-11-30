@@ -636,12 +636,12 @@ function syncPeople(){
       n.g.classList.toggle('is-selected', m.id === selectedId);
       n.g.classList.toggle('away', isAway(m) && !isResting(m));
       const compact = people.length > 3;
-      const crowded = people.length > 5;
+      const grid = people.length > (SLOTS[room] || SLOTS.desk).length;   // 자리보다 많아 두 줄로 편 구역
       n.roomCount = people.length;
       n.g.classList.toggle('compact', compact);
-      /* 붐비는 방: 윗줄 말풍선은 위에서 엇갈리고, 아랫줄 말풍선은 발밑으로 */
-      n.below = crowded && anchor.row === 1;
-      n.lift = crowded ? (anchor.row === 0 ? (idx % 2) * 22 : 0) : ((idx % 2) * 26);
+      /* 두 줄로 편 구역: 윗줄 말풍선은 머리 위 띠에 모으고, 아랫줄 말풍선은 발밑으로 */
+      n.below = grid && anchor.row === 1;
+      n.lift = grid ? (anchor.row === 0 ? 14 : 0) : ((idx % 2) ? 26 : 0);
       const R = compact ? 17 : 20;
       n.avatar.setAttribute('r', String(R));
       n.ring.setAttribute('r', String(R + 6));
@@ -649,7 +649,9 @@ function syncPeople(){
       n.presence.setAttribute('cx', String(R - 6));
       n.presence.setAttribute('cy', String(-(R - 6)));
       n.presence.setAttribute('r', String(compact ? 4 : 4.5));
-      n.label.setAttribute('y', String(compact ? 32 : 36));
+      /* 두 줄로 편 구역의 윗줄은 이름을 머리 위로 올려 아랫줄 사람과 겹치지 않게 */
+      const labelUp = grid && anchor.row === 0;
+      n.label.setAttribute('y', String(labelUp ? -(R + 8) : (compact ? 32 : 36)));
       n.label.textContent = compact ? shortName(m.name) : (m.name || '이름없음');
 
       /* 자리 잡기 / 구역 이동 */
