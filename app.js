@@ -533,22 +533,22 @@ function shortName(name){
 function slotFor(room, idx, total){
   const slots = SLOTS[room] || SLOTS.desk;
   const n = Math.max(1, Number(total) || slots.length);
-  if (idx < slots.length){
-    const half = Math.ceil(slots.length / 2);
-    return { x: slots[idx].x, y: slots[idx].y, row: idx < half ? 0 : 1 };
-  }
   /* 자리보다 사람이 많으면 구역 폭에 맞춰 두 줄로 고르게 편다 */
   if (n > slots.length){
     const b = ROOM_BOUNDS[room] || ROOM_BOUNDS.desk;
     const cols = Math.ceil(n / 2);
     const row = idx < cols ? 0 : 1;
     const col = idx < cols ? idx : idx - cols;
-    const lastCol = row === 0 ? cols - 1 : n - cols - 1;
+    const rowTotal = row === 0 ? cols : n - cols;
     const left = b.x1 + 22, right = b.x2 - 22;
-    const x = lastCol <= 0 ? (left + right) / 2 : left + (right - left) * (col / lastCol);
+    const x = rowTotal <= 1 ? (left + right) / 2 : left + (right - left) * (col / (rowTotal - 1));
     return { x, y: row === 0 ? b.y1 + 14 : b.y2 - 12, row };
   }
-  return slots[idx];
+  if (idx < slots.length){
+    const half = Math.ceil(slots.length / 2);
+    return { x: slots[idx].x, y: slots[idx].y, row: idx < half ? 0 : 1 };
+  }
+  return { x: slots[slots.length - 1].x, y: slots[slots.length - 1].y, row: 1 };
 }
 
 function ensureNode(m){
