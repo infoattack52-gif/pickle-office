@@ -46,7 +46,7 @@
     renderer: null, scene: null, camera: null, root: null,
     canvas: null, labels: null, hooks: null,
     figures: new Map(), figOrder: [],
-    cam: { th: 0, ph: 0.87, r: 30, tth: 0, tph: 0.87, tr: 30, target: null, user: false },
+    cam: { th: 0, ph: 0.82, r: 30, tth: 0, tph: 0.82, tr: 30, target: null, user: false },
     active: false, raf: 0, clock: 0, lastT: 0, labelAt: 0,
     drag: null, pinch: null, ro: null, w: 1, h: 1,
   };
@@ -299,7 +299,7 @@
     g.font = '800 68px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(112,97,128,0.88)';
+    g.fillStyle = 'rgba(92,78,108,0.96)';
     g.fillText(text, c.width / 2, c.height / 2 + 4);
     const tex = new T.CanvasTexture(c);
     tex.colorSpace = T.SRGBColorSpace;
@@ -667,6 +667,7 @@
     const nodes = (S.hooks && S.hooks.nodes) || new Map();
     const st = (S.hooks && S.hooks.settings && S.hooks.settings()) || {};
     const bubbleOf = S.hooks && S.hooks.bubbleOf;
+    const shortNameOf = S.hooks && S.hooks.shortName;
     const mode = st.bubbleMode || 'always';
     const unit = clamp(Number(st.bubble) || 1, 0.8, 1.5);
     const fsUnit = clamp((Number(st.font) || 15) / 15, 0.8, 1.34);
@@ -693,7 +694,8 @@
       roomSeen.set(room, seen + 1);
       el.style.setProperty('--m3-st', (seen % 3 === 0 ? 0 : seen % 3 === 1 ? 26 : 52) + 'px');
       const nameEl = el.querySelector('.m3-name');
-      const label = `${n.m.emoji ? n.m.emoji + ' ' : ''}${n.m.name || '이름없음'}`;
+      const rawName = shortNameOf ? shortNameOf(n.m) : (n.m.name || '이름없음');
+      const label = `${n.m.emoji ? n.m.emoji + ' ' : ''}${rawName}`;
       if (nameEl.textContent !== label) nameEl.textContent = label;
 
       const info = bubbleOf ? bubbleOf(n.m, room) : { text: '', rest: false };
@@ -813,12 +815,15 @@
       el.style.display = '';
       const x = (v.x * 0.5 + 0.5) * W;
       const y = (-v.y * 0.5 + 0.5) * H;
-      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       el.style.zIndex = String(Math.round((1 - v.z) * 1000));
       /* 머리 위 높이 — 말풍선을 캐릭터 머리 위로 */
       vh.set(p.x, 2.0, p.z).project(cam);
       const hy = (-vh.y * 0.5 + 0.5) * H;
       el.style.setProperty('--m3-bb', Math.max(20, y - hy + 14).toFixed(1) + 'px');
+      /* 멀수록 이름표를 작게 — 사람이 많은 구역에서 겹침이 줄어든다 */
+      const dist = cam.position.distanceTo(p);
+      const k = clamp(1.16 - (dist - 24) * 0.018, 0.68, 1.08);
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${k.toFixed(3)})`;
     });
   }
 
@@ -901,7 +906,7 @@
         worst = Math.max(worst, Math.abs(p.x), Math.abs(p.y));
       });
       if (worst <= 0.0001) break;
-      r *= clamp(worst / 0.93, 0.55, 1.9);
+      r *= clamp(worst / 0.9, 0.55, 1.9);
     }
     cam.tr = clamp(r, 12, 58);
     if (reset || !cam.user){ cam.r = cam.tr; cam.th = cam.tth; cam.ph = cam.tph; }
@@ -910,7 +915,7 @@
   function resetView(){
     const cam = S.cam;
     cam.user = false;
-    cam.tth = 0; cam.tph = 0.87;
+    cam.tth = 0; cam.tph = 0.82;
     fitView(true);
   }
 

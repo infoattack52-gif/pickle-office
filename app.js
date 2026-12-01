@@ -648,6 +648,7 @@ function initMap3D(){
     settings: () => settings,
     bubbleOf: (m, room) => bubbleSource(m, room),
     roomOf: (m) => decideRoom(m),
+    shortName: (m) => shortName(m.name),
     fresh: (m) => {
       const last = state.lastMsgByHandle[m.handle];
       return !!(last && Date.now() - (Number(last.ts) || 0) < 10 * 60 * 1000);
