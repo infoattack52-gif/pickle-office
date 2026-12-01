@@ -538,6 +538,138 @@ function initMap(){
   mapLayer.bubbles = $('#bubbleLayer');
 }
 
+/* =========================================================
+   🧊 3D 오피스맵 (office3d.js) — 기본은 3D, 필요하면 2D로
+   ========================================================= */
+const MAPVIEW_KEY = 'pickle.office.mapview.v1';
+let mapView = '3d';          // '3d' | '2d'
+let map3dState = 'idle';     // idle | loading | ready | failed
+
+function mapViewPref(){
+  try{ return localStorage.getItem(MAPVIEW_KEY) === '2d' ? '2d' : '3d'; }catch(e){ return '3d'; }
+}
+
+function show3DLoading(on){
+  const el = $('#map3dLoading');
+  if (el) el.hidden = !on;
+}
+
+function disable3DBtn(title){
+  const b = $('#mapModeSeg button[data-view="3d"]');
+  if (!b) return;
+  b.disabled = true;
+  b.title = title || '3D를 쓸 수 없어요';
+  b.classList.add('is-disabled');
+}
+
+function markMapSeg(){
+  $$('#mapModeSeg button').forEach(b => b.classList.toggle('is-on', b.dataset.view === mapView));
+  const home = $('#mapHomeBtn');
+  if (home) home.hidden = mapView !== '3d';
+}
+
+/* 3D를 실제로 준비한다 (실패하면 2D로 남는다) */
+function start3D(){
+  const wrap = $('.map-wrap');
+  if (!wrap) return;
+  if (!window.Office3D){
+    disable3DBtn('3D 스크립트를 불러오지 못했어요');
+    setMapView('2d', { silent: true });
+    return;
+  }
+  if (map3dState === 'failed' || !Office3D.supported()){
+    if (!Office3D.supported()) toast('이 브라우저에서는 3D를 그릴 수 없어 2D로 보여드려요');
+    disable3DBtn();
+    setMapView('2d', { silent: true });
+    return;
+  }
+  if (Office3D.isReady()){
+    map3dState = 'ready';
+    Office3D.resize();
+    Office3D.setActive(true);
+    Office3D.sync();
+    return;
+  }
+  if (map3dState === 'loading') return;
+  map3dState = 'loading';
+  show3DLoading(true);
+  Office3D.load().then(ok => {
+    show3DLoading(false);
+    if (!ok){
+      map3dState = 'failed';
+      disable3DBtn('3D를 불러오지 못했어요');
+      setMapView('2d', { silent:true });
+      toast('3D 오피스를 불러오지 못해 2D로 보여드릴게요');
+      return;
+    }
+    map3dState = 'ready';
+    Office3D.resize();
+    Office3D.sync();
+    if (mapView === '3d') Office3D.setActive(true);
+  });
+}
+
+function setMapView(view, opts){
+  mapView = view === '2d' ? '2d' : '3d';
+  if (!(opts && opts.silent)){
+    try{ localStorage.setItem(MAPVIEW_KEY, mapView); }catch(e){}
+  }
+  const wrap = $('.map-wrap');
+  if (wrap){
+    wrap.classList.toggle('view-3d', mapView === '3d');
+    wrap.classList.toggle('view-2d', mapView === '2d');
+  }
+  markMapSeg();
+  if (mapView === '2d'){
+    if (window.Office3D) Office3D.setActive(false);
+    show3DLoading(false);
+    /* 2D는 숨어 있는 동안 크기를 못 읽었을 수 있으니 다시 그린다 */
+    syncPeople();
+    mapLayer.nodes.forEach(n => updateBubble(n));
+    if (map3dState === 'loading') map3dState = 'idle';
+  } else {
+    start3D();
+  }
+}
+
+function initMap3D(){
+  const canvas = $('#officeCanvas');
+  const labels = $('#map3dLabels');
+  if (!canvas || !labels || !window.Office3D || !Office3D.supported()){
+    map3dState = 'failed';
+    setMapView('2d', { silent: true });
+    return;
+  }
+
+  Office3D.attach({
+    canvas, labels,
+    nodes: mapLayer.nodes,
+    selectedId: () => selectedId,
+    settings: () => settings,
+    bubbleOf: (m, room) => bubbleSource(m, room),
+    roomOf: (m) => decideRoom(m),
+    onSelect: (id) => { if (selectedId !== id) selectMember(id); },
+  });
+
+  $('#mapModeSeg')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-view]');
+    if (!btn) return;
+    setMapView(btn.dataset.view);
+  });
+  $('#mapHomeBtn')?.addEventListener('click', () => {
+    if (window.Office3D && Office3D.isReady()) Office3D.resetView();
+  });
+
+  mapView = mapViewPref();
+  const wrap = $('.map-wrap');
+  if (wrap){
+    wrap.classList.toggle('view-3d', mapView === '3d');
+    wrap.classList.toggle('view-2d', mapView === '2d');
+  }
+  markMapSeg();
+  if (mapView === '3d') setTimeout(() => { if (mapView === '3d') start3D(); }, 180);
+}
+
 /* 4개 구역 배치 — 오빠가 정한 규칙
    ① 회의실: 진짜 회의할 때만   ② 작업실: 진짜 일할 때만
    ③ 라운지: 오빠 업무 지시를 기다릴 때   ④ 카페: 쉬는 비서만 */
@@ -737,6 +869,9 @@ function syncPeople(){
   });
 
   Array.from(mapLayer.nodes.keys()).forEach(id => { if (!alive.has(id)) removeNode(id); });
+
+  /* 3D 피규어·이름표도 같은 목록으로 맞춘다 */
+  if (window.Office3D && Office3D.isReady() && map3dState === 'ready') Office3D.sync();
 }
 
 /* 이전 이름 호환 */
@@ -957,6 +1092,7 @@ function wanderStep(){
 function selectMember(id){
   selectedId = (selectedId === id) ? null : id;
   mapLayer.nodes.forEach(n => n.g.classList.toggle('is-selected', n.id === selectedId));
+  if (window.Office3D && Office3D.isReady()) Office3D.sync();
   renderStrip();
   renderPersonDetail();
   if (selectedId){
@@ -2441,6 +2577,7 @@ function applySettings(){
   if (wrap) wrap.classList.toggle('is-wide', settings.mapHeight === 'large');
 
   mapLayer.nodes.forEach(n => { updateBubble(n); });
+  if (window.Office3D && Office3D.isReady()){ Office3D.resize(); Office3D.refresh(); }
   if (!settings.move){
     mapLayer.nodes.forEach(n => {
       if (!n.anchor) return;
@@ -2750,6 +2887,7 @@ function wireEvents(){
     if (w === lastW) return;
     lastW = w;
     mapLayer.nodes.forEach(n => updateBubble(n));
+    if (window.Office3D && Office3D.isReady()) Office3D.resize();
   });
 
   /* 첫 사용자 동작에서 오디오 준비 */
@@ -2783,6 +2921,7 @@ function init(){
   loadSettings();
   loadDriveAuth();
   initMap();
+  initMap3D();
   wireEvents();
   applySettings();
   syncDriveStatusUI();

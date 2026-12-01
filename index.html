@@ -6,7 +6,7 @@
 <title>🏢 피클 합동 비서실</title>
 <meta name="description" content="피클들이 함께 일하는 합동 비서실 — 오피스 맵, 실시간 채팅, 공유 파일함, 공유 업무 보드" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261201d" />
+<link rel="stylesheet" href="styles.css?v=20261201e" />
 </head>
 <body data-bubble="always">
 
@@ -45,7 +45,23 @@
       <span class="hint">회의할 때만 회의실 · 일할 때만 작업실 · 지시 대기는 라운지 · 쉬는 비서는 카페로 이동해요 · 캐릭터/말풍선을 누르면 자세히 보여요</span>
     </div>
 
-    <div class="map-wrap">
+    <div class="map-wrap view-2d">
+      <!-- 3D 오피스 (office3d.js) -->
+      <div class="map-3d" id="map3d">
+        <canvas id="officeCanvas" aria-label="3D 합동 비서실 오피스"></canvas>
+        <div class="map-labels" id="map3dLabels" aria-hidden="false"></div>
+        <div class="map-loading" id="map3dLoading" hidden><span>🧊 3D 오피스를 짓는 중…</span></div>
+      </div>
+
+      <div class="map-hud">
+        <div class="map-seg" id="mapModeSeg" role="group" aria-label="오피스 맵 보기 방식">
+          <button type="button" data-view="3d" title="3D로 보기">🧊 3D</button>
+          <button type="button" data-view="2d" title="2D로 보기">🗺️ 2D</button>
+        </div>
+        <button type="button" class="map-home" id="mapHomeBtn" title="기본 시점으로">🏠</button>
+      </div>
+      <p class="map-tip" id="mapTip">드래그로 회전 · 휠/두 손가락 확대 · 🏠 처음 시점</p>
+
       <svg id="officeMap" viewBox="0 0 720 400" role="img" aria-label="합동 비서실 오피스 맵: 회의실, 작업실, 라운지, 카페">
         <rect x="0" y="0" width="720" height="400" rx="18" fill="#fbf4ea" />
 
@@ -603,6 +619,7 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="app.js?v=20261201f"></script>
+<script src="office3d.js?v=20261201a"></script>
+<script src="app.js?v=20261201g"></script>
 </body>
 </html>
