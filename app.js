@@ -1219,7 +1219,12 @@ function renderTray(){
   if (!staged.length){ tray.hidden = true; tray.innerHTML = ''; return; }
   tray.hidden = false;
   const target = currentTarget();
-  tray.innerHTML = staged.map((a, i) => {
+  /* 5MB 넘는 파일을 붙였는데 드라이브 연결이 없으면 미리 알려 준다 */
+  const needDrive = staged.some(a => localTooBig(a)) && !driveReady();
+  const note = needDrive
+    ? `<div class="at-note">☁️ 5MB가 넘는 파일이 있어요 — 보내기를 누르면 ☁️ 드라이브 연결 창이 뜨고 최대 100MB까지 올라가요</div>`
+    : '';
+  tray.innerHTML = note + staged.map((a, i) => {
     const over = localTooBig(a);
     const sub = over
       ? (target.kind === 'local'
