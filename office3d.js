@@ -187,7 +187,9 @@
     S.box = box; S.cyl = cyl; S.ball = ball;
 
     /* 둥근 판(바닥 타일·기단) — 위가 y, 아래로 depth */
-    function slab(w, d, r, depth, color, x, y, z, parent, edgeColor){
+    function slab(w, d, r, depth, color, x, y, z, parent, edgeColor, bevel){
+      const bv = bevel !== false;
+      const bt = bv ? 0.035 : 0;
       const sh = new T.Shape();
       const hw = w / 2, hd = d / 2, rr = Math.min(r, hw, hd);
       sh.moveTo(-hw + rr, -hd);
@@ -195,14 +197,14 @@
       sh.lineTo(hw, hd - rr);  sh.quadraticCurveTo(hw, hd, hw - rr, hd);
       sh.lineTo(-hw + rr, hd); sh.quadraticCurveTo(-hw, hd, -hw, hd - rr);
       sh.lineTo(-hw, -hd + rr); sh.quadraticCurveTo(-hw, -hd, -hw + rr, -hd);
-      const geo = new T.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 1, curveSegments: 6 });
+      const geo = new T.ExtrudeGeometry(sh, { depth, bevelEnabled: bv, bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 1, curveSegments: 6 });
       geo.rotateX(-Math.PI / 2);
-      geo.translate(0, y - depth, 0);
+      geo.translate(0, y - depth - bt, 0);
       const m = addMesh(geo, mat(color), x, 0, z, parent);
       if (edgeColor != null){
-        const geo2 = new T.ExtrudeGeometry(sh, { depth: depth * 0.85, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 1, curveSegments: 6 });
+        const geo2 = new T.ExtrudeGeometry(sh, { depth: depth * 0.85, bevelEnabled: bv, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 1, curveSegments: 6 });
         geo2.rotateX(-Math.PI / 2);
-        geo2.translate(0, y - 0.02 - depth * 0.85, 0);
+        geo2.translate(0, y - 0.02 - depth * 0.85 - bt, 0);
         const rim = addMesh(geo2, mat(edgeColor), x, 0, z, parent);
         rim.scale.set(1.008, 1, 1.008);
       }
@@ -229,7 +231,7 @@
       const g = new T.Group();
       root.add(g);
 
-      slab(w - 0.1, d - 0.1, 0.55, 0.06, r.floor, cx, 0.02, cz, g, r.edge);
+      slab(w - 0.1, d - 0.1, 0.55, 0.06, r.floor, cx, 0.02, cz, g, r.edge, false);
       r.center = { x: cx, z: cz, x1, x2, z1, z2 };
       r.group = g;
 
@@ -273,7 +275,7 @@
         map: roomLabelTexture(r.name), transparent: true, depthWrite: false, opacity: 0.95,
       }));
       label.rotation.x = -Math.PI / 2;
-      label.position.set(cx, 0.05, z2 - 1.25);
+      label.position.set(cx, 0.045, z2 - 1.25);
       label.renderOrder = 2;
       g.add(label);
     });
@@ -414,7 +416,7 @@
     /* 러그 */
     const rug = new T.Mesh(new T.CircleGeometry(5.6, 40), S.mat(0xf7e2ec, { rough: 1 }));
     rug.rotation.x = -Math.PI / 2;
-    rug.position.set(cx, 0.045, 5.2);
+    rug.position.set(cx, 0.04, 5.2);
     rug.receiveShadow = true;
     root.add(rug);
 
