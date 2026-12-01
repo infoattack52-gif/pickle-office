@@ -46,7 +46,7 @@
     renderer: null, scene: null, camera: null, root: null,
     canvas: null, labels: null, hooks: null,
     figures: new Map(), figOrder: [],
-    cam: { th: 0, ph: 0.82, r: 30, tth: 0, tph: 0.82, tr: 30, target: null, user: false },
+    cam: { th: 0, ph: 0.74, r: 30, tth: 0, tph: 0.74, tr: 30, target: null, user: false },
     active: false, raf: 0, clock: 0, lastT: 0, labelAt: 0,
     drag: null, pinch: null, ro: null, w: 1, h: 1,
   };
@@ -115,7 +115,7 @@
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     if ('outputColorSpace' in renderer) renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.9;
+    renderer.toneMappingExposure = 0.97;
     S.renderer = renderer;
 
     const scene = new T.Scene();
@@ -126,9 +126,9 @@
     S.cam.target = new T.Vector3(0, 0.7, 0.4);
 
     /* 조명 — 창가 햇살 + 실내 온기 */
-    scene.add(new T.HemisphereLight(0xfff4e6, 0xd6d0e8, 0.42));
-    scene.add(new T.AmbientLight(0xfff2e2, 0.13));
-    const sun = new T.DirectionalLight(0xffeccd, 2.35);
+    scene.add(new T.HemisphereLight(0xfff4e6, 0xd6d0e8, 0.55));
+    scene.add(new T.AmbientLight(0xfff2e2, 0.16));
+    const sun = new T.DirectionalLight(0xffeccd, 2.5);
     sun.position.set(15, 27, 14);
     sun.castShadow = true;
     const mobile = (navigator.maxTouchPoints || 0) > 0 && window.innerWidth < 820;
@@ -271,11 +271,11 @@
       wallZ(x2, z1, z2, inner.right ? cz : null);
 
       /* 구역 바닥 라벨 — 앞쪽(카메라 쪽) 가장자리 */
-      const label = new T.Mesh(new T.PlaneGeometry(5.6, 1.4), new T.MeshBasicMaterial({
+      const label = new T.Mesh(new T.PlaneGeometry(6.2, 1.55), new T.MeshBasicMaterial({
         map: roomLabelTexture(r.name), transparent: true, depthWrite: false, opacity: 0.95,
       }));
       label.rotation.x = -Math.PI / 2;
-      label.position.set(cx, 0.045, z2 - 1.25);
+      label.position.set(cx, 0.045, z2 - 1.5);
       label.renderOrder = 2;
       g.add(label);
     });
@@ -369,21 +369,23 @@
     const dz = -3.1;
     [-1.5, 3.0, 7.5, 12.0].forEach((x, i) => {
       const g = new T.Group(); root.add(g);
-      S.box(3.0, 0.12, 1.4, C.white, x, 0.76, dz, g);
-      S.box(2.9, 0.03, 1.3, 0xefe9de, x, 0.83, dz, g);
+      S.box(3.0, 0.13, 1.4, C.woodLight, x, 0.76, dz, g);
+      S.box(2.86, 0.03, 1.26, 0xf7ead7, x, 0.835, dz, g);
       [[-1.3, -0.55], [1.3, -0.55], [-1.3, 0.55], [1.3, 0.55]].forEach(([dx, ddz]) => {
-        S.box(0.1, 0.76, 0.1, C.woodDark, x + dx, 0.38, dz + ddz, g);
+        S.box(0.11, 0.76, 0.11, C.woodDark, x + dx, 0.38, dz + ddz, g);
       });
       /* 모니터 두 대(마주 보게) */
       [1, -1].forEach(side => {
         const mx = x, mz = dz + side * 0.28;
-        S.box(0.5, 0.06, 0.34, C.metal, mx, 0.86, mz, g);
-        S.box(0.08, 0.34, 0.08, C.metal, mx, 1.02, mz, g);
-        const scr = S.box(1.55, 0.95, 0.07, 0xdfeaf7, mx, 1.62, mz, g, { unique: true, rough: 0.35, emissive: 0x9ec8f0, ei: 0.55 });
+        S.box(0.5, 0.06, 0.34, 0x8f97a6, mx, 0.86, mz, g, { metal: 0.4, rough: 0.5 });
+        S.box(0.09, 0.34, 0.09, 0x8f97a6, mx, 1.02, mz, g, { metal: 0.4, rough: 0.5 });
+        const scr = S.box(1.55, 0.95, 0.09, 0x4c5364, mx, 1.62, mz, g, { unique: true, rough: 0.5 });
         scr.rotation.x = -side * 0.07;
+        const glow = S.box(1.4, 0.82, 0.03, 0xb9dcff, mx, 1.62, mz + side * 0.06, g, { unique: true, rough: 0.3, emissive: 0x7db4e8, ei: 0.85 });
+        glow.rotation.x = -side * 0.07;
       });
       /* 키보드·컵 */
-      S.box(0.62, 0.04, 0.22, 0xe8e4dc, x, 0.86, dz + 0.62, g);
+      S.box(0.62, 0.05, 0.24, 0xdfe3ea, x, 0.86, dz + 0.62, g);
       S.cyl(0.09, 0.08, 0.16, 0xffffff, x + 0.9, 0.9, dz + 0.5, g, 12);
       /* 서류 트레이 */
       S.box(0.5, 0.12, 0.36, 0xf6efe2, x - 1.05, 0.9, dz - 0.42, g);
@@ -906,7 +908,7 @@
         worst = Math.max(worst, Math.abs(p.x), Math.abs(p.y));
       });
       if (worst <= 0.0001) break;
-      r *= clamp(worst / 0.9, 0.55, 1.9);
+      r *= clamp(worst / 0.88, 0.55, 1.9);
     }
     cam.tr = clamp(r, 12, 58);
     if (reset || !cam.user){ cam.r = cam.tr; cam.th = cam.tth; cam.ph = cam.tph; }
@@ -915,7 +917,7 @@
   function resetView(){
     const cam = S.cam;
     cam.user = false;
-    cam.tth = 0; cam.tph = 0.82;
+    cam.tth = 0; cam.tph = 0.74;
     fitView(true);
   }
 
