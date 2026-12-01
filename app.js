@@ -42,7 +42,7 @@ const DRIVE_THUMB_URL  = (id, w) => `https://drive.google.com/thumbnail?id=${id}
    웹앱이 그 토큰을 구글 서버에서 검증해 이메일이 일치할 때만 처리한다.
    → 로그인만 되어 있으면 팝업·재연결 없이 언제나 업로드 가능.
      중계 상한(DRIVE_PROXY_MAX)을 넘는 큰 파일만 기존 OAuth 경로로 보낸다. */
-const DRIVE_PROXY_URL  = '';                 // Apps Script 웹앱 /exec 주소 (배포 후 채움)
+const DRIVE_PROXY_URL  = 'https://script.google.com/macros/s/AKfycbwxgcXblLJFzLQ2Mon2hFKZe5eS2SJTzoQt5iQIN388XnGxqr8zZtnH4jRO7xVhYX7m/exec';  // Apps Script 웹앱 /exec 주소 (2026-12-01 배포)
 const DRIVE_PROXY_MAX  = 25 * 1024 * 1024;   // 중계 업로드 상한(원본 바이트)
 let driveProxyState = 'unknown';             // unknown | ok | error
 let driveProxyError = '';
@@ -1488,7 +1488,9 @@ let driveConnectPromise = null;
 
 function drivePopupProvider(){
   const provider = new firebase.auth.GoogleAuthProvider();
-  provider.addScope(DRIVE_SCOPE);
+  /* 중계 모드에서는 드라이브 민감 스코프를 요청하지 않는다 —
+     요청하면 "Google에서 확인하지 않은 앱" 경고가 다시 뜬다. */
+  if (!proxyMode()) provider.addScope(DRIVE_SCOPE);
   /* 예전에는 prompt:'consent' 로 매번 동의 화면을 다시 눌렀다.
      이미 동의한 계정은 그대로 통과하도록 prompt 를 붙이지 않는다. */
   return provider;
@@ -2839,7 +2841,11 @@ function bootAuth(){
   /* 로그인 단계에서부터 드라이브 스코프를 함께 요청한다 — 로그인 직후 바로 드라이브 업로드 가능 */
   const loginProvider = () => {
     const p = new firebase.auth.GoogleAuthProvider();
-    p.addScope(DRIVE_SCOPE);
+    /* 중계 모드(DRIVE_PROXY_URL 설정됨)에서는 기본 로그인에 드라이브 스코프를 넣지 않는다.
+       드라이브는 Apps Script 중계가 내 구글 계정 권한으로 처리하므로 OAuth 토큰이 필요 없고,
+       스코프를 요청하면 "Google에서 확인하지 않은 앱" 경고창이 다시 뜬다.
+       (25MB 초과 대용량 직행 업로드 등 꼭 필요할 때만 connectDrive() 쪽에서 따로 요청) */
+    if (!proxyMode()) p.addScope(DRIVE_SCOPE);
     p.setCustomParameters({ prompt: 'select_account' });
     return p;
   };
