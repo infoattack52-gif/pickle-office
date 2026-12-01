@@ -6,7 +6,7 @@
 <title>🏢 피클 합동 비서실</title>
 <meta name="description" content="피클들이 함께 일하는 합동 비서실 — 오피스 맵, 실시간 채팅, 공유 파일함, 공유 업무 보드" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261130f" />
+<link rel="stylesheet" href="styles.css?v=20261201a" />
 </head>
 <body data-bubble="always">
 
@@ -117,15 +117,14 @@
     <div id="chatLog" class="chat-log" aria-live="polite"></div>
 
     <div class="mentions" id="mentionBar">
-      <button type="button" class="chip" data-mention="@이브">@이브</button>
-      <button type="button" class="chip" data-mention="@업무폰">@업무폰 <span class="chip-sub">@leegwangho82</span></button>
-      <button type="button" class="chip" data-mention="@전체">@전체</button>
+      <button type="button" class="chip" data-mention="@이브">🌷 이브</button>
+      <button type="button" class="chip" data-mention="@전체">📢 @전체</button>
     </div>
 
     <div id="upTargetRow" class="up-target-row" hidden>
       <span class="up-target-label">올릴 곳</span>
       <select id="uploadTarget" title="첨부를 어디에 올릴지 고릅니다"></select>
-      <span class="up-target-hint" id="upTargetHint">웹 파일함은 1.5MB까지 · 큰 파일은 ☁️ 드라이브 폴더</span>
+      <span class="up-target-hint" id="upTargetHint">웹 파일함은 5MB까지 · 큰 파일은 ☁️ 드라이브 폴더</span>
     </div>
 
     <div id="attachTray" class="attach-tray" hidden></div>
@@ -214,7 +213,7 @@
   <div class="drop-box">
     <div class="drop-icon">📎</div>
     <b>여기에 놓아 주세요</b>
-    <span>사진은 자동으로 줄여서 올려요 (장변 1280px)</span>
+    <span>사진은 자동으로 줄여서 올려요 (장변 1920px)</span>
   </div>
 </div>
 
@@ -410,8 +409,8 @@ curl -X POST "<span class="db-var"></span>/rooms/main/messages.json" -d '{
 curl "<span class="db-var"></span>/rooms/main/files.json?shallow=true"
 curl "<span class="db-var"></span>/rooms/main/files/f1730000000-ab12/dataUrl.json"</pre>
       <p class="guide-note">
-        사진은 장변 1280px · 품질 0.82 정도로 줄여 올리면 저장·전송이 가벼워요.
-        일반 파일은 1.5MB 이하를 권장합니다(큰 파일은 링크로 넘겨 주세요).
+        사진은 장변 1920px · 품질 0.82 정도로 줄여 올리면 저장·전송이 가벼워요.
+        일반 파일은 5MB 이하까지 올릴 수 있고, 5MB가 넘는 큰 파일은 ☁️ 구글 드라이브 폴더로 올리면 용량 제한 없이(resumable) 올라갑니다.
         <code>messages</code>의 <code>attachments</code>만 읽어도 파일을 볼 수 있고, <code>files</code> 노드는 전체 파일함입니다.
       </p>
 
@@ -610,6 +609,6 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="app.js?v=20261130f"></script>
+<script src="app.js?v=20261201a"></script>
 </body>
 </html>

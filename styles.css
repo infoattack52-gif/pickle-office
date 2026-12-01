@@ -175,14 +175,23 @@ body{
 }
 .msg:hover .to-task{opacity:1}
 
-.mentions{display:flex;gap:7px;flex-wrap:wrap;padding:10px 0 8px;border-top:1px dashed var(--line);margin-top:6px}
+.mentions{
+  display:flex;gap:7px;flex-wrap:wrap;align-content:flex-start;
+  padding:10px 0 8px;border-top:1px dashed var(--line);margin-top:6px;
+  /* 멤버가 전부 올라오면 줄이 여러 개가 된다 → 채팅 입력창을 밀어내지 않게 두 줄 높이로 보이고 나머지는 스크롤 */
+  max-height:calc(74px * var(--fs-unit));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+}
+.mentions::-webkit-scrollbar{width:6px}
+.mentions::-webkit-scrollbar-thumb{background:#e2d6f2;border-radius:99px}
 .chip{
   font:inherit;font-size:calc(13px * var(--fs-unit));font-weight:600;color:var(--lilac-deep);
   background:var(--lilac-soft);border:1px solid #e6d8f6;border-radius:999px;
-  padding:6px 12px;cursor:pointer;
+  padding:6px 12px;cursor:pointer;white-space:nowrap;flex:0 0 auto;
 }
 .chip:hover{background:#eadcf9}
 .chip-sub{font-weight:500;color:#a68bc4;font-size:calc(11.5px * var(--fs-unit))}
+.chip-all{background:#fff4d6;border-color:#f0e0b8;color:#8a6a1f}
+.chip-all:hover{background:#ffedbd}
 
 .chat-form{display:flex;gap:8px}
 .chat-form input{

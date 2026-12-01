@@ -47,9 +47,13 @@ const DRIVE_PROXY_MAX  = 25 * 1024 * 1024;   // 중계 업로드 상한(원본 �
 let driveProxyState = 'unknown';             // unknown | ok | error
 let driveProxyError = '';
 
-/* 첨부 제한 */
-const MAX_FILE_BYTES    = 1.5 * 1024 * 1024;  // 일반 파일 1.5MB
-const MAX_IMAGE_SIDE    = 1280;               // 사진 장변
+/* 첨부 제한 (2026-12-01: 웹 파일함 1.5MB → 5MB)
+   Firebase RTDB 는 한 노드(여기서는 messages/<id>) 10MB 안팎까지만 쓸 수 있고
+   base64 로 넣으면 원본의 약 1.34배가 된다 → 5MB 원본 ≈ 6.7MB 로 안전한 상한. */
+const MAX_FILE_BYTES    = 5 * 1024 * 1024;    // 일반 파일 5MB
+const MAX_FILE_MB       = Math.round(MAX_FILE_BYTES / (1024 * 1024));  // 안내 문구용
+const MAX_MSG_TOTAL_BYTES = 6 * 1024 * 1024;  // 한 메시지에 붙이는 파일 합계 6MB(≈8MB base64)
+const MAX_IMAGE_SIDE    = 1920;               // 사진 장변
 const IMAGE_QUALITY     = 0.82;               // JPEG/WebP 품질
 const MAX_ATTACHMENTS   = 6;
 const MAX_CHAT_MESSAGES = 200;
@@ -459,6 +463,52 @@ function memberList(){
 }
 function memberByHandle(handle){
   return memberList().find(m => m.handle === handle) || null;
+}
+
+/* ---------- @호출 칩 (2026-12-01: 고정 3개 → 등록된 멤버 전부) ----------
+   멘션은 메시지 글자에서 /@([가-힣A-Za-z0-9_]{1,20})/ 로 읽히고,
+   업무 담당자는 memberByHandle('@'+토큰) 으로 찾는다.
+   → 칩은 반드시 '실제 handle'(있으면)을 넣어야 그 피클에게 업무가 간다. */
+const MENTION_TOKEN_RX = /^@[가-힣A-Za-z0-9_]{1,20}$/;
+const MENTION_FIRST = { evve: 0, workphone: 1 };   // 늘 먼저 쓰는 두 명
+
+function mentionToken(m){
+  if (!m) return '';
+  const handle = String(m.handle || '').trim();
+  const name = String(m.name || '').trim();
+  if (MENTION_TOKEN_RX.test(handle)) return handle;
+  if (MENTION_TOKEN_RX.test('@' + name) && name) return '@' + name;
+  return handle || (name ? '@' + name.replace(/\s+/g, '') : '');
+}
+
+function renderMentionBar(){
+  const bar = $('#mentionBar');
+  if (!bar) return;
+  const items = memberList()
+    .map(m => ({ m, token: mentionToken(m) }))
+    .filter(x => x.token)
+    .sort((a, b) => {
+      const pa = a.m.id in MENTION_FIRST ? MENTION_FIRST[a.m.id] : 9;
+      const pb = b.m.id in MENTION_FIRST ? MENTION_FIRST[b.m.id] : 9;
+      if (pa !== pb) return pa - pb;
+      return String(a.m.name || '').localeCompare(String(b.m.name || ''), 'ko');
+    });
+
+  /* 멤버 목록·이름이 그대로면 다시 그리지 않는다(깜박임·깊은 스크롤 초기화 방지) */
+  const sig = items.map(x => `${x.m.id}:${x.token}:${x.m.emoji || ''}:${x.m.name || ''}`).join('|');
+  if (bar.dataset.sig === sig) return;
+  bar.dataset.sig = sig;
+
+  const chips = items.map(({ m, token }) => {
+    const name = String(m.name || m.handle || '').trim();
+    const handle = String(m.handle || '').trim();
+    const sub = (handle && handle !== token)
+      ? ` <span class="chip-sub">${esc(handle)}</span>` : '';
+    const label = `${m.emoji ? m.emoji + ' ' : ''}${name || token}`;
+    return `<button type="button" class="chip" data-mention="${esc(token)}" title="${esc(`${name} ${token}`.trim())}">${esc(label)}${sub}</button>`;
+  }).join('');
+
+  bar.innerHTML = chips + `<button type="button" class="chip chip-all" data-mention="@전체" title="전체에게">📢 @전체</button>`;
 }
 
 async function touchPresence(){
@@ -945,14 +995,14 @@ function renderPersonDetail(){
         : '<div class="pd-empty">아직 이 피클의 말이 없어요.</div>'}
     </div>
     <div class="pd-actions">
-      <button type="button" class="btn btn-tiny" id="pdMention">@${esc(m.name || '')} 멘션</button>
+      <button type="button" class="btn btn-tiny" id="pdMention">${esc(mentionToken(m))} 멘션</button>
       <button type="button" class="btn btn-tiny" id="pdTask">＋ 업무로 등록</button>
       <button type="button" class="btn btn-ghost btn-tiny" id="pdClose">닫기</button>
     </div>`;
 
   const mention = $('#pdMention');
   if (mention) mention.addEventListener('click', () => {
-    insertMention(`@${m.name || ''}`);
+    insertMention(mentionToken(m));
     $('#chatInput')?.focus();
   });
   const taskBtn = $('#pdTask');
@@ -1069,7 +1119,7 @@ async function compressImage(file){
     dataUrl = cv.toDataURL('image/jpeg', IMAGE_QUALITY);
   }
   let quality = IMAGE_QUALITY;
-  while (dataUrl.length > 1500 * 1024 && quality > 0.45){
+  while (dataUrl.length > MAX_FILE_BYTES * 1.34 && quality > 0.45){
     quality = Math.round((quality - 0.12) * 100) / 100;
     dataUrl = cv.toDataURL('image/jpeg', quality);
     mime = 'image/jpeg';
@@ -1149,7 +1199,7 @@ function renderTray(){
   tray.innerHTML = staged.map((a, i) => {
     const over = localTooBig(a);
     const sub = target.kind === 'local' && over
-      ? '1.5MB 초과 — ☁️ 드라이브 폴더로'
+      ? `${MAX_FILE_MB}MB 초과 — ☁️ 드라이브 폴더로`
       : fmtSize(a.size);
     return `
     <div class="at-item">
@@ -1462,7 +1512,7 @@ async function connectDrive(opts){
       let msg;
       if (/popup-closed|cancelled|canceled/i.test(code)) msg = '드라이브 연결을 취소했어요 — 필요할 때 다시 눌러 주세요.';
       else if (/popup-blocked|popup/i.test(code)) msg = '팝업이 막혔어요 — 주소창의 팝업 차단을 풀고 다시 눌러 주세요.';
-      else if (/access_denied|access-denied|scope|consent|invalid_request/i.test(code + ' ' + text)) msg = '구글 동의 화면에서 드라이브 권한이 막혔어요(테스트 앱 제한일 수 있어요). 1.5MB 이하 파일은 웹 파일함에 그대로 올릴 수 있고, 큰 파일은 폴더 그림을 눌러 드라이브에서 직접 올려 주세요.';
+      else if (/access_denied|access-denied|scope|consent|invalid_request/i.test(code + ' ' + text)) msg = `구글 동의 화면에서 드라이브 권한이 막혔어요(테스트 앱 제한일 수 있어요). ${MAX_FILE_MB}MB 이하 파일은 웹 파일함에 그대로 올릴 수 있고, 큰 파일은 폴더 그림을 눌러 드라이브에서 직접 올려 주세요.`;
       else if (/unauthorized-domain/i.test(code)) msg = '이 주소가 Firebase Auth 승인 도메인에 없어요 — Google 로그인 허용 도메인 설정을 확인해야 해요.';
       else if (/network|timeout/i.test(code + ' ' + text)) msg = '구글 연결이 잠시 끊겼어요 — 네트워크를 확인하고 다시 눌러 주세요.';
       else msg = text || '드라이브 연결에 실패했어요 — 다시 시도해 주세요';
@@ -1483,7 +1533,7 @@ function driveError(status, text){
   let msg;
   if (!status) msg = '드라이브 업로드에 실패했어요 — 연결을 확인해 주세요';
   else if (status === 401){ clearDriveAuth({ keepEmail: true }); msg = '드라이브 연결이 만료됐어요 — 새 토큰을 자동으로 받지 못했어요. ↻ 드라이브 재연결을 한 번 눌러 주세요(이미 동의한 계정은 동의 화면 없이 바로 붙어요)'; }
-  else if (status === 403) msg = '이 폴더에 쓸 권한이 없어요(공유 설정·Drive 권한 확인). 1.5MB 이하 파일은 웹 파일함에 올릴 수 있어요';
+  else if (status === 403) msg = `이 폴더에 쓸 권한이 없어요(공유 설정·Drive 권한 확인). ${MAX_FILE_MB}MB 이하 파일은 웹 파일함에 올릴 수 있어요`;
   else if (status === 404) msg = '드라이브 폴더를 찾지 못했어요 — 폴더가 남아 있는지 확인해 주세요';
   else if (status === 429) msg = '구글 요청 한도를 넘었어요 — 잠시 뒤 다시 시도해 주세요';
   else msg = `드라이브 업로드 실패 (HTTP ${status})`;
@@ -2049,7 +2099,7 @@ function renderDriveBox(){
 }
 
 function uploadTargets(){
-  const list = [{ value: LOCAL_TARGET, kind: 'local', label: '📎 웹 파일함 (1.5MB까지)' }];
+  const list = [{ value: LOCAL_TARGET, kind: 'local', label: `📎 웹 파일함 (${MAX_FILE_MB}MB까지)` }];
   driveProjects().forEach(p => {
     list.push({ value: `p:${p.key}`, kind: 'drive', folderId: p.id, project: p.key,
       projectName: p.name || p.key, date: '',
@@ -2081,7 +2131,7 @@ function renderUploadTargets(){
   if (hint){
     hint.textContent = t.kind === 'drive'
       ? `구글 드라이브 ${t.projectName}${t.date ? ' / ' + t.date : ''} 폴더에 원본 그대로 올라가요`
-      : '웹 파일함은 1.5MB까지 · 큰 파일은 ☁️ 드라이브 폴더를 고르세요';
+      : `웹 파일함은 ${MAX_FILE_MB}MB까지 · 큰 파일은 ☁️ 드라이브 폴더를 고르세요`;
   }
   syncDriveStatusUI();
 }
@@ -2223,8 +2273,14 @@ async function sendMessage(text){
     const over = atts.find(a => localTooBig(a));
     if (over){
       toast(target.kind === 'drive'
-        ? `드라이브 연결이 안 돼 웹 파일함으로 대신 올리기도 어려워요 — ‘${over.name}’이(가) 1.5MB를 넘어요. 파일함의 폴더 그림을 눌러 드라이브에서 직접 올려 주세요.`
-        : `‘${over.name}’은(는) 1.5MB를 넘어요 — 올릴 곳을 ☁️ 드라이브 폴더로 골라 주세요`);
+        ? `드라이브 연결이 안 돼 웹 파일함으로 대신 올리기도 어려워요 — ‘${over.name}’이(가) ${MAX_FILE_MB}MB를 넘어요. 파일함의 폴더 그림을 눌러 드라이브에서 직접 올려 주세요.`
+        : `‘${over.name}’은(는) ${MAX_FILE_MB}MB를 넘어요 — 올릴 곳을 ☁️ 드라이브 폴더로 골라 주세요`);
+      return;
+    }
+    /* 한 메시지(messages/<id> 노드)에 담기는 합계도 본다 — RTDB 노드 10MB 한도 */
+    const total = atts.reduce((s, a) => s + (Number(a.localSize || dataUrlBytes(a.dataUrl)) || 0), 0);
+    if (total > MAX_MSG_TOTAL_BYTES){
+      toast(`한 메시지에 붙일 수 있는 합계는 ${Math.round(MAX_MSG_TOTAL_BYTES / (1024 * 1024))}MB예요 — 나눠서 보내거나 큰 파일은 ☁️ 드라이브 폴더를 골라 주세요`);
       return;
     }
   }
@@ -2418,6 +2474,7 @@ function syncSettingsUI(){
 function renderAll(){
   syncPeople();
   renderStrip();
+  renderMentionBar();
   renderPersonDetail();
   renderChat();
   renderDriveBox();
@@ -2458,10 +2515,14 @@ function wireEvents(){
     });
   }
 
-  /* 멘션 칩 */
-  $$('#mentionBar .chip').forEach(btn => {
-    btn.addEventListener('click', () => insertMention(btn.getAttribute('data-mention')));
-  });
+  /* 멘션 칩 — renderMentionBar() 가 다시 그려도 계속 동작하도록 위임 */
+  const mentionBar = $('#mentionBar');
+  if (mentionBar){
+    mentionBar.addEventListener('click', e => {
+      const btn = e.target.closest('.chip[data-mention]');
+      if (btn) insertMention(btn.getAttribute('data-mention'));
+    });
+  }
 
   /* 📎 첨부 */
   const attachBtn = $('#attachBtn');
