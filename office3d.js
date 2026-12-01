@@ -46,7 +46,7 @@
     renderer: null, scene: null, camera: null, root: null,
     canvas: null, labels: null, hooks: null,
     figures: new Map(), figOrder: [],
-    cam: { th: 0, ph: 0.98, r: 30, tth: 0, tph: 0.98, tr: 30, target: null, user: false },
+    cam: { th: 0, ph: 0.87, r: 30, tth: 0, tph: 0.87, tr: 30, target: null, user: false },
     active: false, raf: 0, clock: 0, lastT: 0, labelAt: 0,
     drag: null, pinch: null, ro: null, w: 1, h: 1,
   };
@@ -229,7 +229,7 @@
       const g = new T.Group();
       root.add(g);
 
-      slab(w - 0.1, d - 0.1, 0.55, 0.12, r.floor, cx, 0.1, cz, g, r.edge);
+      slab(w - 0.1, d - 0.1, 0.55, 0.06, r.floor, cx, 0.02, cz, g, r.edge);
       r.center = { x: cx, z: cz, x1, x2, z1, z2 };
       r.group = g;
 
@@ -240,7 +240,7 @@
       if (r.key === 'lounge'){ inner.right = true; inner.top = true; }
       if (r.key === 'cafe'){ inner.left = true; inner.top = true; }
 
-      const H = 0.95, TH = 0.17;
+      const H = 0.95, TH = 0.17, BASE = 0.02;   // BASE = 구역 바닥 윗면
       const FH = 0.34;              // 카메라 쪽(남쪽) 칸막이는 낮은 턱으로
       const wallMat = mat(r.wall, { rough: 0.9 });
       const capMat = mat(0xfbf6ee, { rough: 0.7 });
@@ -249,8 +249,8 @@
         const parts = door ? [[xa, door - 1.6], [door + 1.6, xb]] : [[xa, xb]];
         parts.forEach(([a, b]) => {
           if (b - a < 0.15) return;
-          addMesh(new T.BoxGeometry(b - a, H2, TH), wallMat, (a + b) / 2, H2 / 2 + 0.1, z, g);
-          addMesh(new T.BoxGeometry(b - a, 0.07, TH + 0.06), capMat, (a + b) / 2, H2 + 0.13, z, g);
+          addMesh(new T.BoxGeometry(b - a, H2, TH), wallMat, (a + b) / 2, H2 / 2 + BASE, z, g);
+          addMesh(new T.BoxGeometry(b - a, 0.07, TH + 0.06), capMat, (a + b) / 2, H2 + BASE + 0.035, z, g);
         });
       }
       function wallZ(x, za, zb, door, h){
@@ -258,8 +258,8 @@
         const parts = door ? [[za, door - 1.6], [door + 1.6, zb]] : [[za, zb]];
         parts.forEach(([a, b]) => {
           if (b - a < 0.15) return;
-          addMesh(new T.BoxGeometry(TH, H2, b - a), wallMat, x, H2 / 2 + 0.1, (a + b) / 2, g);
-          addMesh(new T.BoxGeometry(TH + 0.06, 0.07, b - a), capMat, x, H2 + 0.13, (a + b) / 2, g);
+          addMesh(new T.BoxGeometry(TH, H2, b - a), wallMat, x, H2 / 2 + BASE, (a + b) / 2, g);
+          addMesh(new T.BoxGeometry(TH + 0.06, 0.07, b - a), capMat, x, H2 + BASE + 0.035, (a + b) / 2, g);
         });
       }
 
@@ -273,7 +273,7 @@
         map: roomLabelTexture(r.name), transparent: true, depthWrite: false, opacity: 0.95,
       }));
       label.rotation.x = -Math.PI / 2;
-      label.position.set(cx, 0.125, z2 - 1.25);
+      label.position.set(cx, 0.05, z2 - 1.25);
       label.renderOrder = 2;
       g.add(label);
     });
@@ -414,7 +414,7 @@
     /* 러그 */
     const rug = new T.Mesh(new T.CircleGeometry(5.6, 40), S.mat(0xf7e2ec, { rough: 1 }));
     rug.rotation.x = -Math.PI / 2;
-    rug.position.set(cx, 0.125, 5.2);
+    rug.position.set(cx, 0.045, 5.2);
     rug.receiveShadow = true;
     root.add(rug);
 
@@ -513,7 +513,7 @@
     const T = S.THREE, root = S.root;
     const s = scale || 1;
     const g = new T.Group();
-    g.position.set(x, 0.1, z);
+    g.position.set(x, 0.03, z);
     g.scale.setScalar(s);
     root.add(g);
     S.cyl(0.34, 0.26, 0.5, C.pot, 0, 0.25, 0, g, 14);
@@ -528,7 +528,7 @@
 
   function floorLamp(x, z){
     const T = S.THREE, root = S.root;
-    const g = new T.Group(); g.position.set(x, 0.1, z); root.add(g);
+    const g = new T.Group(); g.position.set(x, 0.03, z); root.add(g);
     S.cyl(0.28, 0.32, 0.06, C.metal, 0, 0.03, 0, g, 16);
     S.cyl(0.05, 0.05, 2.0, C.metal, 0, 1.0, 0, g, 8);
     const shade = S.cyl(0.55, 0.42, 0.5, 0xffe6c2, 0, 2.05, 0, g, 20);
@@ -899,7 +899,7 @@
         worst = Math.max(worst, Math.abs(p.x), Math.abs(p.y));
       });
       if (worst <= 0.0001) break;
-      r *= clamp(worst / 0.96, 0.55, 1.9);
+      r *= clamp(worst / 0.93, 0.55, 1.9);
     }
     cam.tr = clamp(r, 12, 58);
     if (reset || !cam.user){ cam.r = cam.tr; cam.th = cam.tth; cam.ph = cam.tph; }
@@ -908,7 +908,7 @@
   function resetView(){
     const cam = S.cam;
     cam.user = false;
-    cam.tth = 0; cam.tph = 0.98;
+    cam.tth = 0; cam.tph = 0.87;
     fitView(true);
   }
 
