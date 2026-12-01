@@ -47,12 +47,15 @@ const DRIVE_PROXY_MAX  = 25 * 1024 * 1024;   // 중계 업로드 상한(원본 �
 let driveProxyState = 'unknown';             // unknown | ok | error
 let driveProxyError = '';
 
-/* 첨부 제한 (2026-12-01: 웹 파일함 1.5MB → 5MB)
+/* 첨부 제한 (2026-12-01: 웹 파일함 1.5MB → 5MB, 전체 첨부 100MB)
    Firebase RTDB 는 한 노드(여기서는 messages/<id>) 10MB 안팎까지만 쓸 수 있고
-   base64 로 넣으면 원본의 약 1.34배가 된다 → 5MB 원본 ≈ 6.7MB 로 안전한 상한. */
-const MAX_FILE_BYTES    = 5 * 1024 * 1024;    // 일반 파일 5MB
+   base64 로 넣으면 원본의 약 1.34배가 된다 → 5MB 원본 ≈ 6.7MB 로 안전한 상한.
+   5MB 를 넘는 파일은 DB 에 넣지 않고 ☁️ 구글 드라이브(resumable)로 보낸다 — 100MB 까지. */
+const MAX_FILE_BYTES    = 5 * 1024 * 1024;    // DB 직접 저장 한도
 const MAX_FILE_MB       = Math.round(MAX_FILE_BYTES / (1024 * 1024));  // 안내 문구용
-const MAX_MSG_TOTAL_BYTES = 6 * 1024 * 1024;  // 한 메시지에 붙이는 파일 합계 6MB(≈8MB base64)
+const MAX_UPLOAD_BYTES  = 100 * 1024 * 1024;  // 첨부 1개 최대(드라이브 경유)
+const MAX_UPLOAD_MB     = Math.round(MAX_UPLOAD_BYTES / (1024 * 1024));
+const MAX_MSG_TOTAL_BYTES = 6 * 1024 * 1024;  // 한 메시지 DB 저장분 합계 6MB(≈8MB base64)
 const MAX_IMAGE_SIDE    = 1920;               // 사진 장변
 const IMAGE_QUALITY     = 0.82;               // JPEG/WebP 품질
 const MAX_ATTACHMENTS   = 6;
@@ -1173,9 +1176,14 @@ async function addFiles(fileList){
   if (!files.length) return;
   for (const file of files){
     if (staged.length >= MAX_ATTACHMENTS){ toast(`첨부는 한 번에 ${MAX_ATTACHMENTS}개까지 가능해요`); break; }
+    if ((file.size || 0) > MAX_UPLOAD_BYTES){
+      toast(`‘${file.name}’은(는) ${MAX_UPLOAD_MB}MB를 넘어 올릴 수 없어요`);
+      continue;
+    }
     try{
       const item = await prepareFile(file);
       staged.push(item);
+      if ((file.size || 0) > MAX_FILE_BYTES) toast(`‘${file.name}’은(는) ☁️ 드라이브로 올라가요`);
     }catch(err){
       toast(err && err.message ? err.message : '파일을 붙이지 못했어요');
     }
@@ -1189,6 +1197,20 @@ function localTooBig(a){
   return !a.dataUrl || bytes > MAX_FILE_BYTES || bytes === 0;
 }
 
+/* ☁️ 드라이브로 자동 전환할 기본 폴더 — ‘비서실 자료’의 오늘 날짜 폴더가 있으면 그리로 */
+function autoDriveTarget(){
+  const projects = driveProjects();
+  const pref = projects.find(p => p.key === 'office-materials') || projects[0];
+  if (!pref){
+    return { kind:'drive', value:'root', folderId: (state.drive && state.drive.rootId) || '1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk',
+      projectName: '피클 합동 비서실', project: '', date: '' };
+  }
+  const today = todayKST();
+  const d = driveDates(pref).find(x => x.name === today);
+  if (d) return { kind:'drive', value:`d:${pref.key}:${d.name}`, folderId: d.id, project: pref.key, projectName: pref.name || pref.key, date: d.name };
+  return { kind:'drive', value:`p:${pref.key}`, folderId: pref.id, project: pref.key, projectName: pref.name || pref.key, date: '' };
+}
+
 function renderTray(){
   const tray = $('#attachTray');
   const row = $('#upTargetRow');
@@ -1199,8 +1221,10 @@ function renderTray(){
   const target = currentTarget();
   tray.innerHTML = staged.map((a, i) => {
     const over = localTooBig(a);
-    const sub = target.kind === 'local' && over
-      ? `${MAX_FILE_MB}MB 초과 — ☁️ 드라이브 폴더로`
+    const sub = over
+      ? (target.kind === 'local'
+          ? `${MAX_FILE_MB}MB 초과 — ☁️ 드라이브로 자동 업로드`
+          : `☁️ 드라이브로 업로드 · ${fmtSize(a.size)}`)
       : fmtSize(a.size);
     return `
     <div class="at-item">
@@ -1996,55 +2020,11 @@ function collectFiles(){
 }
 
 function renderFileBox(){
+  /* 2026-12-01 오빠 지시: 공유 파일함에는 개별 파일을 늘어놓지 않고 폴더만 보여 준다.
+     파일은 채팅 말풍선의 첨부(미리보기·다운로드)와 드라이브 폴더 안에서 확인한다.
+     → 이 함수는 이제 아무 것도 그리지 않는다(폴더는 renderDriveBox 담당). */
   const grid = $('#fileGrid');
-  if (!grid) return;
-  const all = collectFiles();
-  const list = all.filter(a => fileFilter === 'all'
-    ? true
-    : fileFilter === 'image' ? isImageAtt(a) : !isImageAtt(a));
-
-  const count = $('#fileCount');
-  if (count) count.textContent = all.length ? String(all.length) : '0';
-
-  if (!list.length){
-    grid.innerHTML = `<div class="fempty">${all.length ? '이 종류의 파일이 없어요.' : '아직 주고받은 사진·파일이 없어요. 채팅의 📎나 ☁️ 드라이브 업로드로 첫 파일을 올려 보세요.'}</div>`;
-    return;
-  }
-
-  grid.innerHTML = list.slice(0, 120).map(a => {
-    const drive = isDriveAtt(a);
-    const thumb = isImageAtt(a) ? mediaUrlFor(a, 512) : '';
-    return `
-    <div class="fitem${drive ? ' is-drive' : ''}">
-      ${isImageAtt(a)
-        ? `<img class="fthumb" src="${esc(thumb)}" alt="${esc(a.name || '사진')}" loading="lazy" data-img="${esc(a.id)}" />`
-        : `<div class="ficon">${fileIcon(a)}</div>`}
-      <div class="fbody">
-        <a class="fname" href="${esc(downloadUrlFor(a))}" title="${esc(a.name || '')}${drive ? ' · 누르면 바로 다운로드' : ''}"
-           ${drive ? 'target="_blank" rel="noopener"' : `download="${esc(a.name || 'file')}"`}>${esc(a.name || 'file')}</a>
-        <span class="fmeta">
-          <span>${esc(fmtSize(a.size))}</span>
-          <span>${esc(a.from || '')}</span>
-          <span>${esc(fmtDate(a.ts))}</span>
-        </span>
-        ${drive ? `<span title="☁️ ${esc((a.projectName || '') + (a.date ? ' / ' + a.date : ''))}"><span class="fbadge">☁️ ${esc(a.date || a.projectName || '드라이브')}</span></span>` : ''}
-        <span class="facts">
-          ${isImageAtt(a) ? `<button type="button" class="btn btn-tiny" data-preview="${esc(a.id)}">보기</button>` : ''}
-          <a class="btn btn-tiny" href="${esc(downloadUrlFor(a))}" ${drive ? 'target="_blank" rel="noopener"' : `download="${esc(a.name || 'file')}"`}>⬇ 저장</a>
-          ${drive ? `<a class="btn btn-tiny btn-ghost" href="${esc(openUrlFor(a))}" target="_blank" rel="noopener">↗ 드라이브</a>` : ''}
-        </span>
-      </div>
-    </div>`;
-  }).join('');
-
-  $$('[data-img]', grid).forEach(img => img.addEventListener('click', () => {
-    const att = list.find(a => a.id === img.getAttribute('data-img'));
-    if (att) openLightbox(att);
-  }));
-  $$('[data-preview]', grid).forEach(btn => btn.addEventListener('click', () => {
-    const att = list.find(a => a.id === btn.getAttribute('data-preview'));
-    if (att) openLightbox(att);
-  }));
+  if (grid) grid.innerHTML = '';
 }
 
 /* =========================================================
@@ -2262,22 +2242,43 @@ async function sendMessage(text){
   if (!t && !atts.length) return;
   if (sending) return;
 
-  const target = currentTarget();
+  const target0 = currentTarget();
+  let target = target0;
   let mode = (target && target.kind === 'drive') ? 'drive' : 'local';
+
+  /* 1개 최대 100MB, 한 번에 붙인 합계도 100MB */
+  const overCap = atts.find(a => (Number(a.size) || 0) > MAX_UPLOAD_BYTES);
+  if (overCap){
+    toast(`‘${overCap.name}’은(는) 최대 ${MAX_UPLOAD_MB}MB까지 올릴 수 있어요`);
+    return;
+  }
+  const allBytes = atts.reduce((s, a) => s + (Number(a.size) || 0), 0);
+  if (allBytes > MAX_UPLOAD_BYTES){
+    toast(`한 번에 올리는 파일 합계는 최대 ${MAX_UPLOAD_MB}MB까지예요 — 나눠서 보내 주세요`);
+    return;
+  }
+
+  /* 5MB를 넘거나 DB에 담기지 않는 파일은 ☁️ 드라이브로 자동 전환 (100MB까지) */
+  if (atts.length && mode === 'local' && atts.some(a => localTooBig(a))){
+    const auto = autoDriveTarget();
+    target = auto;
+    mode = 'drive';
+    if (auto.value){ uploadTargetId = auto.value; renderUploadTargets(); }
+    toast(`5MB가 넘는 파일은 ☁️ 드라이브(${auto.projectName}${auto.date ? ' / ' + auto.date : ''})로 올려요`);
+  }
 
   /* 드라이브로 올릴 때 권한이 없으면 연결을 시도하고, 실패하면 소용량 파일은 웹 파일함으로 폴백 */
   if (atts.length && mode === 'drive' && !driveReady()){
     const ok = await connectDrive();
-    if (!ok) mode = 'local';
+    if (!ok){
+      if (atts.some(a => localTooBig(a))){
+        toast('☁️ 드라이브 연결이 필요해요 — ‘☁️ 드라이브 연결’을 한 번 눌러 구글 동의만 해 주세요. 그 뒤로는 100MB까지 바로 올라가요');
+        return;
+      }
+      mode = 'local';
+    }
   }
   if (atts.length && mode === 'local'){
-    const over = atts.find(a => localTooBig(a));
-    if (over){
-      toast(target.kind === 'drive'
-        ? `드라이브 연결이 안 돼 웹 파일함으로 대신 올리기도 어려워요 — ‘${over.name}’이(가) ${MAX_FILE_MB}MB를 넘어요. 파일함의 폴더 그림을 눌러 드라이브에서 직접 올려 주세요.`
-        : `‘${over.name}’은(는) ${MAX_FILE_MB}MB를 넘어요 — 올릴 곳을 ☁️ 드라이브 폴더로 골라 주세요`);
-      return;
-    }
     /* 한 메시지(messages/<id> 노드)에 담기는 합계도 본다 — RTDB 노드 10MB 한도 */
     const total = atts.reduce((s, a) => s + (Number(a.localSize || dataUrlBytes(a.dataUrl)) || 0), 0);
     if (total > MAX_MSG_TOTAL_BYTES){
@@ -2677,7 +2678,7 @@ function wireEvents(){
     $$('#fileFilter button').forEach(x => x.classList.toggle('is-on', x === b));
     renderFileBox();
   }));
-  $('#fileSyncBtn')?.addEventListener('click', syncFilesFromDB);
+  $('#fileSyncBtn')?.addEventListener('click', () => loadDriveTree(true));
 
   /* ☁️ 구글 드라이브 */
   $('#driveConnectBtn')?.addEventListener('click', () => connectDrive());

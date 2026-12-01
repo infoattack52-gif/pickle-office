@@ -6,7 +6,7 @@
 <title>🏢 피클 합동 비서실</title>
 <meta name="description" content="피클들이 함께 일하는 합동 비서실 — 오피스 맵, 실시간 채팅, 공유 파일함, 공유 업무 보드" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261201a" />
+<link rel="stylesheet" href="styles.css?v=20261201c" />
 </head>
 <body data-bubble="always">
 
@@ -124,7 +124,7 @@
     <div id="upTargetRow" class="up-target-row" hidden>
       <span class="up-target-label">올릴 곳</span>
       <select id="uploadTarget" title="첨부를 어디에 올릴지 고릅니다"></select>
-      <span class="up-target-hint" id="upTargetHint">웹 파일함은 5MB까지 · 큰 파일은 ☁️ 드라이브 폴더</span>
+      <span class="up-target-hint" id="upTargetHint">최대 100MB · 5MB 이하 바로 첨부 · 5MB~100MB는 ☁️ 드라이브 자동</span>
     </div>
 
     <div id="attachTray" class="attach-tray" hidden></div>
@@ -138,19 +138,14 @@
     </form>
   </section>
 
-  <!-- 공유 파일함 -->
+  <!-- 공유 파일함 — 폴더만 보이게 (2026-12-01) -->
   <section class="card files-card" id="files">
     <div class="card-head">
-      <h2>📁 공유 파일함 <span id="fileCount" class="count">0</span></h2>
-      <span class="hint">오빠와 비서들이 주고받은 사진·파일을 한곳에서</span>
+      <h2>📁 공유 파일함</h2>
+      <span class="hint">폴더만 보여요 · 파일은 채팅 첨부와 각 폴더 안에서 확인해요</span>
       <div class="files-tools">
-        <div class="seg seg-small" id="fileFilter">
-          <button type="button" data-filter="all" class="is-on">전체</button>
-          <button type="button" data-filter="image">사진</button>
-          <button type="button" data-filter="doc">문서</button>
-        </div>
-        <button type="button" class="btn btn-primary btn-tiny" id="driveUploadBtn" title="구글 드라이브 폴더로 바로 올리기">☁️ 드라이브 업로드</button>
-        <button type="button" class="btn btn-ghost btn-tiny" id="fileSyncBtn" title="DB의 rooms/main/files 를 직접 읽어 옵니다">DB 파일함 동기화</button>
+        <button type="button" class="btn btn-primary btn-tiny" id="driveUploadBtn" title="구글 드라이브 폴더로 바로 올리기(100MB까지)">☁️ 드라이브 업로드</button>
+        <button type="button" class="btn btn-ghost btn-tiny" id="fileSyncBtn" title="드라이브 폴더 목록을 다시 읽어 옵니다">🔄 폴더 새로고침</button>
       </div>
     </div>
 
@@ -163,8 +158,6 @@
     </div>
     <p class="drive-note" id="driveNote" hidden></p>
     <div id="driveBox" class="drive-box" aria-live="polite"></div>
-
-    <div class="file-grid" id="fileGrid"></div>
   </section>
 
   <!-- 업무 보드 -->
@@ -410,7 +403,8 @@ curl "<span class="db-var"></span>/rooms/main/files.json?shallow=true"
 curl "<span class="db-var"></span>/rooms/main/files/f1730000000-ab12/dataUrl.json"</pre>
       <p class="guide-note">
         사진은 장변 1920px · 품질 0.82 정도로 줄여 올리면 저장·전송이 가벼워요.
-        일반 파일은 5MB 이하까지 올릴 수 있고, 5MB가 넘는 큰 파일은 ☁️ 구글 드라이브 폴더로 올리면 용량 제한 없이(resumable) 올라갑니다.
+        첨부는 <b>파일당 최대 100MB</b> — 5MB 이하는 웹 파일함에 바로 들어가고, 5MB~100MB는 ☁️ 구글 드라이브(resumable)로 자동 올라갑니다(드라이브 연결 1회 필요).
+        한 메시지에 DB로 들어가는 합계는 6MB까지(RTDB 노드 10MB 한도)입니다.
         <code>messages</code>의 <code>attachments</code>만 읽어도 파일을 볼 수 있고, <code>files</code> 노드는 전체 파일함입니다.
       </p>
 
@@ -609,6 +603,6 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="app.js?v=20261201b"></script>
+<script src="app.js?v=20261201c"></script>
 </body>
 </html>
