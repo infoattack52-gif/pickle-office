@@ -141,7 +141,7 @@ body{
 .map-wrap.view-3d .map-tip{opacity:1}
 
 /* 3D 좌표에 투영되는 이름표·말풍선 */
-.m3{position:absolute;left:0;top:0;--m3-fs:12px;--m3-bfs:11.5px;--m3-bw:118px;--m3-bb:34px;will-change:transform;pointer-events:none}
+.m3{position:absolute;left:0;top:0;--m3-fs:12px;--m3-bfs:11px;--m3-bw:104px;--m3-bb:34px;--m3-st:0px;will-change:transform;pointer-events:none}
 .m3-name{
   position:absolute;left:0;top:0;transform:translate(-50%,5px);white-space:nowrap;
   font-family:inherit;font-size:var(--m3-fs);font-weight:800;color:#3d3548;letter-spacing:-.2px;
@@ -151,7 +151,7 @@ body{
 .m3-name:hover{border-color:#c9a7eb}
 .m3.is-selected .m3-name{border-color:#8f63c9;background:#f5effe;color:#5b3f86}
 .m3-bubble{
-  position:absolute;left:0;bottom:var(--m3-bb);transform:translate(-50%,-6px);
+  position:absolute;left:0;bottom:calc(var(--m3-bb) + var(--m3-st));transform:translate(-50%,-6px);
   max-width:var(--m3-bw);width:max-content;pointer-events:none;
 }
 .m3-bubble span{

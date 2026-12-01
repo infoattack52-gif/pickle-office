@@ -25,14 +25,14 @@
 
   /* 2D SVG 의 4개 구역 사각형 그대로 */
   const ROOMS = [
-    { key:'meeting', name:'회의실', x1:16,  y1:16,  x2:256, y2:196, floor:0xe8f5ee, edge:0xcbe3d5, wall:0xddeee4 },
-    { key:'desk',    name:'작업실', x1:268, y1:16,  x2:704, y2:196, floor:0xeaedfa, edge:0xd2d8ee, wall:0xe1e5f6 },
-    { key:'lounge',  name:'라운지', x1:16,  y1:208, x2:356, y2:384, floor:0xfdf0f5, edge:0xf0d6e2, wall:0xfae3ed },
-    { key:'cafe',    name:'카페',   x1:368, y1:208, x2:704, y2:384, floor:0xf6f1e7, edge:0xe5dcc6, wall:0xefe6d3 },
+    { key:'meeting', name:'회의실', x1:16,  y1:16,  x2:256, y2:196, floor:0xdcefe4, edge:0xb9d9c8, wall:0xc4e0d1 },
+    { key:'desk',    name:'작업실', x1:268, y1:16,  x2:704, y2:196, floor:0xdde2f6, edge:0xbcc5e6, wall:0xc9d1ee },
+    { key:'lounge',  name:'라운지', x1:16,  y1:208, x2:356, y2:384, floor:0xfbe1eb, edge:0xefbfd3, wall:0xf3cbdb },
+    { key:'cafe',    name:'카페',   x1:368, y1:208, x2:704, y2:384, floor:0xf2e6cd, edge:0xdfcba6, wall:0xe8d8b8 },
   ];
 
   const C = {
-    slab: 0xf1e5d3, slabEdge: 0xe6d6bd,
+    slab: 0xeadbc4, slabEdge: 0xdcc7a8,
     wood: 0xdfbd93, woodDark: 0xc9a273, woodLight: 0xeccfae,
     white: 0xfdfaf5, paper: 0xffffff,
     metal: 0xcfc9c2, dark: 0x5b5266,
@@ -115,7 +115,7 @@
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     if ('outputColorSpace' in renderer) renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.98;
+    renderer.toneMappingExposure = 0.9;
     S.renderer = renderer;
 
     const scene = new T.Scene();
@@ -126,9 +126,9 @@
     S.cam.target = new T.Vector3(0, 0.7, 0.4);
 
     /* 조명 — 창가 햇살 + 실내 온기 */
-    scene.add(new T.HemisphereLight(0xfff4e6, 0xdcd6ee, 0.62));
-    scene.add(new T.AmbientLight(0xfff2e2, 0.22));
-    const sun = new T.DirectionalLight(0xffeccd, 1.75);
+    scene.add(new T.HemisphereLight(0xfff4e6, 0xd6d0e8, 0.42));
+    scene.add(new T.AmbientLight(0xfff2e2, 0.13));
+    const sun = new T.DirectionalLight(0xffeccd, 2.35);
     sun.position.set(15, 27, 14);
     sun.castShadow = true;
     const mobile = (navigator.maxTouchPoints || 0) > 0 && window.innerWidth < 820;
@@ -140,10 +140,10 @@
     sun.shadow.normalBias = 0.02;
     scene.add(sun);
 
-    const warm = new T.PointLight(0xffcf9a, 14, 28, 2);
+    const warm = new T.PointLight(0xffcf9a, 10, 26, 2);
     warm.position.set(-11, 8, -5);
     scene.add(warm);
-    const cool = new T.PointLight(0xd6dcff, 9, 28, 2);
+    const cool = new T.PointLight(0xd6dcff, 7, 26, 2);
     cool.position.set(11, 8, 3);
     scene.add(cool);
 
@@ -538,17 +538,17 @@
   /* =========================================================
      캐릭터
      ========================================================= */
-  const FIG_SCALE = 1.34;
+  const FIG_SCALE = 1.42;
   let GEO = null;
   function geos(){
     if (GEO) return GEO;
     const T = S.THREE;
     GEO = {
-      body: new T.CapsuleGeometry(0.32, 0.36, 5, 14),
-      head: new T.SphereGeometry(0.285, 20, 14),
-      cap: new T.SphereGeometry(0.3, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52),
-      eye: new T.SphereGeometry(0.045, 10, 8),
-      arm: new T.CapsuleGeometry(0.085, 0.16, 3, 8),
+      body: new T.CapsuleGeometry(0.26, 0.3, 5, 14),
+      head: new T.SphereGeometry(0.33, 22, 16),
+      cap: new T.SphereGeometry(0.345, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5),
+      eye: new T.SphereGeometry(0.048, 10, 8),
+      arm: new T.CapsuleGeometry(0.08, 0.16, 3, 8),
       ring: new T.TorusGeometry(0.5, 0.035, 8, 28),
       bubble: new T.SphereGeometry(0.1, 8, 6),
     };
@@ -565,28 +565,28 @@
     const eyeMat = new T.MeshStandardMaterial({ color: 0x3f3a4a, roughness: 0.4 });
 
     const body = new T.Mesh(G.body, bodyMat);
-    body.position.y = 0.52;
+    body.position.y = 0.44;
     body.castShadow = true;
     g.add(body);
 
     const head = new T.Mesh(G.head, skin);
-    head.position.y = 1.14;
+    head.position.y = 1.0;
     head.castShadow = true;
     g.add(head);
 
     const cap = new T.Mesh(G.cap, bodyMat);
-    cap.position.y = 1.16;
-    cap.rotation.z = 0.12;
+    cap.position.y = 1.02;
+    cap.rotation.z = 0.1;
     cap.castShadow = true;
     g.add(cap);
 
     [-1, 1].forEach(s => {
       const e = new T.Mesh(G.eye, eyeMat);
-      e.position.set(0.1 * s, 1.16, 0.26);
+      e.position.set(0.11 * s, 1.0, 0.29);
       g.add(e);
       const arm = new T.Mesh(G.arm, bodyMat);
-      arm.position.set(0.35 * s, 0.66, 0);
-      arm.rotation.z = 0.18 * s;
+      arm.position.set(0.28 * s, 0.6, 0);
+      arm.rotation.z = 0.16 * s;
       arm.castShadow = true;
       g.add(arm);
     });
@@ -664,6 +664,7 @@
     const mode = st.bubbleMode || 'always';
     const unit = clamp(Number(st.bubble) || 1, 0.8, 1.5);
     const fsUnit = clamp((Number(st.font) || 15) / 15, 0.8, 1.34);
+    const roomSeen = new Map();
 
     nodes.forEach(n => {
       if (!n || !n.m) return;
@@ -682,6 +683,9 @@
         force = true;
       }
       const room = n.room || (S.hooks && S.hooks.roomOf ? S.hooks.roomOf(n.m) : 'lounge');
+      const seen = roomSeen.get(room) || 0;
+      roomSeen.set(room, seen + 1);
+      el.style.setProperty('--m3-st', (seen % 2 ? 26 : 0) + 'px');
       const nameEl = el.querySelector('.m3-name');
       const label = `${n.m.emoji ? n.m.emoji + ' ' : ''}${n.m.name || '이름없음'}`;
       if (nameEl.textContent !== label) nameEl.textContent = label;
@@ -699,8 +703,8 @@
       bubbleEl.classList.toggle('b-work', room === 'desk');
       el.classList.toggle('is-selected', !!(S.hooks && S.hooks.selectedId && S.hooks.selectedId() === n.id));
       el.style.setProperty('--m3-fs', (12 * fsUnit).toFixed(2) + 'px');
-      el.style.setProperty('--m3-bfs', (Math.min(16, Math.max(11, 11.5 * fsUnit)) * unit).toFixed(2) + 'px');
-      el.style.setProperty('--m3-bw', Math.round(118 * unit * (n.roomCount > 5 ? 0.86 : 1)) + 'px');
+      el.style.setProperty('--m3-bfs', (Math.min(15, Math.max(10.5, 11 * fsUnit)) * unit).toFixed(2) + 'px');
+      el.style.setProperty('--m3-bw', Math.round(104 * unit * (n.roomCount > 5 ? 0.88 : 1)) + 'px');
     });
     /* 사라진 멤버 라벨 제거 */
     Array.from(S.labels.querySelectorAll('.m3')).forEach(el => {
@@ -774,7 +778,7 @@
       fig.g.position.y = hop;
       const breathe = 1 + Math.sin(fig.phase) * (walking ? 0.012 : 0.017);
       fig.g.scale.set(FIG_SCALE, breathe * FIG_SCALE, FIG_SCALE);
-      fig.head.position.y = 1.14 + (walking ? Math.sin(fig.phase * 2) * 0.012 : 0);
+      fig.head.position.y = 1.0 + (walking ? Math.sin(fig.phase * 2) * 0.015 : 0);
 
       if (fig.selected) fig.ring.rotation.z += dt * 1.2;
     });
@@ -801,9 +805,9 @@
       el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       el.style.zIndex = String(Math.round((1 - v.z) * 1000));
       /* 머리 위 높이 — 말풍선을 캐릭터 머리 위로 */
-      vh.set(p.x, 1.55, p.z).project(cam);
+      vh.set(p.x, 2.0, p.z).project(cam);
       const hy = (-vh.y * 0.5 + 0.5) * H;
-      el.style.setProperty('--m3-bb', Math.max(18, y - hy + 16).toFixed(1) + 'px');
+      el.style.setProperty('--m3-bb', Math.max(20, y - hy + 14).toFixed(1) + 'px');
     });
   }
 
