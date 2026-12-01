@@ -241,36 +241,40 @@
       if (r.key === 'cafe'){ inner.left = true; inner.top = true; }
 
       const H = 0.95, TH = 0.17;
+      const FH = 0.34;              // 카메라 쪽(남쪽) 칸막이는 낮은 턱으로
       const wallMat = mat(r.wall, { rough: 0.9 });
       const capMat = mat(0xfbf6ee, { rough: 0.7 });
-      function wallX(z, xa, xb, door){
+      function wallX(z, xa, xb, door, h){
+        const H2 = h || H;
         const parts = door ? [[xa, door - 1.6], [door + 1.6, xb]] : [[xa, xb]];
         parts.forEach(([a, b]) => {
           if (b - a < 0.15) return;
-          addMesh(new T.BoxGeometry(b - a, H, TH), wallMat, (a + b) / 2, H / 2 + 0.1, z, g);
-          addMesh(new T.BoxGeometry(b - a, 0.07, TH + 0.06), capMat, (a + b) / 2, H + 0.13, z, g);
+          addMesh(new T.BoxGeometry(b - a, H2, TH), wallMat, (a + b) / 2, H2 / 2 + 0.1, z, g);
+          addMesh(new T.BoxGeometry(b - a, 0.07, TH + 0.06), capMat, (a + b) / 2, H2 + 0.13, z, g);
         });
       }
-      function wallZ(x, za, zb, door){
+      function wallZ(x, za, zb, door, h){
+        const H2 = h || H;
         const parts = door ? [[za, door - 1.6], [door + 1.6, zb]] : [[za, zb]];
         parts.forEach(([a, b]) => {
           if (b - a < 0.15) return;
-          addMesh(new T.BoxGeometry(TH, H, b - a), wallMat, x, H / 2 + 0.1, (a + b) / 2, g);
-          addMesh(new T.BoxGeometry(TH + 0.06, 0.07, b - a), capMat, x, H + 0.13, (a + b) / 2, g);
+          addMesh(new T.BoxGeometry(TH, H2, b - a), wallMat, x, H2 / 2 + 0.1, (a + b) / 2, g);
+          addMesh(new T.BoxGeometry(TH + 0.06, 0.07, b - a), capMat, x, H2 + 0.13, (a + b) / 2, g);
         });
       }
 
       wallX(z1, x1, x2, inner.top ? cx : null);
-      wallX(z2, x1, x2, inner.bottom ? cx : null);
+      wallX(z2, x1, x2, inner.bottom ? cx : null, FH);
       wallZ(x1, z1, z2, inner.left ? cz : null);
       wallZ(x2, z1, z2, inner.right ? cz : null);
 
       /* 구역 바닥 라벨 — 앞쪽(카메라 쪽) 가장자리 */
-      const label = new T.Mesh(new T.PlaneGeometry(5.2, 1.3), new T.MeshBasicMaterial({
-        map: roomLabelTexture(r.name), transparent: true, depthWrite: false, opacity: 0.92,
+      const label = new T.Mesh(new T.PlaneGeometry(5.6, 1.4), new T.MeshBasicMaterial({
+        map: roomLabelTexture(r.name), transparent: true, depthWrite: false, opacity: 0.95,
       }));
       label.rotation.x = -Math.PI / 2;
-      label.position.set(cx, 0.118, z2 - 1.0);
+      label.position.set(cx, 0.125, z2 - 1.25);
+      label.renderOrder = 2;
       g.add(label);
     });
 
@@ -685,13 +689,17 @@
       const room = n.room || (S.hooks && S.hooks.roomOf ? S.hooks.roomOf(n.m) : 'lounge');
       const seen = roomSeen.get(room) || 0;
       roomSeen.set(room, seen + 1);
-      el.style.setProperty('--m3-st', (seen % 2 ? 26 : 0) + 'px');
+      el.style.setProperty('--m3-st', (seen % 3 === 0 ? 0 : seen % 3 === 1 ? 26 : 52) + 'px');
       const nameEl = el.querySelector('.m3-name');
       const label = `${n.m.emoji ? n.m.emoji + ' ' : ''}${n.m.name || '이름없음'}`;
       if (nameEl.textContent !== label) nameEl.textContent = label;
 
       const info = bubbleOf ? bubbleOf(n.m, room) : { text: '', rest: false };
-      const show = mode === 'always' || (mode === 'work' && (room === 'desk' || room === 'meeting'));
+      const sel = !!(S.hooks && S.hooks.selectedId && S.hooks.selectedId() === n.id);
+      const fresh = !!(S.hooks && S.hooks.fresh && S.hooks.fresh(n.m));
+      /* 사람이 많은 구역은 이름표만 — 말풍선은 선택했거나 최근에 말한 비서만 */
+      const crowded = (n.roomCount || 0) > 4;
+      const show = (mode === 'always' && (!crowded || sel || fresh)) || (mode === 'work' && (room === 'desk' || room === 'meeting') && (!crowded || sel || fresh));
       const bubbleEl = el.querySelector('.m3-bubble');
       const spanEl = bubbleEl.querySelector('span');
       const text = show ? String(info.text || '') : '';
@@ -702,6 +710,7 @@
       bubbleEl.classList.toggle('b-wait', room === 'lounge');
       bubbleEl.classList.toggle('b-work', room === 'desk');
       el.classList.toggle('is-selected', !!(S.hooks && S.hooks.selectedId && S.hooks.selectedId() === n.id));
+      el.classList.toggle('is-crowded', crowded);
       el.style.setProperty('--m3-fs', (12 * fsUnit).toFixed(2) + 'px');
       el.style.setProperty('--m3-bfs', (Math.min(15, Math.max(10.5, 11 * fsUnit)) * unit).toFixed(2) + 'px');
       el.style.setProperty('--m3-bw', Math.round(104 * unit * (n.roomCount > 5 ? 0.88 : 1)) + 'px');
