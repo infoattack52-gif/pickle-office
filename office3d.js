@@ -115,7 +115,7 @@
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     if ('outputColorSpace' in renderer) renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 0.98;
     S.renderer = renderer;
 
     const scene = new T.Scene();
@@ -126,9 +126,9 @@
     S.cam.target = new T.Vector3(0, 0.7, 0.4);
 
     /* 조명 — 창가 햇살 + 실내 온기 */
-    scene.add(new T.HemisphereLight(0xfff6e8, 0xe4ddf2, 1.15));
-    scene.add(new T.AmbientLight(0xfff2e2, 0.45));
-    const sun = new T.DirectionalLight(0xfff0d8, 2.2);
+    scene.add(new T.HemisphereLight(0xfff4e6, 0xdcd6ee, 0.62));
+    scene.add(new T.AmbientLight(0xfff2e2, 0.22));
+    const sun = new T.DirectionalLight(0xffeccd, 1.75);
     sun.position.set(15, 27, 14);
     sun.castShadow = true;
     const mobile = (navigator.maxTouchPoints || 0) > 0 && window.innerWidth < 820;
@@ -140,10 +140,10 @@
     sun.shadow.normalBias = 0.02;
     scene.add(sun);
 
-    const warm = new T.PointLight(0xffcf9a, 26, 30, 2);
+    const warm = new T.PointLight(0xffcf9a, 14, 28, 2);
     warm.position.set(-11, 8, -5);
     scene.add(warm);
-    const cool = new T.PointLight(0xd6dcff, 16, 30, 2);
+    const cool = new T.PointLight(0xd6dcff, 9, 28, 2);
     cool.position.set(11, 8, 3);
     scene.add(cool);
 
@@ -265,12 +265,12 @@
       wallZ(x1, z1, z2, inner.left ? cz : null);
       wallZ(x2, z1, z2, inner.right ? cz : null);
 
-      /* 구역 바닥 라벨 */
-      const label = new T.Mesh(new T.PlaneGeometry(4.4, 1.1), new T.MeshBasicMaterial({
-        map: roomLabelTexture(r.name), transparent: true, depthWrite: false,
+      /* 구역 바닥 라벨 — 앞쪽(카메라 쪽) 가장자리 */
+      const label = new T.Mesh(new T.PlaneGeometry(5.2, 1.3), new T.MeshBasicMaterial({
+        map: roomLabelTexture(r.name), transparent: true, depthWrite: false, opacity: 0.92,
       }));
       label.rotation.x = -Math.PI / 2;
-      label.position.set(cx, 0.115, z1 + 0.95);
+      label.position.set(cx, 0.118, z2 - 1.0);
       g.add(label);
     });
 
@@ -293,7 +293,7 @@
     g.font = '800 68px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(123,109,133,0.62)';
+    g.fillStyle = 'rgba(112,97,128,0.88)';
     g.fillText(text, c.width / 2, c.height / 2 + 4);
     const tex = new T.CanvasTexture(c);
     tex.colorSpace = T.SRGBColorSpace;
@@ -538,6 +538,7 @@
   /* =========================================================
      캐릭터
      ========================================================= */
+  const FIG_SCALE = 1.34;
   let GEO = null;
   function geos(){
     if (GEO) return GEO;
@@ -601,11 +602,13 @@
       id: n.id, n, g, ring, body, head, cap, bodyMat, skin,
       yaw: 0, py: 0, pz: 0, phase: Math.random() * 6.28, placed: false, away: false, selected: false,
     };
+    g.scale.setScalar(FIG_SCALE);
     setFigureLook(fig);
     return fig;
   }
 
   function setFigureLook(fig){
+    const T = S.THREE;
     const m = (fig.n && fig.n.m) || {};
     const color = new T.Color(m.color || '#e5dcec');
     fig.bodyMat.color.copy(color);
@@ -770,7 +773,7 @@
       const hop = walking ? Math.abs(Math.sin(fig.phase)) * 0.055 : 0;
       fig.g.position.y = hop;
       const breathe = 1 + Math.sin(fig.phase) * (walking ? 0.012 : 0.017);
-      fig.g.scale.set(1, breathe, 1);
+      fig.g.scale.set(FIG_SCALE, breathe * FIG_SCALE, FIG_SCALE);
       fig.head.position.y = 1.14 + (walking ? Math.sin(fig.phase * 2) * 0.012 : 0);
 
       if (fig.selected) fig.ring.rotation.z += dt * 1.2;
@@ -865,7 +868,7 @@
     const cam = S.cam;
     if (!cam.target) cam.target = new T.Vector3(0, 0.7, 0.4);
     const corners = [];
-    [-18.6, 18.6].forEach(x => [-10.3, 10.3].forEach(z => [0, 2.4].forEach(y => corners.push(new T.Vector3(x, y, z)))));
+    [-18.6, 18.6].forEach(x => [-10.3, 10.3].forEach(z => [0, 1.3].forEach(y => corners.push(new T.Vector3(x, y, z)))));
     let r = 30;
     const c = S.camera;
     for (let i = 0; i < 4; i++){
@@ -883,7 +886,7 @@
         worst = Math.max(worst, Math.abs(p.x), Math.abs(p.y));
       });
       if (worst <= 0.0001) break;
-      r *= clamp(worst / 0.9, 0.55, 1.9);
+      r *= clamp(worst / 0.96, 0.55, 1.9);
     }
     cam.tr = clamp(r, 12, 58);
     if (reset || !cam.user){ cam.r = cam.tr; cam.th = cam.tth; cam.ph = cam.tph; }
