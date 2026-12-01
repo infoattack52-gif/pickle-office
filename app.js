@@ -502,7 +502,8 @@ function renderMentionBar(){
   const chips = items.map(({ m, token }) => {
     const name = String(m.name || m.handle || '').trim();
     const handle = String(m.handle || '').trim();
-    const sub = (handle && handle !== token)
+    /* 이름과 다른 핸들(예: 재현 → @leegwangho82)만 옆에 작게 보여 준다 */
+    const sub = (handle && handle !== '@' + name.replace(/\s+/g, ''))
       ? ` <span class="chip-sub">${esc(handle)}</span>` : '';
     const label = `${m.emoji ? m.emoji + ' ' : ''}${name || token}`;
     return `<button type="button" class="chip" data-mention="${esc(token)}" title="${esc(`${name} ${token}`.trim())}">${esc(label)}${sub}</button>`;
