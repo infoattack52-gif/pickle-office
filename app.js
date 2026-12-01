@@ -260,7 +260,7 @@ async function loadAll(opts = {}){
 async function loadMembers(){
   try{
     state.members = normalizeMap(await http('GET','members'));
-    renderPeople(); renderStrip(); renderPersonDetail(); renderOwnerSelects();
+    renderPeople(); renderStrip(); renderMentionBar(); renderPersonDetail(); renderOwnerSelects();
   }catch(e){ console.warn('[members]', e); }
 }
 async function loadTasks(){
@@ -313,7 +313,7 @@ function handleStreamEvent(ev, payload){
     const id = m[1];
     if (ev === 'cancel' || data === null) delete state.members[id];
     else state.members[id] = { ...(state.members[id] || {}), ...data };
-    renderPeople(); renderStrip(); renderPersonDetail(); renderOwnerSelects();
+    renderPeople(); renderStrip(); renderMentionBar(); renderPersonDetail(); renderOwnerSelects();
     return;
   }
   if (path === '/rooms/main/messages'){ loadMessages(); return; }
@@ -435,7 +435,7 @@ async function pollTick(){
       maybeNotify();
       return;
     }
-    renderPeople(); renderStrip(); renderPersonDetail(); renderBoard(); renderOwnerSelects();
+    renderPeople(); renderStrip(); renderMentionBar(); renderPersonDetail(); renderBoard(); renderOwnerSelects();
   }catch(e){ setConn('off'); }
 }
 
