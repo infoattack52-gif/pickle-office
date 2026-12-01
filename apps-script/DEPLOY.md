@@ -4,7 +4,19 @@
 브라우저는 Firebase 로그인 사용자의 **ID 토큰**만 보내고, 웹앱이 `infoattack52@gmail.com` 계정 권한으로
 드라이브 폴더 생성·업로드를 대신한다. → 로그인만 되어 있으면 재연결 팝업이 필요 없다.
 
-## 지금 상태 (2026-11-30 11:20 KST)
+## 지금 상태 (2026-12-01 23:10 KST) — ✅ 배포·연결·검증 완료
+
+- **배포 완료**: 웹 앱 `v1 - 피클 비서실 드라이브 중계` / 실행 주체 나(infoattack52@gmail.com) / 액세스 모든 사용자
+  - /exec 주소: `https://script.google.com/macros/s/AKfycbwxgcXblLJFzLQ2Mon2hFKZe5eS2SJTzoQt5iQIN388XnGxqr8zZtnH4jRO7xVhYX7m/exec`
+- `app.js` 의 `DRIVE_PROXY_URL` 에 위 주소를 넣었고(커밋 `87cdcc9`), 로그인 시 드라이브 스코프를 요청하지 않도록
+  `drivePopupProvider()`·`loginProvider()` 의 `addScope(DRIVE_SCOPE)` 를 `if (!proxyMode())` 로 감쌌다
+  → 로그인 화면에서 "Google에서 확인하지 않은 앱" 경고가 더 이상 뜨지 않는다(실제 로그인으로 확인).
+- 검증: GET → `{"ok":true,...}` / 토큰 없는 POST → `{"ok":false,"error":"no_token"}` /
+  사이트에서 로그인 후 자동 ping `driveProxyState=ok`(배지 `드라이브 연결됨 · 자동 유지`) /
+  비서실 자료 폴더에 42바이트 txt 실제 업로드 성공(확인 후 휴지통으로 정리).
+- ⚠️ 25MB 초과 파일만 기존 구글 직접 업로드(OAuth) 경로를 쓰므로 그때만 동의 팝업이 뜬다.
+
+## 2026-11-30 당시 상태 (기록용)
 
 - Apps Script 프로젝트 생성·코드 저장 **완료**
   - 이름: `피클 합동 비서실 드라이브 중계`
