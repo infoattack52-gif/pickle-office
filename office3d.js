@@ -46,7 +46,7 @@
     renderer: null, scene: null, camera: null, root: null,
     canvas: null, labels: null, hooks: null,
     figures: new Map(), figOrder: [],
-    cam: { th: 0, ph: 0.74, r: 30, tth: 0, tph: 0.74, tr: 30, target: null, user: false },
+    cam: { th: 0, ph: 0.62, r: 30, tth: 0, tph: 0.62, tr: 30, target: null, user: false },
     active: false, raf: 0, clock: 0, lastT: 0, labelAt: 0,
     drag: null, pinch: null, ro: null, w: 1, h: 1,
   };
@@ -917,7 +917,7 @@
   function resetView(){
     const cam = S.cam;
     cam.user = false;
-    cam.tth = 0; cam.tph = 0.74;
+    cam.tth = 0; cam.tph = 0.62;
     fitView(true);
   }
 
