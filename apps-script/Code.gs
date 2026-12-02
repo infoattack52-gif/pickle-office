@@ -14,7 +14,7 @@
  * 업로드/폴더 생성은 ROOT_FOLDER_ID(비서실 자료실) 하위 폴더로만 허용한다.
  *
  * 액션
- *   ping          : { ok, owner, email, root }                         연결 확인
+ *   ping          : { ok, email, version }                    연결 확인(인증 필요)
  *   ensureFolder  : { parentId, name }        → { id, name, webViewLink } 폴더 확보/생성
  *   upload        : { folderId, fileName, mimeType, base64Data }
  *                                             → { id, name, size, webViewLink, downloadUrl, thumbnailLink }
@@ -29,21 +29,20 @@ var ROOT_FOLDER_ID    = '1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk';   // 구글 드라�
 var FIREBASE_PROJECT  = 'pickle-office-hub';
 var FIREBASE_API_KEY  = 'AIzaSyDjZMP17EbEgLMQHWGMp0Wf6_9rB2d86y0'; // 웹에 이미 공개된 Firebase 웹 API 키(비밀 아님)
 var MAX_UPLOAD_BYTES  = 25 * 1024 * 1024;   // 중계 업로드 상한(원본 바이트). 그보다 큰 파일은 브라우저가 직접 업로드(OAuth)로 넘긴다.
-var SERVICE_VERSION   = '1.0.0';
+var SERVICE_VERSION   = '1.1.0';
 
 function jsonOut_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+/* 무인증 GET — 2026-12-03 1차 보안 패치: 소유자 이메일(owner)과 루트 폴더 ID(root)를 빼고
+   서비스 이름·버전만 돌려준다. 실제 동작은 모두 POST + ID 토큰 검증 뒤에 있다. */
 function doGet(e) {
   return jsonOut_({
     ok: true,
     service: 'pickle-office-drive-proxy',
-    version: SERVICE_VERSION,
-    owner: safeEmail_(),
-    root: ROOT_FOLDER_ID,
-    hint: 'POST JSON { action: "ping" | "ensureFolder" | "upload", idToken: "..." }'
+    version: SERVICE_VERSION
   });
 }
 
@@ -71,11 +70,8 @@ function doPost(e) {
     if (action === 'ping') {
       return jsonOut_({
         ok: true,
-        owner: safeEmail_(),
         email: who.email,
-        root: ROOT_FOLDER_ID,
-        version: SERVICE_VERSION,
-        time: new Date().toISOString()
+        version: SERVICE_VERSION
       });
     }
     if (action === 'ensureFolder') {
@@ -86,10 +82,12 @@ function doPost(e) {
     }
     return jsonOut_({ ok: false, error: 'unknown_action', message: '알 수 없는 action: ' + action });
   } catch (err) {
+    /* 2026-12-03 1차 보안 패치: 원문(폴더 ID·스택)은 로그로만 남기고 응답은 짧은 문구로 */
+    Logger.log('[pickle-office] server_error: ' + String((err && err.message) || err || 'unknown error'));
     return jsonOut_({
       ok: false,
       error: 'server_error',
-      message: String((err && err.message) || err || 'unknown error')
+      message: '처리 중 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.'
     });
   }
 }

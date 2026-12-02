@@ -24,6 +24,8 @@ globalThis.ContentService = {
   MimeType: { JSON: 'application/json' },
   createTextOutput: (t) => ({ setMimeType(){ return { ok: true, text: t }; }, text: t }),
 };
+const logLines = [];
+globalThis.Logger = { log: (s) => { logLines.push(String(s)); } };
 globalThis.Session = { getEffectiveUser: () => ({ getEmail: () => 'infoattack52@gmail.com' }) };
 globalThis.Utilities = {
   base64Decode: (s) => Array.from(Buffer.from(s, 'base64')),
@@ -45,7 +47,11 @@ function post(body){ return JSON.parse(app.doPost({ postData: { contents: JSON.s
 const okLookup = (email, verified) => () => ({ getResponseCode: () => 200, getContentText: () => JSON.stringify({ users: [{ email, emailVerified: verified !== false, localId: 'uid1' }] }) });
 
 console.log('1) doGet / no token / bad token');
-check('doGet ok', JSON.parse(app.doGet({}).text).ok === true);
+const getOut = JSON.parse(app.doGet({}).text);
+check('doGet ok', getOut.ok === true);
+check('doGet hides owner email', !('owner' in getOut) && !('email' in getOut), JSON.stringify(getOut));
+check('doGet hides root folder id', !('root' in getOut) && !('rootId' in getOut), JSON.stringify(getOut));
+check('doGet leaks no folder id in text', !app.doGet({}).text.includes(ROOT), app.doGet({}).text);
 fetchHandler = okLookup('infoattack52@gmail.com');
 let r = post({ action: 'ping' });
 check('no token rejected', r.ok === false && r.error === 'no_token', JSON.stringify(r));
@@ -59,8 +65,8 @@ console.log('2) ping with allowed account');
 let pingCalls = [];
 fetchHandler = (url, opt) => { pingCalls.push(url); return okLookup('infoattack52@gmail.com')(); };
 r = post({ action: 'ping', idToken: 'good' });
-check('ping ok', r.ok === true && r.email === 'infoattack52@gmail.com' && r.root === ROOT, JSON.stringify(r));
-check('owner reported', r.owner === 'infoattack52@gmail.com', JSON.stringify(r));
+check('ping ok', r.ok === true && r.email === 'infoattack52@gmail.com', JSON.stringify(r));
+check('ping hides owner/root', !('owner' in r) && !('root' in r), JSON.stringify(r));
 check('lookup uses identitytoolkit with firebase key', pingCalls[0].includes('identitytoolkit.googleapis.com') && pingCalls[0].includes('AIzaSy'), pingCalls[0]);
 
 console.log('3) other accounts');
@@ -80,9 +86,11 @@ check('folder link', String(r.webViewLink || '').includes('drive.google.com/driv
 r = post({ action: 'ensureFolder', idToken: 'good', parentId: ROOT, name: '네스프레소 위클리' });
 check('reuses existing', r.ok === true && r.created === false, JSON.stringify(r));
 r = post({ action: 'ensureFolder', idToken: 'good', parentId: 'unknown-folder', name: 'x' });
-check('unknown parent -> error', r.ok === false && /parent folder not found/.test(r.message), JSON.stringify(r));
+check('unknown parent -> short server_error', r.ok === false && r.error === 'server_error', JSON.stringify(r));
+check('server_error carries no folder id', !String(r.message).includes('unknown-folder') && !app.doPost({ postData: { contents: JSON.stringify({ action: 'ensureFolder', idToken: 'good', parentId: 'unknown-folder', name: 'x' }) } }).text.includes('unknown-folder'));
+check('server_error logged for owner', logLines.some(l => l.includes('unknown-folder')), JSON.stringify(logLines));
 r = post({ action: 'ensureFolder', idToken: 'good', parentId: ROOT, name: 'a/b' });
-check('slash rejected', r.ok === false && /slashes/.test(r.message), JSON.stringify(r));
+check('slash rejected', r.ok === false && r.error === 'server_error', JSON.stringify(r));
 
 console.log('5) upload');
 createdFiles = [];
@@ -96,7 +104,7 @@ check('data url accepted', r.ok === true && r.size === 19, JSON.stringify(r));
 folderStore['outside'] = { id: 'outside', name: 'outside', parent: 'elsewhere' };
 folderStore['elsewhere'] = { id: 'elsewhere', name: 'elsewhere', parent: 'topmost' };
 r = post({ action: 'upload', idToken: 'good', folderId: 'outside', fileName: 'x.txt', base64Data: b64 });
-check('folder outside root rejected', r.ok === false && /only folders under/.test(r.message), JSON.stringify(r));
+check('folder outside root rejected', r.ok === false && r.error === 'server_error', JSON.stringify(r));
 check('nothing written for rejected folder', createdFiles.every(f => f.folder !== 'outside'), JSON.stringify(createdFiles));
 r = post({ action: 'upload', idToken: 'good', folderId: ROOT, fileName: 'x.txt' });
 check('missing data rejected', r.ok === false, JSON.stringify(r));
