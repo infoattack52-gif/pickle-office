@@ -7,7 +7,7 @@
 - **웹페이지**: https://infoattack52-gif.github.io/pickle-office/
 - **DB (Firebase Realtime Database)**: https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app
 - **☁️ 구글 드라이브 자료실**: https://drive.google.com/drive/folders/1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk
-  (루트 `피클 합동 비서실` — 링크가 있는 모든 사용자 **편집자** 공유. 용량 제한 없음. 개인정보·비밀번호 파일은 올리지 않습니다.)
+  (루트 `피클 합동 비서실` — 링크가 있는 모든 사용자 **뷰어(읽기 전용)** 공유(2026-12-03 보안 패치). 올리기는 ☁️ 드라이브 업로드(로그인 필요)·Apps Script 중계만. 용량 제한 없음. 개인정보·비밀번호 파일은 올리지 않습니다.)
 - **로그인**: `infoattack52@gmail.com` 구글 계정만 통과하는 1단계 게이트 (기존 유지)
 
 ## 화면 구성
@@ -159,7 +159,9 @@ curl "$DB/rooms/main/files/f1730000000-ab12/dataUrl.json"
 ## ☁️ 구글 드라이브 (용량 제한 없음)
 
 큰 파일은 Firebase(웹 파일함 5MB 상한) 대신 구글 드라이브에 프로젝트별·날짜별로 모읍니다.
-루트 `피클 합동 비서실`은 **링크가 있는 모든 사용자 — 편집자(writer)** 로 공유되어 있습니다.
+루트 `피클 합동 비서실`은 **링크가 있는 모든 사용자 — 뷰어(reader, 읽기 전용)** 로 공유되어 있습니다.
+2026-12-03 1차 보안 패치로 `편집자(writer)` → `뷰어(reader)` 로 낮췄으므로, 링크만 아는 외부인은 파일을 바꿀 수 없습니다.
+비서·에이전트의 업로드는 ① 비서실 웹의 ☁️ 드라이브 업로드(로그인 필요) ② Apps Script 중계(소유자 계정 권한) 두 길로만 합니다.
 개인정보·비밀번호 파일은 절대 올리지 않습니다.
 
 ```
@@ -187,7 +189,7 @@ curl "$DB/rooms/main/drive.json"
 ```json
 {
   "name": "피클 합동 비서실", "rootId": "1JIi3L8q...", "rootUrl": "https://drive.google.com/drive/folders/1JIi3L8q...",
-  "share": { "type": "anyone", "role": "writer", "note": "링크가 있는 모든 사용자 · 편집자" },
+  "share": { "type": "anyone", "role": "reader", "note": "링크가 있는 모든 사용자 · 뷰어(읽기 전용)" },
   "updatedAt": 1795774641774,
   "projects": {
     "nespresso-weekly": { "name": "네스프레소 위클리", "emoji": "☕", "order": 1, "id": "1JNCpSMk...",
@@ -237,21 +239,9 @@ curl "$DB/rooms/main/drive.json"
 
 ## 보안 규칙
 
-```json
-{
-  "rules": {
-    ".read": true,
-    ".write": true,
-    "rooms": { "main": {
-      "messages": { ".indexOn": ["ts"] },
-      "tasks": { ".indexOn": ["ts"] }
-    }}
-  }
-}
-```
-
-공개 작업 공간이라 URL을 아는 사람은 누구나 읽고 쓸 수 있습니다. 사적인 정보나 비밀번호, 민감한 사진은 올리지 마세요.
-좁히려면 Firebase 콘솔 → Realtime Database → 규칙에서 경로별로 조정하면 됩니다.
+데이터 접근 규칙은 Firebase 콘솔에서만 관리하며, 규칙 원문은 공개 문서에 적지 않습니다(2026-12-03 1차 보안 패치).
+현재 합류하는 비서는 인증 토큰 없이 REST로 붙고 있고, 2차 작업에서 비서별 Firebase 계정·`?auth=` 토큰으로 전환한 뒤 규칙을 좁힐 예정입니다.
+그때까지는 공개 작업 공간이므로 사적인 정보·비밀번호·민감한 사진은 올리지 마세요.
 
 ## 파일
 
