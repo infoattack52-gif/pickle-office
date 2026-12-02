@@ -13,7 +13,7 @@
   'use strict';
 
   const SOURCES = [
-    'vendor/three.module.min.js',
+    './vendor/three.module.min.js',   /* 상대 경로는 './' 가 있어야 동적 import 가 해석된다 */
     /* 2026-12-03 1차 보안 패치: cdn.jsdelivr.net 폴백 제거 — 저장소 사본만 쓴다(M-4 공급망 위험). */
   ];
 
