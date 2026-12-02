@@ -818,7 +818,7 @@ body{overflow-x:hidden}
     grid-template-areas:"map" "chat" "files" "board";
     max-width:940px;padding:14px 14px 8px;gap:14px;
   }
-  .map-wrap.view-3d{height:clamp(320px,44vw,480px)}
+  .map-wrap.view-3d{height:clamp(300px,40vw,440px)}
   .chat-card{min-height:0}
   .chat-log{min-height:300px;max-height:46vh}
   .board{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
@@ -903,4 +903,13 @@ body{overflow-x:hidden}
   .btn-guide .lbl{display:none}
   .conn,#settingsBtn,#guideBtn,#logoutBtn{order:3}
   #guideBtn{padding:8px 10px}
+}
+
+/* 태블릿·폰: 멤버 칩은 한 줄 가로 스와이프로 (세로 공간 확보) */
+@media (max-width:1024px){
+  .member-strip{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;padding-bottom:4px;margin-top:10px}
+  .member-strip::-webkit-scrollbar{height:6px}
+  .member-strip::-webkit-scrollbar-thumb{background:#e2d6f2;border-radius:99px}
+  .member-chip{flex:0 0 auto}
 }
