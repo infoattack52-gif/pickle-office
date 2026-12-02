@@ -812,7 +812,7 @@ body{overflow-x:hidden}
 }
 
 /* ── 폴더블 펼침 · 태블릿 (561~1024px): 한 줄로 넓게 ── */
-@media (min-width:561px) and (max-width:1024px){
+@media (min-width:561px) and (max-width:960px){
   .layout{
     grid-template-columns:minmax(0,1fr);
     grid-template-areas:"map" "chat" "files" "board";
