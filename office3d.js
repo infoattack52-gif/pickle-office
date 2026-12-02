@@ -732,9 +732,12 @@
       bubbleEl.classList.toggle('b-work', room === 'desk');
       el.classList.toggle('is-selected', !!(S.hooks && S.hooks.selectedId && S.hooks.selectedId() === n.id));
       el.classList.toggle('is-crowded', crowded);
-      el.style.setProperty('--m3-fs', (12 * fsUnit).toFixed(2) + 'px');
-      el.style.setProperty('--m3-bfs', (Math.min(15, Math.max(10.5, 11 * fsUnit)) * unit).toFixed(2) + 'px');
-      el.style.setProperty('--m3-bw', Math.round(104 * unit * (n.roomCount > 5 ? 0.88 : 1)) + 'px');
+      /* 좁은 화면(폰·폴더블 커버)에서는 이름표·말풍선을 조금 줄여 겹침을 덜어 준다 */
+      const vw = S.w || 640;
+      const lbl = Math.min(1, Math.max(0.74, vw / 660));
+      el.style.setProperty('--m3-fs', (12 * fsUnit * lbl).toFixed(2) + 'px');
+      el.style.setProperty('--m3-bfs', (Math.min(15, Math.max(10.5, 11 * fsUnit)) * unit * lbl).toFixed(2) + 'px');
+      el.style.setProperty('--m3-bw', Math.round(104 * unit * (n.roomCount > 5 ? 0.88 : 1) * Math.max(0.8, lbl)) + 'px');
     });
     /* 사라진 멤버 라벨 제거 */
     Array.from(S.labels.querySelectorAll('.m3')).forEach(el => {

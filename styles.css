@@ -883,3 +883,8 @@ body{overflow-x:hidden}
   .drop-box{padding:20px 18px}
   .pd-name{font-size:calc(14px * var(--fs-unit))}
 }
+
+/* 폰에서는 맵 설명을 두 줄까지만 (세로 공간 확보) */
+@media (max-width:520px){
+  .map-card .hint{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
