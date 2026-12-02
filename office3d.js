@@ -682,7 +682,7 @@
         el = document.createElement('div');
         el.className = 'm3';
         el.setAttribute('data-m3', n.id);
-        el.innerHTML = '<div class="m3-bubble"><span></span></div><button type="button" class="m3-name"></button>';
+        el.innerHTML = '<div class="m3-bubble"><span></span><em class="m3-usage"></em></div><button type="button" class="m3-name"></button>';
         const btn = el.querySelector('.m3-name');
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -710,6 +710,13 @@
       const spanEl = bubbleEl.querySelector('span');
       const text = show ? String(info.text || '') : '';
       if (spanEl.textContent !== text) spanEl.textContent = text;
+      /* 남은 사용량 — 말풍선 두 번째 줄 🔋 배지 */
+      const usageEl = bubbleEl.querySelector('.m3-usage');
+      const badge = show ? (info.usage || null) : null;
+      if (usageEl){
+        usageEl.textContent = badge ? badge.short : '';
+        usageEl.setAttribute('class', `m3-usage${badge ? ' u-' + badge.level : ' is-off'}`);
+      }
       bubbleEl.classList.toggle('is-off', !text);
       bubbleEl.classList.toggle('b-rest', !!info.rest);
       bubbleEl.classList.toggle('b-meeting', room === 'meeting');

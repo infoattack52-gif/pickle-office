@@ -167,6 +167,17 @@ body{
   width:8px;height:8px;background:rgba(255,255,255,.96);border-right:1px solid #e6dfef;border-bottom:1px solid #e6dff0;
   transform:translateX(-50%) rotate(45deg);border-radius:0 0 2px 0;
 }
+.m3-usage{
+  display:block;font-style:normal;font-size:calc(var(--m3-bfs) * .82);line-height:1.3;font-weight:800;letter-spacing:-.2px;
+  color:#6b5f78;background:rgba(255,255,255,.96);border:1px solid #e6dfef;border-radius:999px;
+  padding:1px 7px;margin:2px auto 0;width:max-content;max-width:var(--m3-bw);white-space:nowrap;
+  box-shadow:0 2px 6px rgba(80,60,100,.12);
+}
+.m3-usage.is-off{display:none}
+.m3-usage.u-ok{color:#2f7d5d;border-color:#cfe9dc;background:rgba(246,252,248,.97)}
+.m3-usage.u-warn{color:#a9741a;border-color:#f0e2cd;background:rgba(255,252,246,.97)}
+.m3-usage.u-low{color:#c0392b;border-color:#f2d1cc;background:rgba(255,247,246,.98)}
+.m3-usage.u-none{color:#9a8fa6;border-color:#ece6f1;background:rgba(252,250,254,.96)}
 .m3-bubble.is-off{display:none}
 .m3-bubble.b-rest span{background:rgba(255,247,251,.97);border-color:#f0d9e3;color:#7c5a6c}
 .m3-bubble.b-meeting span{background:rgba(246,252,248,.97);border-color:#d3e7da;color:#3f6b52}
@@ -424,6 +435,11 @@ body{
 .bubble-box{fill:#fffdfb;stroke:#e3d8cb;stroke-width:1;filter:drop-shadow(0 3px 6px rgba(88,66,110,.12))}
 .bubble-tail{fill:#fffdfb;stroke:none}
 .bubble-text{fill:#4b3e5a;font-weight:600}
+.bubble-usage{fill:#a79bb2;font-weight:800;letter-spacing:-.2px}
+.bubble-usage.u-ok{fill:#2f7d5d}
+.bubble-usage.u-warn{fill:#a9741a}
+.bubble-usage.u-low{fill:#c0392b}
+.bubble-usage.u-none{fill:#a79bb2}
 .bubble.b-rest .bubble-box{fill:#f5f0fd;stroke:#e2d8f3}
 .bubble.b-rest .bubble-tail{fill:#f5f0fd}
 .bubble.b-meeting .bubble-box{fill:#eefaf3;stroke:#cfe9dc}
@@ -452,6 +468,10 @@ body[data-bubble="off"] #bubbleLayer{display:none}
 .badge.room{background:#eef7f1;color:#3f7d63}
 .badge.rest{background:#fdf0e6;color:#9a6c1e}
 .badge.stale{background:#f6f2ee;color:#8d8091}
+.badge.usage{background:#eef7f1;color:#2f7d5d}
+.badge.usage.u-warn{background:#fdf4e6;color:#9a6c1e}
+.badge.usage.u-low{background:#fdecea;color:#c0392b}
+.badge.usage.u-none{background:#f6f2ee;color:#8d8091}
 .pd-lines{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 .pd-line{
   font-size:calc(13px * var(--fs-unit));line-height:1.45;color:var(--ink-soft);

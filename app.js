@@ -100,6 +100,7 @@ const DEFAULT_SETTINGS = {
   font: 15,            // 12 ~ 20px
   bubble: 1,           // 0.8 ~ 1.5
   bubbleMode: 'always',// always | work | off
+  usageShow: true,     // 말풍선에 남은 사용량 표시
   move: true,
   speed: 'normal',     // slow | normal | fast
   autoScroll: true,
@@ -772,7 +773,7 @@ function ensureNode(m){
     <text class="person-label" y="36"></text>`;
   const b = document.createElementNS(NS, 'g');
   b.setAttribute('class', 'bubble');
-  b.innerHTML = `<rect class="bubble-box" rx="11" ry="11"/><path class="bubble-tail"/><text class="bubble-text" text-anchor="middle"></text>`;
+  b.innerHTML = `<rect class="bubble-box" rx="11" ry="11"/><path class="bubble-tail"/><text class="bubble-text" text-anchor="middle"></text><text class="bubble-usage" text-anchor="middle"></text>`;
 
   mapLayer.people.appendChild(g);
   mapLayer.bubbles.appendChild(b);
@@ -787,9 +788,10 @@ function ensureNode(m){
     box: b.querySelector('.bubble-box'),
     tail: b.querySelector('.bubble-tail'),
     btext: b.querySelector('.bubble-text'),
+    utext: b.querySelector('.bubble-usage'),
     x: 0, y: 0, tx: 0, ty: 0, phase: 0, bob: 0, lift: 0,
     placed: false, room: null, anchor: null, moving: false, nextWander: 0,
-    bubbleText: '', bubbleW: 0, bubbleH: 0,
+    bubbleText: '', bubbleW: 0, bubbleH: 0, usageText: '', hasUsage: false,
   };
   mapLayer.nodes.set(m.id, n);
 
@@ -961,7 +963,83 @@ function bubbleSource(m, room){
   return {
     text: String(text).replace(/\s+/g, ' ').trim(),
     rest, away, room,
+    usage: usageBadge(m),
   };
+}
+
+/* ---------- 남은 사용량 (말풍선 배지) ----------
+   비서들이 members/{id}.json 에 아래 이름 중 하나로 남겨 주면 그대로 읽는다.
+   숫자(0~100) · "82%" · "여유 75%" · "확인불가" · { remaining:85, total:100 } 모두 지원. */
+const USAGE_KEYS = [
+  'remainingUsage', 'usageRemaining', 'quotaRemaining', 'remainingPercent', 'remainingPct',
+  'usagePct', 'usagePercent', 'usage', 'remaining', 'quotaLeft', 'leftUsage', 'usageLeft', 'battery',
+];
+const USAGE_SKIP_IDS = ['owner', 'office-boss'];   // 사장님·대장님은 비서가 아니라 배지 없음
+
+function firstNum(...vals){
+  for (const v of vals){
+    const n = rawNum(v);
+    if (n != null) return n;
+  }
+  return null;
+}
+function rawNum(v){
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (typeof v === 'string'){
+    const mm = v.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+    return mm ? Number(mm[0]) : null;
+  }
+  return null;
+}
+/* 어떤 모양으로 와도 { pct } 또는 { text } 로 정리 */
+function normUsage(raw){
+  if (raw == null || raw === '' || typeof raw === 'boolean') return null;
+  if (typeof raw === 'object'){
+    const rem = firstNum(raw.remaining, raw.left, raw.remainingUsage, raw.value, raw.pct, raw.percent);
+    const total = firstNum(raw.total, raw.quota, raw.limit, raw.max);
+    if (rem != null && total != null && total > 0) return { pct: clamp(rem / total * 100, 0, 100) };
+    if (rem != null) return { pct: clamp(rem, 0, 100) };
+    const t = raw.text != null ? raw.text : (raw.label != null ? raw.label : raw.status);
+    if (t != null && String(t).trim()) return { text: String(t).trim() };
+    return null;
+  }
+  if (typeof raw === 'number') return Number.isFinite(raw) ? { pct: clamp(raw, 0, 100) } : null;
+  const s = String(raw).trim();
+  if (!s) return null;
+  if (!/\d/.test(s)) return { text: s };         // "확인불가" 같은 문구는 그대로
+  const n = rawNum(s);
+  return n == null ? { text: s } : { pct: clamp(n, 0, 100) };
+}
+function parseUsage(m){
+  if (!m || typeof m !== 'object') return null;
+  for (const k of USAGE_KEYS){
+    const u = normUsage(m[k]);
+    if (u) return u;
+  }
+  return null;
+}
+function usageLevel(pct){
+  if (pct == null) return 'none';
+  if (pct <= 10) return 'low';     // 오빠 기준: 10% 남으면 넘긴다 → 빨강
+  if (pct < 30) return 'warn';     // 10~30% → 주황
+  return 'ok';                     // 30% 이상 → 초록
+}
+function fmtPct(p){
+  const r = Math.round(p * 10) / 10;
+  return `${Number.isInteger(r) ? r : r.toFixed(1)}%`;
+}
+/* 말풍선·상세 카드에 쓸 배지. 값이 없으면 null(배지 숨김) */
+function usageBadge(m){
+  if (!m || settings.usageShow === false) return null;
+  const u = parseUsage(m);
+  if (!u){
+    if (USAGE_SKIP_IDS.includes(m.id)) return null;
+    return { short: '잔여 --', label: '남은 사용량 미보고', level: 'none', has: false, pct: null };
+  }
+  if (u.pct == null){
+    return { short: `🔋 ${u.text}`, label: `남은 사용량 ${u.text}`, level: 'none', has: false, pct: null };
+  }
+  return { short: `🔋 ${fmtPct(u.pct)}`, label: `남은 사용량 ${fmtPct(u.pct)}`, level: usageLevel(u.pct), has: true, pct: u.pct };
 }
 
 function charW(ch, fs){
@@ -1036,8 +1114,28 @@ function updateBubble(n){
   n.btext.setAttribute('font-size', String(fs.toFixed(1)));
   const fit = measureBubbleText(n.btext, n.bubbleText, maxW - 12 * unit);
   n.btext.textContent = fit.text;
-  n.bubbleW = Math.max(40 * unit, fit.w + 16 * unit);
-  n.bubbleH = fs + 10 * unit;
+
+  /* 남은 사용량 — 말풍선 두 번째 줄 배지 (🔋 82% / 잔여 --) */
+  const badge = info.usage || null;
+  let ufs = 0, uw = 0;
+  n.hasUsage = !!(badge && n.utext);
+  if (n.hasUsage){
+    ufs = Math.max(9, Math.min(13, fs * 0.78));
+    n.utext.setAttribute('font-size', ufs.toFixed(1));
+    n.utext.setAttribute('class', `bubble-usage u-${badge.level}`);
+    n.utext.style.display = '';
+    const ufit = measureBubbleText(n.utext, badge.short, maxW + 12 * unit - 12 * unit);
+    n.utext.textContent = ufit.text;
+    n.usageText = badge.short;
+    uw = ufit.w;
+  } else {
+    n.usageText = '';
+    if (n.utext){ n.utext.textContent = ''; n.utext.style.display = 'none'; }
+  }
+
+  const lineGap = n.hasUsage ? 2 * unit : 0;
+  n.bubbleW = Math.max(40 * unit, Math.max(fit.w, uw) + 16 * unit);
+  n.bubbleH = fs + lineGap + (n.hasUsage ? ufs : 0) + 10 * unit;
   layoutBubble(n);
 }
 
@@ -1066,8 +1164,15 @@ function layoutBubble(n){
   n.tail.setAttribute('d', above
     ? `M${(tx - 4.5).toFixed(1)},${(h - 0.5).toFixed(1)} L${tx.toFixed(1)},${(h + 6).toFixed(1)} L${(tx + 4.5).toFixed(1)},${(h - 0.5).toFixed(1)} Z`
     : `M${(tx - 4.5).toFixed(1)},0.5 L${tx.toFixed(1)},-5.5 L${(tx + 4.5).toFixed(1)},0.5 Z`);
+  const fsMain = Number(n.btext.getAttribute('font-size')) || 11.5 * unit;
+  const fsU = n.hasUsage && n.utext ? (Number(n.utext.getAttribute('font-size')) || 9.5) : 0;
+  const padY = 5 * unit;
   n.btext.setAttribute('x', (w / 2).toFixed(1));
-  n.btext.setAttribute('y', (h / 2 + (Number(n.btext.getAttribute('font-size')) || 11.5) * 0.36).toFixed(1));
+  n.btext.setAttribute('y', (padY + fsMain * 0.86).toFixed(1));
+  if (n.hasUsage && n.utext){
+    n.utext.setAttribute('x', (w / 2).toFixed(1));
+    n.utext.setAttribute('y', (padY + fsMain + 2 * unit + fsU * 0.86).toFixed(1));
+  }
 }
 
 /* 같은 방 안에서 살짝 산책 */
@@ -1133,6 +1238,7 @@ function renderPersonDetail(){
       <span class="badge room">${esc(ROOM_NAMES[room] || '작업실')}</span>
       <span class="badge ${rest || away ? 'rest' : ''}">${esc(koStatus(m.statusText || m.status) || '상태 없음')}</span>
       ${away ? '<span class="badge stale">자리 비움</span>' : ''}
+      ${usageCardBadge(m)}
       ${m.mode ? `<span class="badge">mode: ${esc(m.mode)}</span>` : ''}
     </div>
     <div class="pd-lines">
@@ -1154,6 +1260,12 @@ function renderPersonDetail(){
   if (taskBtn) taskBtn.addEventListener('click', () => openTaskModalFor(m));
   const close = $('#pdClose');
   if (close) close.addEventListener('click', () => selectMember(m.id));
+}
+
+function usageCardBadge(m){
+  const b = usageBadge(m);
+  if (!b) return '';
+  return `<span class="badge usage u-${b.level}" title="말풍선의 🔋 표시와 같은 값">🔋 ${esc(b.label)}</span>`;
 }
 
 function renderStrip(){
@@ -2564,6 +2676,7 @@ function loadSettings(){
   }catch(e){ settings = { ...DEFAULT_SETTINGS }; }
   settings.font = clamp(Number(settings.font) || 15, 12, 20);
   settings.bubble = clamp(Number(settings.bubble) || 1, 0.8, 1.5);
+  if (typeof settings.usageShow !== 'boolean') settings.usageShow = true;
   if (!MAP_HEIGHT[settings.mapHeight]) settings.mapHeight = 'auto';
   if (!SPEED_FACTOR[settings.speed]) settings.speed = 'normal';
   if (!['always','work','off'].includes(settings.bubbleMode)) settings.bubbleMode = 'always';
@@ -2614,6 +2727,7 @@ function syncSettingsUI(){
   $$('#speedSeg button').forEach(b => b.classList.toggle('is-on', b.dataset.speed === settings.speed));
 
   const mv = $('#moveToggle'); if (mv) mv.checked = !!settings.move;
+  const usg = $('#usageToggle'); if (usg) usg.checked = settings.usageShow !== false;
   const as = $('#autoScrollToggle'); if (as) as.checked = !!settings.autoScroll;
   const sd = $('#soundToggle'); if (sd) sd.checked = !!settings.sound;
   const mh = $('#mapHeightSel'); if (mh) mh.value = settings.mapHeight;
@@ -2808,6 +2922,7 @@ function wireEvents(){
   $$('#bubbleModeSeg button').forEach(b => b.addEventListener('click', () => setSetting('bubbleMode', b.dataset.mode)));
   $$('#speedSeg button').forEach(b => b.addEventListener('click', () => setSetting('speed', b.dataset.speed)));
   $('#moveToggle')?.addEventListener('change', e => setSetting('move', e.target.checked));
+  $('#usageToggle')?.addEventListener('change', e => setSetting('usageShow', e.target.checked));
   $('#autoScrollToggle')?.addEventListener('change', e => setSetting('autoScroll', e.target.checked));
   $('#soundToggle')?.addEventListener('change', e => {
     setSetting('sound', e.target.checked);
