@@ -229,15 +229,30 @@ function beep(kind){
 }
 
 /* ---------- REST ---------- */
+/* 요청 주소에 Firebase ID 토큰을 붙인다 (2차 보안 패치 — RTDB 규칙 잠금 준비)
+   토큰이 없으면(로그인 전·SDK 미로드) 예전과 똑같이 인증 없이 보낸다.
+   → 규칙을 닫기 전에는 지금처럼 동작하고, 규칙을 닫으면 자동으로 인증 요청이 된다. */
+function authUrl(url, token){
+  if (!token) return url;
+  return url + (url.includes('?') ? '&' : '?') + 'auth=' + encodeURIComponent(token);
+}
+
 /* REST — 오류 원문(경로·상태)은 콘솔로만 남기고 화면에는 짧은 문구를 준다 (L-2) */
-async function http(method, path, body){
+async function http(method, path, body, retried){
   const opt = { method, cache:'no-store' };
   if (body !== undefined){
     opt.headers = { 'Content-Type':'application/json' };
     opt.body = JSON.stringify(body);
   }
-  const url = `${DB}/${path}${String(path).includes('.json') ? '' : '.json'}`;
+  const plain = `${DB}/${path}${String(path).includes('.json') ? '' : '.json'}`;
+  const token = await driveIdToken(false);
+  const url = authUrl(plain, token);
   const res = await fetch(url, opt);
+  /* 토큰이 만료·무효(401/403)면 새 토큰으로 한 번만 다시 시도 */
+  if ((res.status === 401 || res.status === 403) && !retried){
+    const fresh = await driveIdToken(true);
+    if (fresh && fresh !== token) return http(method, path, body, true);
+  }
   if (!res.ok){
     console.error(`[db] ${method} ${path} → HTTP ${res.status}`);
     const err = new Error(res.status === 401 || res.status === 403
@@ -398,10 +413,12 @@ function handleStreamEvent(ev, payload){
   // 그 밖의 경로(규칙·설정 등) → 가볍게 무시
 }
 
-function openStream(){
+async function openStream(){
   if (streaming) return;
   streaming = true;
-  fetch(`${DB}/.json`, { headers:{ Accept:'text/event-stream' }, cache:'no-store' })
+  /* 스트림도 인증 요청 — 토큰은 연결할 때마다 새로 받아 만료된 토큰으로 붙지 않게 한다 */
+  const streamUrl = authUrl(`${DB}/.json`, await driveIdToken(false));
+  fetch(streamUrl, { headers:{ Accept:'text/event-stream' }, cache:'no-store' })
     .then(async res => {
       if (!res.ok || !res.body) throw new Error('stream HTTP ' + res.status);
       setConn('live');
