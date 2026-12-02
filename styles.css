@@ -889,3 +889,18 @@ body{overflow-x:hidden}
 @media (max-width:520px){
   .map-card .hint{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
+
+/* 폰: 헤더를 두 줄로 — 브랜드+나 선택 / 연결·설정·가이드·로그아웃 */
+@media (max-width:520px){
+  .topbar{gap:8px;row-gap:8px}
+  .topbar-actions{display:contents}
+  .brand{flex:1 1 auto;min-width:0}
+  .brand-text{min-width:0}
+  .brand-text h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .me-picker{flex:1 1 140px;min-width:0;gap:0}
+  .me-picker > span{display:none}
+  .me-picker select{width:100%}
+  .btn-guide .lbl{display:none}
+  .conn,#settingsBtn,#guideBtn,#logoutBtn{order:3}
+  #guideBtn{padding:8px 10px}
+}
