@@ -682,7 +682,7 @@
         el = document.createElement('div');
         el.className = 'm3';
         el.setAttribute('data-m3', n.id);
-        el.innerHTML = '<div class="m3-bubble"><span></span><em class="m3-usage"></em></div><button type="button" class="m3-name"></button>';
+        el.innerHTML = '<div class="m3-bubble"><span></span><em class="m3-usage"></em></div><em class="m3-u2"></em><button type="button" class="m3-name"></button>';
         const btn = el.querySelector('.m3-name');
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -712,10 +712,18 @@
       if (spanEl.textContent !== text) spanEl.textContent = text;
       /* 남은 사용량 — 말풍선 두 번째 줄 🔋 배지 */
       const usageEl = bubbleEl.querySelector('.m3-usage');
-      const badge = show ? (info.usage || null) : null;
+      const badge = info.usage || null;
+      const inBubble = !!(badge && show && text);
       if (usageEl){
-        usageEl.textContent = badge ? badge.short : '';
-        usageEl.setAttribute('class', `m3-usage${badge ? ' u-' + badge.level : ' is-off'}`);
+        usageEl.textContent = inBubble ? badge.short : '';
+        usageEl.setAttribute('class', `m3-usage${inBubble ? ' u-' + badge.level : ' is-off'}`);
+      }
+      /* 말풍선이 안 나오는(사람 많은 구역 등) 캐릭터는 이름표 아래 작은 🔋 칩으로 */
+      const underEl = el.querySelector('.m3-u2');
+      if (underEl){
+        const under = !!(badge && !inBubble);
+        underEl.textContent = under ? badge.short : '';
+        underEl.setAttribute('class', `m3-u2${under ? ' u-' + badge.level : ' is-off'}`);
       }
       bubbleEl.classList.toggle('is-off', !text);
       bubbleEl.classList.toggle('b-rest', !!info.rest);
