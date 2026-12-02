@@ -2695,6 +2695,7 @@ function applySettings(){
   if (wrap) wrap.classList.toggle('is-wide', settings.mapHeight === 'large');
 
   mapLayer.nodes.forEach(n => { updateBubble(n); });
+  renderPersonDetail();
   if (window.Office3D && Office3D.isReady()){ Office3D.resize(); Office3D.refresh(); }
   if (!settings.move){
     mapLayer.nodes.forEach(n => {
