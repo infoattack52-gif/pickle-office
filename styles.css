@@ -783,3 +783,103 @@ body[data-bubble="off"] #bubbleLayer{display:none}
   .ft-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
   .ft-sub{display:none}
 }
+
+/* =========================================================
+   반응형 2.0 — 컴퓨터 · 폴더블 · 일반폰 (2026-12-02)
+   ========================================================= */
+html,body{max-width:100%}
+body{overflow-x:hidden}
+.layout > *,.card > *{min-width:0}
+.topbar{padding-top:max(12px,env(safe-area-inset-top))}
+.foot{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+
+/* ── 컴퓨터: 넓은 화면 (1400px~) ── */
+@media (min-width:1400px){
+  .layout{
+    max-width:1720px;padding:20px 28px 10px;gap:20px;
+    grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);
+  }
+  .map-wrap.view-3d{height:clamp(400px,31vw,600px)}
+  .chat-card{min-height:620px}
+  .chat-log{max-height:min(66vh,760px)}
+  .folder-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .file-grid{grid-template-columns:repeat(auto-fill,minmax(170px,200px))}
+  .board{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:1700px){
+  .layout{max-width:1880px;grid-template-columns:minmax(0,1.45fr) minmax(0,.55fr)}
+  .map-wrap.view-3d{height:clamp(460px,29vw,660px)}
+}
+
+/* ── 폴더블 펼침 · 태블릿 (561~1024px): 한 줄로 넓게 ── */
+@media (min-width:561px) and (max-width:1024px){
+  .layout{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"map" "chat" "files" "board";
+    max-width:940px;padding:14px 14px 8px;gap:14px;
+  }
+  .map-wrap.view-3d{height:clamp(320px,44vw,480px)}
+  .chat-card{min-height:0}
+  .chat-log{min-height:300px;max-height:46vh}
+  .board{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .folder-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .member-strip{gap:7px}
+}
+
+/* ── 일반 스마트폰 (≤520px) ── */
+@media (max-width:520px){
+  .layout{padding:12px 10px 6px;gap:12px}
+  .map-wrap{border-radius:13px}
+  .map-wrap.view-3d{height:clamp(270px,58vw,340px)}
+  .map-hud{top:7px;right:7px;gap:4px}
+  .map-seg button{padding:4px 8px}
+  .chat-log{min-height:260px;max-height:52vh}
+  .chat-form{gap:6px}
+  .member-strip{gap:6px}
+  .member-chip{font-size:calc(12.5px * var(--fs-unit));padding:5px 10px 5px 6px;gap:5px}
+  .modal{padding:10px}
+  .modal-box{max-height:92vh;border-radius:18px}
+  .modal-head{padding:12px 14px}
+  .modal-body{padding:12px 14px 16px}
+  .topbar-actions{gap:6px}
+}
+
+/* ── 초소형: 폴더블 커버 화면 (≤360px) ── */
+@media (max-width:360px){
+  .topbar{padding:8px 9px;gap:8px}
+  .logo{width:34px;height:34px;font-size:18px;border-radius:11px}
+  .brand-text h1{font-size:15px}
+  .topbar-actions{gap:5px}
+  .me-picker{flex:1 1 100%;gap:4px;font-size:12px}
+  .me-picker select{font-size:12.5px;padding:6px 8px}
+  .topbar-actions .btn{font-size:11.5px;padding:7px 8px;border-radius:9px}
+  .btn-guide .lbl{display:none}
+  #conn{font-size:11px;padding:5px 8px}
+  .layout{padding:9px 8px 6px;gap:10px}
+  .card{padding:10px 10px 11px;border-radius:16px}
+  .card-head{margin-bottom:8px;gap:6px}
+  .card-head h2{font-size:15px}
+  .hint{font-size:11px;line-height:1.35}
+  .map-wrap{border-radius:12px}
+  .map-wrap.view-3d{height:clamp(230px,66vw,300px)}
+  .map-seg button{font-size:11px;padding:4px 7px}
+  .map-home{width:27px;height:27px;font-size:12px}
+  .chat-log{min-height:230px;max-height:48vh;gap:10px}
+  .msg .text{font-size:13.5px;padding:8px 10px}
+  .msg .av{width:28px;height:28px;font-size:14px}
+  .mentions{max-height:64px;gap:5px;padding:8px 0 6px}
+  .chip{font-size:11.5px;padding:5px 9px}
+  .chat-form input{font-size:13px;padding:9px 10px;border-radius:10px}
+  .chat-form .btn-primary{padding:9px 12px;font-size:13px;border-radius:10px}
+  .btn-attach{padding:0 9px}
+  .member-chip{font-size:11.5px;padding:5px 9px 5px 6px;gap:5px}
+  .member-chip .m-handle{font-size:10.5px}
+  .task-form input,.task-form select{font-size:12.5px;padding:8px 9px}
+  .modal{padding:8px}
+  .modal-box{max-height:94vh}
+  .modal-body{padding:10px 12px 14px}
+  .file-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  .folder-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .drop-box{padding:20px 18px}
+  .pd-name{font-size:calc(14px * var(--fs-unit))}
+}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>반응형 확인용 (임시)</title>
+<style>
+  html,body{margin:0;background:#1e1b24;color:#e9e3f5;font:13px/1.45 "Malgun Gothic",system-ui,sans-serif}
+  .bar{padding:10px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #3a3446}
+  .bar b{font-size:14px}
+  .bar a{color:#c9a7eb;text-decoration:none;border:1px solid #4a4258;border-radius:8px;padding:4px 10px}
+  .bar a.on{background:#8f63c9;color:#fff;border-color:#8f63c9}
+  .stage{padding:14px;display:flex;gap:16px;align-items:flex-start}
+  .frame-col{display:flex;flex-direction:column;gap:6px}
+  .cap{font-size:12px;color:#b7aec7}
+  iframe{background:#fdf7f1;border:1px solid #4a4258;border-radius:10px;display:block}
+  pre{margin:14px;padding:10px 12px;background:#12101a;border:1px solid #3a3446;border-radius:10px;font-size:12px;color:#cfe8ff;white-space:pre-wrap;max-width:1200px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>반응형 확인 (임시 도구)</b>
+  <a href="?w=320&h=700" id="b320">320×700 폴더블 접힘</a>
+  <a href="?w=390&h=844" id="b390">390×844 일반폰</a>
+  <a href="?w=430&h=932" id="b430">430×932 큰폰</a>
+  <a href="?w=768&h=800" id="b768">768×800 폴더블 펼침</a>
+  <a href="?w=1024&h=768" id="b1024">1024×768 태블릿</a>
+  <a href="?w=1440&h=900" id="b1440">1440×900 컴퓨터</a>
+</div>
+<div class="stage" id="stage"></div>
+<pre id="out">측정 준비 중…</pre>
+<script>
+  const q = new URLSearchParams(location.search);
+  const W = Number(q.get('w')) || 390;
+  const H = Number(q.get('h')) || 844;
+  document.getElementById('b' + W)?.classList.add('on');
+
+  const col = document.createElement('div');
+  col.className = 'frame-col';
+  const cap = document.createElement('div');
+  cap.className = 'cap';
+  cap.textContent = `${W} × ${H} 뷰포트`;
+  const frame = document.createElement('iframe');
+  frame.width = W; frame.height = H;
+  frame.src = './index.html?rc=' + Date.now();
+  frame.setAttribute('title', 'responsive check');
+  col.append(cap, frame);
+  document.getElementById('stage').appendChild(col);
+
+  function offenders(doc, cliW){
+    const list = [];
+    doc.querySelectorAll('body *').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      if (r.right <= cliW + 1 && r.left >= -1) return;
+      const cs = doc.defaultView.getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.position === 'absolute') return;
+      // 스크롤 컨테이너 안쪽은 넘쳐도 정상
+      let p = el.parentElement, clipped = false;
+      while (p && p !== doc.body){
+        const pcs = doc.defaultView.getComputedStyle(p);
+        if (/(auto|scroll|hidden)/.test(pcs.overflowX)) { clipped = true; break; }
+        p = p.parentElement;
+      }
+      if (clipped) return;
+      list.push(`${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).split(' ').join('.') : ''} right=${Math.round(r.right)}`);
+    });
+    return list.slice(0, 8);
+  }
+
+  frame.addEventListener('load', () => {
+    setTimeout(() => {
+      try{
+        const win = frame.contentWindow, doc = frame.contentDocument;
+        const de = doc.documentElement;
+        const canvas = doc.getElementById('officeCanvas');
+        const wrap = doc.querySelector('.map-wrap');
+        const chat = doc.querySelector('.chat-card');
+        const out = {
+          viewport: `${win.innerWidth}×${win.innerHeight}`,
+          docClientW: de.clientWidth,
+          docScrollW: de.scrollWidth,
+          bodyScrollW: doc.body.scrollWidth,
+          horizontalOverflow: de.scrollWidth > de.clientWidth + 1,
+          map: wrap ? `${Math.round(wrap.getBoundingClientRect().width)}×${Math.round(wrap.getBoundingClientRect().height)}` : null,
+          canvasCss: canvas ? `${Math.round(canvas.getBoundingClientRect().width)}×${Math.round(canvas.getBoundingClientRect().height)}` : null,
+          canvasPx: canvas ? `${canvas.width}×${canvas.height}` : null,
+          chatW: chat ? Math.round(chat.getBoundingClientRect().width) : null,
+          layoutCols: (() => { const l = doc.querySelector('.layout'); return l ? getComputedStyle(l).gridTemplateColumns : null; })(),
+          offenders: offenders(doc, de.clientWidth)
+        };
+        document.getElementById('out').textContent = JSON.stringify(out, null, 2);
+      }catch(e){
+        document.getElementById('out').textContent = 'ERR ' + e.message;
+      }
+    }, 3500);
+  });
+</script>
+</body>
+</html>

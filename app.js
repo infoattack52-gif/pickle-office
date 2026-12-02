@@ -666,6 +666,19 @@ function initMap3D(){
     if (window.Office3D && Office3D.isReady()) Office3D.resetView();
   });
 
+  /* 맵 영역 크기가 바뀌면(폴더블 접기/펼치기·창 분할·회전) 3D 캔버스와 말풍선을 다시 맞춘다 */
+  if (window.ResizeObserver){
+    const wrapEl = $('.map-wrap');
+    let lastW = 0, lastH = 0;
+    if (wrapEl) new ResizeObserver(() => {
+      const w = Math.round(wrapEl.clientWidth), h = Math.round(wrapEl.clientHeight);
+      if (w === lastW && h === lastH) return;
+      lastW = w; lastH = h;
+      if (window.Office3D && Office3D.isReady()) Office3D.resize();
+      mapLayer.nodes.forEach(n => updateBubble(n));
+    }).observe(wrapEl);
+  }
+
   mapView = mapViewPref();
   const wrap = $('.map-wrap');
   if (wrap){
