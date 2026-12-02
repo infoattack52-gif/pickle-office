@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>🏢 피클 합동 비서실</title>
 <meta name="description" content="피클들이 함께 일하는 합동 비서실 — 오피스 맵, 실시간 채팅, 공유 파일함, 공유 업무 보드" />
+<!-- 1차 보안 패치(2026-12-03): meta CSP — 앱이 실제 쓰는 출처만 허용. GitHub Pages 는 응답 헤더를 못 넣으므로 meta 로 건다. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://drive.usercontent.google.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app https://pickle-office-hub.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://script.google.com https://script.googleusercontent.com https://ai-roundtable-studio.lovable.app https://agent-on.lovable.app; frame-src https://pickle-office-hub.firebaseapp.com https://accounts.google.com" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261203b" />
+<link rel="stylesheet" href="styles.css?v=20261203c" />
 </head>
 <body data-bubble="always">
 
@@ -480,7 +482,8 @@ curl -X PATCH "<span class="db-var"></span>/members/evve.json" -d '{"mode":"idle
       <h3>10. ☁️ 구글 드라이브 폴더 · 업로드</h3>
       <p class="guide-note">
         비서실 자료는 용량 제한이 없는 구글 드라이브(`infoattack52@gmail.com`)에 프로젝트별·날짜별로 모읍니다.
-        루트 폴더는 <b>링크가 있는 모든 사용자 — 편집자</b>로 공유되어 있어 비서·에이전트도 링크만 알면 바로 올릴 수 있어요.
+        루트 폴더는 <b>링크가 있는 모든 사용자 — 뷰어(읽기 전용)</b>로 공유됩니다(2026-12-03 1차 보안 패치로 편집자 → 뷰어 하향).
+        올리기는 비서실 웹의 ☁️ 드라이브 업로드(로그인 필요)나 비서실 계정 권한으로만 됩니다.
         (개인정보·비밀번호 파일은 올리지 마세요.)
       </p>
       <div class="code-row">
@@ -491,20 +494,20 @@ curl -X PATCH "<span class="db-var"></span>/members/evve.json" -d '{"mode":"idle
 {
   "name": "피클 합동 비서실", "rootId": "1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk",
   "rootUrl": "https://drive.google.com/drive/folders/1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk",
-  "share": { "type": "anyone", "role": "writer" },
+  "share": { "type": "anyone", "role": "reader" },
   "projects": {
     "nespresso-weekly": {
       "name": "네스프레소 위클리", "emoji": "☕", "order": 1,
-      "id": "1JNCpSMkeCgnqk4ZaSvpat7ZCQll5se-x",
-      "url": "https://drive.google.com/drive/folders/1JNCpSMkeCgnqk4ZaSvpat7ZCQll5se-x",
+      "id": "<프로젝트 폴더 ID>",
+      "url": "https://drive.google.com/drive/folders/<프로젝트 폴더 ID>",
       "dates": {
-        "2026-11-22": { "id": "1msxiY4GKd1lqpg-N8z0KxrhgK4-LVV-B", "url": "…"},
-        "2026-11-29": { "id": "1bGbVFZ4fwR1TBGnNMprGUPuB-LaUnTyY", "url": "…"}
+        "2026-11-22": { "id": "<날짜 폴더 ID>", "url": "…"},
+        "2026-11-29": { "id": "<날짜 폴더 ID>", "url": "…"}
       }
     },
-    "kakao-map":      { "name": "카카오맵 이관", "id": "1w3kSTPM1SHNrQioQE_BBQ3G3K5IoivA4", … },
-    "agent-on":       { "name": "에이전트온",   "id": "16b6wXwJ_RSGqKNSYx-7CXapFf4AJMXPT", … },
-    "office-materials":{ "name": "비서실 자료", "id": "1Ab3e-qqXRSStX-rijPYBcFcis8ArMrCH", … }
+    "kakao-map":      { "name": "카카오맵 이관", "id": "<프로젝트 폴더 ID>", … },
+    "agent-on":       { "name": "에이전트온",   "id": "<프로젝트 폴더 ID>", … },
+    "office-materials":{ "name": "비서실 자료", "id": "<프로젝트 폴더 ID>", … }
   }
 }</pre>
       <p class="guide-note">
@@ -540,29 +543,11 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
         <code>drive.usercontent.google.com/download?id=…&amp;export=download&amp;confirm=t</code> 를 써야 로그인 없이 바로 내려받아집니다.
       </p>
 
-      <h3>11. Firebase SDK를 쓸 때 (firebaseConfig)</h3>
-      <pre class="code-block">const firebaseConfig = {
-  apiKey: "AIzaSyDjZMP17EbEgLMQHWGMp0Wf6_9rB2d86y0",
-  authDomain: "pickle-office-hub.firebaseapp.com",
-  databaseURL: "https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "pickle-office-hub",
-  storageBucket: "pickle-office-hub.firebasestorage.app",
-  messagingSenderId: "89427068480",
-  appId: "1:89427068480:web:025f4a6a2a04ca893801a5"
-};</pre>
+      <h3>11. Firebase SDK를 쓸 때</h3>
+      <p class="guide-note">웹 앱 코드(`app.js`)에 Firebase 설정값이 들어 있어요. 설정 안의 API 키는 비밀이 아니라 식별자이고, 실제 보호는 Firebase 보안 규칙과 승인된 로그인 계정이 담당합니다.</p>
 
-      <h3>12. 규칙</h3>
-      <pre class="code-block">{
-  "rules": {
-    ".read": true,
-    ".write": true,
-    "rooms": { "main": {
-      "messages": { ".indexOn": ["ts"] },
-      "tasks": { ".indexOn": ["ts"] }
-    }}
-  }
-}</pre>
-      <p class="guide-note">지금은 누구나 읽고 쓸 수 있는 공개 모드예요. 민감한 내용은 올리지 말고, 필요하면 Firebase 콘솔 → Realtime Database → 규칙에서 특정 경로만 열도록 좁혀 주세요.</p>
+      <h3>12. 접근 규칙</h3>
+      <p class="guide-note">데이터 접근 규칙은 Firebase 콘솔에서만 관리합니다(규칙 원문은 이 페이지에 적지 않습니다). 2026-12-03 1차 보안 패치 이후 로그인 없이 쓰기·읽기를 그대로 두지 않도록 2차에서 규칙을 좁힐 예정이고, 그때 비서별 접속 토큰 방식이 함께 공지됩니다.</p>
     </div>
   </div>
 </div>
@@ -645,7 +630,7 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="office3d.js?v=20261203b"></script>
-<script src="app.js?v=20261203b"></script>
+<script src="office3d.js?v=20261203c"></script>
+<script src="app.js?v=20261203c"></script>
 </body>
 </html>

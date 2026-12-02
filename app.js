@@ -28,6 +28,7 @@ const DRIVE_TOKEN_KEY  = 'pickle.office.drive.token.v2';
 const DRIVE_LAST_KEY   = 'pickle.office.drive.last.v1';   // 마지막으로 연결했던 계정(재연결 안내용)
 const DRIVE_TARGET_KEY = 'pickle.office.uploadTarget.v1';
 const LOCAL_TARGET     = 'local';
+const DRIVE_ROOT_ID   = '1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk';   // 구글 드라이브 "피클 합동 비서실" 루트 폴더
 const DRIVE_FOLDER_URL = (id) => `https://drive.google.com/drive/folders/${id}`;
 const DRIVE_FILE_URL   = (id) => `https://drive.google.com/file/d/${id}/view`;
 /* 로그인 없이 바로 내려받아지는 주소 (uc?export=download 는 바이러스 검사 경고 페이지가 뜬다) */
@@ -142,6 +143,25 @@ const $  = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- 안전한 주소 (H-3: DB·바깥에서 온 URL 의 스킴 검증) ----------
+   esc() 는 따옴표만 막고 javascript: 같은 스킴은 그대로 남는다.
+   href·src 에 들어가는 모든 외부/DB 주소는 여기를 거쳐 https·http·blob·상대경로만 통과시키고,
+   data: 는 첨부 원본(사진·문서)을 그대로 쓰는 구조라 스크립트가 될 수 있는 형식만 막는다. */
+const SAFE_SCHEMES = ['http', 'https', 'blob'];
+const UNSAFE_DATA = /^data:(text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml|application\/xml|text\/javascript|application\/javascript|application\/ecmascript|application\/x-shockwave-flash)/i;
+function safeUrl(raw, fallback){
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return fallback || '';
+  if (/[\u0000-\u001F\u007F]/.test(s)) return fallback || '';      // 개행·탭으로 스킴을 감추는 우회 차단
+  const m = /^([a-z][a-z0-9+.\-]*):/i.exec(s);
+  if (!m) return s;                                                // 상대 경로·#앵커
+  const scheme = m[1].toLowerCase();
+  if (scheme === 'data') return UNSAFE_DATA.test(s) ? (fallback || '') : s;
+  return SAFE_SCHEMES.includes(scheme) ? s : (fallback || '');
+}
+const safeColor = (c, fb) => (/^#[0-9a-f]{3,8}$/i.test(String(c == null ? '' : c).trim()) ? String(c).trim() : (fb || '#e5dcec'));
+const safeDriveId = (id) => (/^[A-Za-z0-9_-]{8,}$/.test(String(id == null ? '' : id).trim()) ? String(id).trim() : '');
 const rand  = (a, b) => a + Math.random() * (b - a);
 const timeOf = (ts) => { if (!ts) return ''; const d = new Date(Number(ts)); return isNaN(d) ? '' : d.toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'}); };
 function hashOf(str){ let h = 0; for (const ch of String(str||'')) h = (h * 31 + ch.codePointAt(0)) % 100000; return h; }
@@ -209,6 +229,7 @@ function beep(kind){
 }
 
 /* ---------- REST ---------- */
+/* REST — 오류 원문(경로·상태)은 콘솔로만 남기고 화면에는 짧은 문구를 준다 (L-2) */
 async function http(method, path, body){
   const opt = { method, cache:'no-store' };
   if (body !== undefined){
@@ -217,7 +238,14 @@ async function http(method, path, body){
   }
   const url = `${DB}/${path}${String(path).includes('.json') ? '' : '.json'}`;
   const res = await fetch(url, opt);
-  if (!res.ok) throw new Error(`${method} ${path} → HTTP ${res.status}`);
+  if (!res.ok){
+    console.error(`[db] ${method} ${path} → HTTP ${res.status}`);
+    const err = new Error(res.status === 401 || res.status === 403
+      ? '비서실 데이터에 접근할 권한이 없어요'
+      : '비서실 데이터를 불러오지 못했어요 — 잠시 뒤 다시 시도해 주세요');
+    err.status = res.status;
+    throw err;
+  }
   return res.json().catch(() => null);
 }
 const apiPut    = (p, d) => http('PUT', p, d);
@@ -612,7 +640,7 @@ function mmSync(){
       box.appendChild(dot);
     }
     const name = `${n.m.emoji ? n.m.emoji + ' ' : ''}${n.m.name || '이름없음'}`;
-    dot.style.background = n.m.color || '#cbb8dd';
+    dot.style.background = safeColor(n.m.color, '#cbb8dd');
     dot.setAttribute('title', `${name} · ${ROOM_NAMES[n.room] || ''}`);
     dot.setAttribute('aria-label', `${name} · ${ROOM_NAMES[n.room] || ''}`);
     dot.classList.toggle('is-away', isAway(n.m) && !isResting(n.m));
@@ -708,7 +736,7 @@ function renderRoomCard(){
     </div>
     <div class="rc-members">
       ${people.length
-        ? people.map(m => `<button type="button" class="rc-chip" data-id="${esc(m.id)}"><span class="rc-av" style="background:${esc(m.color || '#eee')}">${esc(m.emoji || '🙂')}</span>${esc(m.name || '이름없음')}</button>`).join('')
+        ? people.map(m => `<button type="button" class="rc-chip" data-id="${esc(m.id)}"><span class="rc-av" style="background:${esc(safeColor(m.color, '#eee'))}">${esc(m.emoji || '🙂')}</span>${esc(m.name || '이름없음')}</button>`).join('')
         : '<span class="rc-empty">이 구역에 있는 비서가 없어요.</span>'}
     </div>`;
   $('#rcClose')?.addEventListener('click', () => { mmRoomFocus = null; renderRoomCard(); });
@@ -1023,7 +1051,7 @@ function syncPeople(){
       n.anchorRoom = room;
 
       /* 사람 모양 갱신 */
-      n.avatar.setAttribute('fill', m.color || '#e5dcec');
+      n.avatar.setAttribute('fill', safeColor(m.color));
       n.emoji.textContent = m.emoji || '🙂';
       const waiting = /대기|초대/.test(m.status || '');
       n.presence.setAttribute('fill', waiting ? '#e8a33d' : '#57b894');
@@ -1432,7 +1460,7 @@ function renderPersonDetail(){
   host.hidden = false;
   host.innerHTML = `
     <div class="pd-head">
-      <span class="pd-av" style="background:${esc(m.color || '#e5dcec')}">${esc(m.emoji || '🙂')}</span>
+      <span class="pd-av" style="background:${esc(safeColor(m.color))}">${esc(m.emoji || '🙂')}</span>
       <div>
         <div class="pd-name">${esc(m.name || '이름없음')} <span class="pd-handle">${esc(m.handle || '')}</span></div>
         <div class="pd-handle">${esc(m.role || '')}${m.lastSeen ? ' · ' + esc(fmtAgo(m.lastSeen)) + ' 확인' : ''}</div>
@@ -1482,7 +1510,7 @@ function renderStrip(){
     const waiting = /대기|초대/.test(m.status || '');
     const room = (mapLayer.nodes.get(m.id) || {}).room || decideRoom(m);
     return `<button type="button" class="member-chip ${m.id === selectedId ? 'is-selected' : ''}" data-id="${esc(m.id)}">
-      <span class="m-emoji" style="background:${esc(m.color || '#eee')}">${esc(m.emoji || '🙂')}</span>
+      <span class="m-emoji" style="background:${esc(safeColor(m.color, '#eee'))}">${esc(m.emoji || '🙂')}</span>
       <span class="m-name">${esc(m.name || '이름없음')}</span>
       <span class="m-handle">${ROOM_NAMES[room]}</span>
       <span class="dot ${waiting ? 'wait' : ''}"></span>
@@ -1511,19 +1539,28 @@ function isImageAtt(a){
 function isDriveAtt(a){ return !!(a && (a.driveFileId || a.storage === 'drive')); }
 function mediaUrlFor(a, w){
   if (!a) return '';
-  if (a.dataUrl) return a.dataUrl;
-  if (isDriveAtt(a)) return a.thumbnailLink || DRIVE_THUMB_URL(a.driveFileId, w || 1024);
+  if (a.dataUrl) return safeUrl(a.dataUrl);
+  if (isDriveAtt(a)){
+    const id = safeDriveId(a.driveFileId);
+    return safeUrl(a.thumbnailLink) || (id ? DRIVE_THUMB_URL(id, w || 1024) : '');
+  }
   return '';
 }
 function downloadUrlFor(a){
   if (!a) return '';
-  if (isDriveAtt(a)) return a.downloadUrl || DRIVE_DL_URL(a.driveFileId);
-  return a.dataUrl || '';
+  if (isDriveAtt(a)){
+    const id = safeDriveId(a.driveFileId);
+    return safeUrl(a.downloadUrl) || (id ? DRIVE_DL_URL(id) : '');
+  }
+  return safeUrl(a.dataUrl);
 }
 function openUrlFor(a){
   if (!a) return '';
-  if (isDriveAtt(a)) return a.webViewLink || DRIVE_FILE_URL(a.driveFileId);
-  return a.dataUrl || '';
+  if (isDriveAtt(a)){
+    const id = safeDriveId(a.driveFileId);
+    return safeUrl(a.webViewLink) || (id ? DRIVE_FILE_URL(id) : '');
+  }
+  return safeUrl(a.dataUrl);
 }
 function dataUrlBytes(url){
   const s = String(url || '');
@@ -1691,7 +1728,7 @@ function renderTray(){
     return `
     <div class="at-item">
       ${a.dataUrl
-        ? `<img class="at-thumb" src="${esc(a.dataUrl)}" alt="${esc(a.name)}" />`
+        ? `<img class="at-thumb" src="${esc(safeUrl(a.dataUrl))}" alt="${esc(a.name)}" />`
         : `<span class="at-ic">${fileIcon(a)}</span>`}
       <span class="at-info">
         <span class="at-name">${esc(a.name)}</span>
@@ -1819,7 +1856,10 @@ async function driveProxy(payload, opts){
     }
     let out = null;
     try{ out = await res.json(); }
-    catch(e){ throw new Error(`드라이브 중계 응답을 읽지 못했어요 (HTTP ${res.status})`); }
+    catch(e){
+      console.error('[drive proxy] bad json, HTTP', res.status);
+      throw new Error('드라이브 중계 응답을 읽지 못했어요 — 잠시 뒤 다시 시도해 주세요');
+    }
     if (out && out.ok){ driveProxyState = 'ok'; driveProxyError = ''; return out; }
 
     const code = String((out && out.error) || '');
@@ -1829,11 +1869,13 @@ async function driveProxy(payload, opts){
       if (fresh){ token = fresh; continue; }
     }
     driveProxyState = 'error';
-    driveProxyError = (out && out.message) || code || '중계 오류';
+    console.error('[drive proxy]', code, (out && out.message) || '');   // 원문은 콘솔에만 남긴다 (L-2)
+    driveProxyError = '드라이브 연결에 문제가 있어요';
     let msg = driveProxyError;
     if (code === 'invalid_token' || code === 'no_token') msg = 'Google 로그인 정보가 만료됐어요 — 페이지를 새로고침한 뒤 다시 시도해 주세요';
-    else if (code === 'wrong_email') msg = '이 비서실은 infoattack52@gmail.com 계정으로만 올릴 수 있어요';
-    else if (code === 'server_error') msg = `드라이브 중계 오류 — ${driveProxyError}`;
+    else if (code === 'wrong_email') msg = '허용된 계정으로 로그인한 뒤 다시 시도해 주세요';
+    else if (code === 'email_not_verified') msg = '로그인한 계정의 이메일 인증을 확인해 주세요';
+    else if (code === 'server_error') msg = '드라이브 작업을 마치지 못했어요 — 잠시 뒤 다시 시도해 주세요';
     const err = new Error(msg);
     err.code = code; err.status = res.status;
     throw err;
@@ -2019,14 +2061,14 @@ function driveError(status, text){
     const j = JSON.parse(text);
     detail = (j && j.error && (j.error.message || j.error.status)) || '';
   }catch(e){ detail = String(text || '').replace(/<[^>]*>/g, ' ').slice(0, 120); }
+  if (detail) console.error('[drive]', status, detail);   // 상세는 콘솔에만 (L-2)
   let msg;
   if (!status) msg = '드라이브 업로드에 실패했어요 — 연결을 확인해 주세요';
   else if (status === 401){ clearDriveAuth({ keepEmail: true }); msg = '드라이브 연결이 만료됐어요 — 새 토큰을 자동으로 받지 못했어요. ↻ 드라이브 재연결을 한 번 눌러 주세요(이미 동의한 계정은 동의 화면 없이 바로 붙어요)'; }
   else if (status === 403) msg = `이 폴더에 쓸 권한이 없어요(공유 설정·Drive 권한 확인). ${MAX_FILE_MB}MB 이하 파일은 웹 파일함에 올릴 수 있어요`;
   else if (status === 404) msg = '드라이브 폴더를 찾지 못했어요 — 폴더가 남아 있는지 확인해 주세요';
   else if (status === 429) msg = '구글 요청 한도를 넘었어요 — 잠시 뒤 다시 시도해 주세요';
-  else msg = `드라이브 업로드 실패 (HTTP ${status})`;
-  if (detail) msg += ` · ${detail}`;
+  else msg = '드라이브 업로드에 실패했어요 — 잠시 뒤 다시 시도해 주세요';
   const err = new Error(msg);
   err.status = status;
   return err;
@@ -2415,7 +2457,7 @@ function renderChat(){
   log.innerHTML = items.map(m => {
     const mem = memberByHandle(m.from);
     const who = m.name || (mem || {}).name || String(m.from || '').replace('@', '');
-    const color = (mem && mem.color) || '#e5dcec';
+    const color = safeColor(mem && mem.color);
     const emoji = (mem && mem.emoji) || '🙂';
     const isMe = m.from === me.handle;
     return `<div class="msg ${isMe ? 'is-me' : ''}" data-msgid="${esc(m.id)}">
@@ -2498,14 +2540,14 @@ function driveProjects(){
   const p = (state.drive && state.drive.projects) || {};
   return Object.entries(p)
     .map(([key, v]) => ({ key, ...(v || {}) }))
-    .filter(v => v && v.id)
+    .filter(v => v && safeDriveId(v.id))
     .sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99));
 }
 function driveDates(project){
   const d = (project && project.dates) || {};
   return Object.entries(d)
     .map(([name, v]) => ({ name, ...(v || {}) }))
-    .filter(v => v && v.id)
+    .filter(v => v && safeDriveId(v.id))
     .sort((a, b) => String(b.name).localeCompare(String(a.name)));
 }
 function todayKST(){
@@ -2515,7 +2557,8 @@ function todayKST(){
 function renderDriveBox(){
   const box = $('#driveBox');
   if (!box) return;
-  const rootUrl = (state.drive && state.drive.rootUrl) || DRIVE_FOLDER_URL('1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk');
+  /* 폴더 주소도 DB에서 온다 → 스킴 검증(https/http)만, 아니면 기본 루트 링크 */
+  const rootUrl = safeUrl(state.drive && state.drive.rootUrl) || DRIVE_FOLDER_URL(DRIVE_ROOT_ID);
   const rootLink = $('#driveRootLink');
   if (rootLink) rootLink.href = rootUrl;
 
@@ -2529,8 +2572,9 @@ function renderDriveBox(){
   const today = todayKST();
   box.innerHTML = `<div class="folder-grid">${projects.map(p => {
     const dates = driveDates(p);
+    const purl = safeUrl(p.url) || DRIVE_FOLDER_URL(safeDriveId(p.id));
     return `<div class="folder-tile">
-      <a class="ft-top" href="${esc(p.url || DRIVE_FOLDER_URL(p.id))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" title="${esc(p.name || p.key)} 폴더 열기">
+      <a class="ft-top" href="${esc(purl)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" title="${esc(p.name || p.key)} 폴더 열기">
         <span class="folder-art"><span class="ft-emoji">${esc(p.emoji || '📁')}</span></span>
         <span class="ft-txt">
           <span class="ft-name">${esc(p.name || p.key)}</span>
@@ -2538,7 +2582,7 @@ function renderDriveBox(){
         </span>
       </a>
       ${dates.length ? `<div class="folder-dates">${dates.slice(0, 4).map(x => `
-        <a class="date-chip${x.name === today ? ' is-today' : ''}" href="${esc(x.url || DRIVE_FOLDER_URL(x.id))}" target="_blank" rel="noopener">📅 ${esc(x.name)}</a>`).join('')}</div>` : ''}
+        <a class="date-chip${x.name === today ? ' is-today' : ''}" href="${esc(safeUrl(x.url) || DRIVE_FOLDER_URL(safeDriveId(x.id)))}" target="_blank" rel="noopener">📅 ${esc(x.name)}</a>`).join('')}</div>` : ''}
     </div>`;
   }).join('')}</div>`;
 }
@@ -3289,6 +3333,28 @@ function init(){
   });
 }
 
+/* 로그인 확인이 안 될 때는 앱을 열지 않는다 (H-1 fail-closed)
+   스크립트 차단·오프라인·SDK 오류 시 예전에는 게이트를 숨기고 그대로 열렸다. */
+function bootAuthFail(message){
+  const gate = $('#authGate');
+  const desc = $('#authDesc');
+  const btn = $('#googleLoginBtn');
+  const err = $('#authError');
+  const logoutBtn = $('#logoutBtn');
+  if (gate) gate.hidden = false;
+  if (desc) desc.textContent = '보안 연결을 확인하지 못해 비서실을 열지 않았어요.';
+  if (logoutBtn) logoutBtn.hidden = true;
+  if (btn){
+    btn.hidden = false;
+    btn.textContent = '다시 시도';
+    btn.onclick = () => location.reload();
+  }
+  if (err){
+    err.textContent = message || '로그인 모듈을 불러오지 못했어요. 네트워크·광고 차단 설정을 확인한 뒤 다시 시도해 주세요.';
+    err.hidden = false;
+  }
+}
+
 function bootAuth(){
   const gate = $('#authGate');
   const desc = $('#authDesc');
@@ -3297,12 +3363,17 @@ function bootAuth(){
   const logoutBtn = $('#logoutBtn');
 
   if (typeof firebase === 'undefined' || !firebase.auth){
-    if (gate) gate.hidden = true;
-    init();
+    bootAuthFail('');   // fail-closed — 로그인 확인 없이 init() 으로 넘기지 않는다
     return;
   }
 
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  try{
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  }catch(e){
+    console.error('[auth] initializeApp', e);
+    bootAuthFail('');
+    return;
+  }
   const auth = firebase.auth();
   /* 새로고침·재방문에도 구글 로그인이 유지되도록 명시 (기본값) */
   if (auth.setPersistence) auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});

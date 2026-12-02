@@ -6,15 +6,15 @@
      구역(room)은 app.js 의 decideRoom() 결과를 그대로 받는다.
    · 말풍선·이름·이모지는 3D 좌표를 화면에 투영한 HTML 오버레이라 한글이
      선명하고, ⚙️ 설정(말풍선 크기·표시·움직임·속도·맵 높이)이 그대로 먹는다.
-   · Three.js 는 저장소 사본(vendor/) → jsDelivr CDN 순으로 시도하고,
-     둘 다 실패하거나 WebGL 이 없으면 app.js 가 2D SVG 로 되돌린다.
+   · Three.js 는 저장소 사본(vendor/)에서만 읽고,
+     실패하거나 WebGL 이 없으면 app.js 가 2D SVG 로 되돌린다.
    ========================================================= */
 (function(){
   'use strict';
 
   const SOURCES = [
     'vendor/three.module.min.js',
-    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js',
+    /* 2026-12-03 1차 보안 패치: cdn.jsdelivr.net 폴백 제거 — 저장소 사본만 쓴다(M-4 공급망 위험). */
   ];
 
   /* SVG 1px → world 1/20 unit (720x400 → 36x20) */
