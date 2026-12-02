@@ -604,7 +604,7 @@ function mmSync(){
       dot.type = 'button';
       dot.className = 'mm-dot';
       dot.setAttribute('data-mm', n.id);
-      dot.addEventListener('click', (e) => { e.stopPropagation(); selectMember(n.id, { focus:true, force:true }); });
+      dot.addEventListener('click', (e) => { e.stopPropagation(); selectMember(n.id, { focus:true, force:true }); mmMaybeCollapse(); });
       dot.addEventListener('pointerenter', () => mmShowTip(dot));
       dot.addEventListener('pointerleave', () => mmHideTip());
       dot.addEventListener('focus', () => mmShowTip(dot));
@@ -662,6 +662,13 @@ function mmHideTip(){
   if (tip) tip.hidden = true;
 }
 
+/* 폰·폴더불 커버에서 구역·멤버를 고르고 나면 미니맵을 접어 맵을 보여 준다 */
+function mmMaybeCollapse(){
+  if (!mmOpen || window.innerWidth > 560) return;
+  mmOpen = false;
+  mmRenderOpen();
+}
+
 /* 구역 누르기 — 3D는 카메라 이동, 2D는 그 구역 멤버 카드 */
 function mmRoomClick(room){
   if (!ROOM_NAMES[room]) return;
@@ -672,9 +679,11 @@ function mmRoomClick(room){
   }
   if (mapView === '3d' && window.Office3D && Office3D.isReady()){
     Office3D.focusRoom(room);
+    mmMaybeCollapse();
     return;
   }
   openRoomCard(room);
+  mmMaybeCollapse();
 }
 
 function openRoomCard(room){
