@@ -141,6 +141,67 @@ body{
 .map-tip{margin:0;position:absolute;left:9px;bottom:7px;font-size:calc(11px * var(--fs-unit));color:#8d8098;background:rgba(255,255,255,.72);border-radius:999px;padding:3px 9px;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
 .map-wrap.view-3d .map-tip{opacity:1}
 
+/* ---------- 🗺️ 미니맵 (오피스맵 코너 오버레이) ---------- */
+.mini-map{position:absolute;right:9px;bottom:9px;z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:none;--mm-w:176px}
+.mini-map > *{pointer-events:auto}
+.mm-toggle{
+  display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);
+  background:rgba(255,255,255,.94);border-radius:999px;padding:3px 9px;
+  font-size:calc(11px * var(--fs-unit));font-weight:800;color:#6b5f7a;cursor:pointer;
+  box-shadow:0 2px 8px rgba(90,70,110,.14);backdrop-filter:blur(6px);line-height:1.35;
+}
+.mm-toggle:hover{background:#fff;color:#5f5170}
+.mm-toggle-ico{font-size:calc(12px * var(--fs-unit))}
+.mini-map[data-open="1"] .mm-toggle{background:rgba(143,99,201,.94);border-color:#8f63c9;color:#fff}
+.mini-map[data-open="1"] .mm-toggle:hover{background:#7f53b9;color:#fff}
+.mm-panel{
+  width:var(--mm-w);padding:5px;border-radius:12px;background:rgba(255,255,255,.93);
+  border:1px solid var(--line);box-shadow:0 6px 18px rgba(90,70,110,.2);backdrop-filter:blur(8px);
+  overflow:visible;
+}
+.mini-map[data-open="0"] .mm-panel{display:none}
+.mm-plan{position:relative;width:100%;aspect-ratio:720/400;border-radius:8px;background:#fbf4ea;--mm-dot:7px}
+.mm-room{
+  position:absolute;margin:0;padding:0;border-radius:5px;cursor:pointer;overflow:hidden;
+  display:flex;align-items:flex-start;justify-content:flex-start;transition:box-shadow .15s,filter .15s;
+}
+.mm-room span{font-size:calc(7px * var(--fs-unit));font-weight:800;color:#7b6d85;line-height:1;padding:2px 3px;letter-spacing:-.2px;pointer-events:none}
+.mm-room[data-room="meeting"]{background:#eaf5ee;border:1px solid #d3e7da}
+.mm-room[data-room="desk"]{background:#eef0fa;border:1px solid #d9ddf1}
+.mm-room[data-room="lounge"]{background:#fdf0f4;border:1px solid #f0d9e3}
+.mm-room[data-room="cafe"]{background:#f3f0e8;border:1px solid #e3dcc9}
+.mm-room:hover{filter:brightness(.97);box-shadow:0 0 0 1.5px #8f63c9 inset}
+.mm-room.is-active{box-shadow:0 0 0 1.5px #8f63c9 inset;filter:brightness(.98)}
+.mm-room:focus-visible{outline:2px solid #8f63c9;outline-offset:1px}
+.mm-dots{position:absolute;inset:0;pointer-events:none}
+.mm-dot{
+  position:absolute;width:var(--mm-dot);height:var(--mm-dot);padding:0;margin:0;
+  border-radius:50%;border:1.5px solid #fff;transform:translate(-50%,-50%);
+  box-shadow:0 1px 3px rgba(60,40,80,.35);cursor:pointer;pointer-events:auto;
+  transition:transform .12s,box-shadow .12s;z-index:2;
+}
+.mm-dot:hover,.mm-dot:focus-visible{transform:translate(-50%,-50%) scale(1.45);z-index:5;outline:none}
+.mm-dot.is-selected{box-shadow:0 0 0 2px #8f63c9,0 1px 3px rgba(60,40,80,.35);z-index:4}
+.mm-dot.is-away{opacity:.55}
+.mm-tip{
+  position:absolute;transform:translate(-50%,-150%);white-space:nowrap;pointer-events:none;
+  font-size:calc(10.5px * var(--fs-unit));font-weight:800;color:#3d3548;
+  background:rgba(255,255,255,.98);border:1px solid #e6dfef;border-radius:999px;
+  padding:2px 7px;box-shadow:0 3px 10px rgba(80,60,100,.2);z-index:9;
+}
+.mm-tip[hidden]{display:none}
+.mm-tip.is-flip{transform:translate(-50%,35%)}
+/* 미니맵에서 구역을 눌렀을 때 (2D) 보여 주는 구역 카드 */
+.room-card{margin-top:12px;border:1px solid var(--line);border-radius:15px;padding:11px 13px;background:linear-gradient(180deg,#fff9f2,#fffdfb)}
+.room-card[hidden]{display:none}
+.rc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rc-title{font-weight:800;font-size:calc(14.5px * var(--fs-unit))}
+.rc-members{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.rc-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px 5px 5px;font-size:calc(12.5px * var(--fs-unit));cursor:pointer;color:var(--ink);font-weight:700}
+.rc-chip:hover{border-color:#c9a7eb;background:#fbf7ff}
+.rc-chip .rc-av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:calc(12px * var(--fs-unit))}
+.rc-empty{font-size:calc(12.5px * var(--fs-unit));color:var(--muted)}
+
 /* 3D 좌표에 투영되는 이름표·말풍선 */
 .m3{position:absolute;left:0;top:0;--m3-fs:12px;--m3-bfs:11px;--m3-bw:104px;--m3-bb:34px;--m3-st:0px;will-change:transform;pointer-events:none}
 .m3-name{
@@ -833,6 +894,11 @@ body{overflow-x:hidden}
   .map-wrap.view-3d{height:clamp(270px,58vw,340px)}
   .map-hud{top:7px;right:7px;gap:4px}
   .map-seg button{padding:4px 8px}
+  .mini-map{right:7px;bottom:7px;--mm-w:126px;gap:4px}
+  .mm-panel{padding:4px;border-radius:10px}
+  .mm-plan{--mm-dot:6.5px}
+  .mm-room span{font-size:calc(6.5px * var(--fs-unit));padding:1.5px 2.5px}
+  .mm-toggle{padding:2px 7px;font-size:10.5px}
   .chat-log{min-height:260px;max-height:52vh}
   .chat-form{gap:6px}
   .member-strip{gap:6px}
@@ -865,6 +931,10 @@ body{overflow-x:hidden}
   .map-wrap.view-3d{height:clamp(230px,66vw,300px)}
   .map-seg button{font-size:11px;padding:4px 7px}
   .map-home{width:27px;height:27px;font-size:12px}
+  .mini-map{right:6px;bottom:6px;--mm-w:112px}
+  .mm-toggle{padding:2px 6px;font-size:10px;gap:3px}
+  .mm-toggle-ico{font-size:11px}
+  .mm-room span{font-size:6px}
   .chat-log{min-height:230px;max-height:48vh;gap:10px}
   .msg .text{font-size:13.5px;padding:8px 10px}
   .msg .av{width:28px;height:28px;font-size:14px}

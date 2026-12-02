@@ -124,6 +124,7 @@
     const camera = new T.PerspectiveCamera(42, 1.7, 0.1, 500);
     S.camera = camera;
     S.cam.target = new T.Vector3(0, 0.7, 0.4);
+    S.cam.goal = S.cam.target.clone();
 
     /* 조명 — 창가 햇살 + 실내 온기 */
     scene.add(new T.HemisphereLight(0xfff4e6, 0xd6d0e8, 0.55));
@@ -761,6 +762,7 @@
     cam.th = lerp(cam.th, cam.tth, 0.14);
     cam.ph = lerp(cam.ph, cam.tph, 0.14);
     cam.r = lerp(cam.r, cam.tr, 0.14);
+    if (cam.goal) cam.target.lerp(cam.goal, 0.12);   // 미니맵에서 고른 구역·멤버로 부드럽게 이동
     placeCamera();
 
     updateFigures(dt);
@@ -936,7 +938,33 @@
     const cam = S.cam;
     cam.user = false;
     cam.tth = 0; cam.tph = 0.62;
+    if (cam.goal) cam.goal.set(0, 0.7, 0.4);
+    if (cam.goal && cam.target) cam.target.copy(cam.goal);
     fitView(true);
+  }
+
+  /* =========================================================
+     미니맵 연동 — SVG 좌표(720x400)로 구역·멤버를 가리킨다
+     ========================================================= */
+  function focusPoint(sx, sy, radius){
+    if (!S.ready) return false;
+    const T = S.THREE, cam = S.cam;
+    if (!cam.goal) cam.goal = (cam.target || new T.Vector3(0, 0.7, 0.4)).clone();
+    const x = Number(sx), y = Number(sy);
+    if (!isFinite(x) || !isFinite(y)) return false;
+    cam.goal.set(wx(x), 0.85, wz(y));
+    cam.user = true;                       // 크기가 바뀌어도 내가 잡은 시점을 유지
+    cam.tr = clamp(Number(radius) || 12, 6.5, 30);
+    cam.tph = clamp(cam.tph, 0.3, 1.05);   // 너무 납작/수직인 시점은 살짝 펴 준다
+    if (!S.active) setActive(true);
+    return true;
+  }
+
+  function focusRoom(key){
+    const r = ROOMS.find(x => x.key === key);
+    if (!r) return false;
+    const R = { meeting: 14.5, desk: 18, lounge: 17, cafe: 17 }[key] || 16;
+    return focusPoint((r.x1 + r.x2) / 2, (r.y1 + r.y2) / 2, R);
   }
 
   /* =========================================================
@@ -974,6 +1002,7 @@
 
   window.Office3D = {
     supported, load, attach, sync, resize, refresh, setActive, resetView, fitView,
+    focusPoint, focusRoom,
     isReady: () => S.ready,
     isFailed: () => S.failed,
     lastError: () => S.error,

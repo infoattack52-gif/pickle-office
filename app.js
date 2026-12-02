@@ -537,6 +537,173 @@ const mapLayer = { people:null, bubbles:null, nodes:new Map(), raf:null, last:0 
 function initMap(){
   mapLayer.people = $('#peopleLayer');
   mapLayer.bubbles = $('#bubbleLayer');
+  /* 미니맵이 어떤 이유로 실패해도 지도·채팅은 그대로 돌아가게 감싼다 */
+  try{ initMiniMap(); }catch(e){ console.warn('[minimap] 초기화 실패', e); }
+}
+
+/* =========================================================
+   🗺️ 미니맵 — 4개 구역 + 멤버 점 (오피스맵 코너 오버레이)
+   · 점 위치는 2D SVG 좌표(720x400)를 그대로 %로 옮긴다 → 3D·2D 모두 같은 위치
+   · 구역/멤버를 누르면 3D 카메라가 그쪽으로 부드럽게 이동, 2D는 구역 카드를 연다
+   ========================================================= */
+const MM_KEY = 'pickle.office.minimap.v1';
+let mmOpen = true;         // 펼침 여부
+let mmTouched = false;     // 사용자가 직접 접고 편 적이 있는지
+let mmRoomFocus = null;    // 2D에서 열어 둔 구역 카드
+
+function mmRenderOpen(){
+  const root = $('#miniMap');
+  if (!root) return;
+  root.setAttribute('data-open', mmOpen ? '1' : '0');
+  const btn = $('#miniMapToggle');
+  if (btn){
+    btn.setAttribute('aria-expanded', mmOpen ? 'true' : 'false');
+    btn.title = mmOpen ? '미니맵 접기' : '미니맵 펼치기';
+  }
+  if (!mmOpen) mmHideTip();
+}
+
+function mmSavePref(){
+  try{ localStorage.setItem(MM_KEY, mmOpen ? '1' : '0'); }catch(e){}
+}
+
+function initMiniMap(){
+  const root = $('#miniMap');
+  if (!root) return;
+  let stored = null;
+  try{ stored = localStorage.getItem(MM_KEY); }catch(e){}
+  if (stored === '1' || stored === '0'){ mmOpen = stored === '1'; mmTouched = true; }
+  else mmOpen = window.innerWidth > 560;   // 폰·폴더블 커버는 접힌 채로 시작해 맵을 가리지 않는다
+  mmRenderOpen();
+
+  $('#miniMapToggle')?.addEventListener('click', () => {
+    mmOpen = !mmOpen; mmTouched = true;
+    mmRenderOpen(); mmSavePref();
+    if (!mmOpen){ const c = $('#roomCard'); if (c) { mmRoomFocus = null; renderRoomCard(); } }
+  });
+
+  $$('.mm-room', root).forEach(btn => {
+    btn.addEventListener('click', () => mmRoomClick(btn.getAttribute('data-room')));
+  });
+
+  $('#miniMapPlan')?.addEventListener('pointerleave', () => mmHideTip());
+  mmSync();
+}
+
+/* 점 만들기·갱신 */
+function mmSync(){
+  const box = $('#miniMapDots');
+  if (!box) return;
+  const alive = new Set();
+  mapLayer.nodes.forEach(n => {
+    if (!n || !n.m) return;
+    alive.add(n.id);
+    let dot = box.querySelector(`[data-mm="${mmEsc(n.id)}"]`);
+    if (!dot){
+      dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'mm-dot';
+      dot.setAttribute('data-mm', n.id);
+      dot.addEventListener('click', (e) => { e.stopPropagation(); selectMember(n.id, { focus:true, force:true }); });
+      dot.addEventListener('pointerenter', () => mmShowTip(dot));
+      dot.addEventListener('pointerleave', () => mmHideTip());
+      dot.addEventListener('focus', () => mmShowTip(dot));
+      dot.addEventListener('blur', () => mmHideTip());
+      box.appendChild(dot);
+    }
+    const name = `${n.m.emoji ? n.m.emoji + ' ' : ''}${n.m.name || '이름없음'}`;
+    dot.style.background = n.m.color || '#cbb8dd';
+    dot.setAttribute('title', `${name} · ${ROOM_NAMES[n.room] || ''}`);
+    dot.setAttribute('aria-label', `${name} · ${ROOM_NAMES[n.room] || ''}`);
+    dot.classList.toggle('is-away', isAway(n.m) && !isResting(n.m));
+    dot.classList.toggle('is-selected', n.id === selectedId);
+    mmPlace(n, dot);
+  });
+  Array.from(box.querySelectorAll('.mm-dot')).forEach(d => {
+    if (!alive.has(d.getAttribute('data-mm'))) d.remove();
+  });
+}
+
+function mmEsc(s){ return String(s == null ? '' : s).replace(/["\\]/g, '\\$&'); }
+
+function mmPlace(n, dot){
+  let d = dot;
+  if (!d){
+    const box = $('#miniMapDots');
+    if (!box) return;
+    d = box.querySelector(`[data-mm="${mmEsc(n.id)}"]`);
+  }
+  if (!d) return;
+  d.style.left = (((Number(n.x) || 0) / 720) * 100).toFixed(2) + '%';
+  d.style.top = (((Number(n.y) || 0) / 400) * 100).toFixed(2) + '%';
+}
+
+function mmMarkSelected(){
+  const box = $('#miniMapDots');
+  if (!box) return;
+  box.querySelectorAll('.mm-dot').forEach(d =>
+    d.classList.toggle('is-selected', d.getAttribute('data-mm') === selectedId));
+}
+
+function mmShowTip(dot){
+  const tip = $('#miniMapTip');
+  if (!tip || !dot || !mmOpen) return;
+  const n = mapLayer.nodes.get(dot.getAttribute('data-mm'));
+  if (!n || !n.m) return;
+  tip.textContent = `${n.m.emoji ? n.m.emoji + ' ' : ''}${n.m.name || '이름없음'} · ${ROOM_NAMES[n.room] || ''}`;
+  tip.hidden = false;
+  tip.classList.toggle('is-flip', (Number(n.y) || 0) < 90);   // 위쪽 구역이면 라벨을 점 아래로
+  tip.style.left = (((Number(n.x) || 0) / 720) * 100).toFixed(2) + '%';
+  tip.style.top = (((Number(n.y) || 0) / 400) * 100).toFixed(2) + '%';
+}
+
+function mmHideTip(){
+  const tip = $('#miniMapTip');
+  if (tip) tip.hidden = true;
+}
+
+/* 구역 누르기 — 3D는 카메라 이동, 2D는 그 구역 멤버 카드 */
+function mmRoomClick(room){
+  if (!ROOM_NAMES[room]) return;
+  const btn = $(`.mm-room[data-room="${room}"]`);
+  if (btn){
+    btn.classList.add('is-active');
+    setTimeout(() => btn.classList.remove('is-active'), 900);
+  }
+  if (mapView === '3d' && window.Office3D && Office3D.isReady()){
+    Office3D.focusRoom(room);
+    return;
+  }
+  openRoomCard(room);
+}
+
+function openRoomCard(room){
+  mmRoomFocus = room;
+  renderRoomCard();
+  const host = $('#roomCard');
+  if (host) host.scrollIntoView({ block:'nearest', behavior:'smooth' });
+}
+
+function renderRoomCard(){
+  const host = $('#roomCard');
+  if (!host) return;
+  const room = mmRoomFocus;
+  if (!room){ host.hidden = true; host.innerHTML = ''; return; }
+  const people = memberList().filter(m => decideRoom(m) === room);
+  host.hidden = false;
+  host.innerHTML = `
+    <div class="rc-head">
+      <span class="rc-title">🗺️ ${esc(ROOM_NAMES[room] || '')}</span>
+      <span class="hint">${people.length ? `${people.length}명 · 이름을 누르면 자세히 보여요` : '지금은 아무도 없어요'}</span>
+      <button type="button" class="btn btn-ghost btn-tiny" id="rcClose" style="margin-left:auto">닫기</button>
+    </div>
+    <div class="rc-members">
+      ${people.length
+        ? people.map(m => `<button type="button" class="rc-chip" data-id="${esc(m.id)}"><span class="rc-av" style="background:${esc(m.color || '#eee')}">${esc(m.emoji || '🙂')}</span>${esc(m.name || '이름없음')}</button>`).join('')
+        : '<span class="rc-empty">이 구역에 있는 비서가 없어요.</span>'}
+    </div>`;
+  $('#rcClose')?.addEventListener('click', () => { mmRoomFocus = null; renderRoomCard(); });
+  $$('.rc-chip', host).forEach(b => b.addEventListener('click', () => selectMember(b.getAttribute('data-id'), { force:true })));
 }
 
 /* =========================================================
@@ -892,6 +1059,8 @@ function syncPeople(){
 
   /* 3D 피규어·이름표도 같은 목록으로 맞춘다 */
   if (window.Office3D && Office3D.isReady() && map3dState === 'ready') Office3D.sync();
+  /* 미니맵 점도 같은 목록·위치로 맞춘다 */
+  try{ mmSync(); if (mmRoomFocus) renderRoomCard(); }catch(e){ console.warn('[minimap] 동기화 실패', e); }
 }
 
 /* 이전 이름 호환 */
@@ -945,6 +1114,7 @@ function tick(t){
 function placeNode(n){
   n.g.setAttribute('transform', `translate(${n.x.toFixed(2)},${(n.y + (n.bob || 0)).toFixed(2)})`);
   layoutBubble(n);
+  try{ mmPlace(n); }catch(e){}
 }
 
 /* ---------- 말풍선 ---------- */
@@ -1212,15 +1382,27 @@ function wanderStep(){
 }
 
 /* ---------- 선택/상세 ---------- */
-function selectMember(id){
-  selectedId = (selectedId === id) ? null : id;
+function selectMember(id, opts){
+  const force = !!(opts && opts.force);
+  selectedId = (!force && selectedId === id) ? null : id;
   mapLayer.nodes.forEach(n => n.g.classList.toggle('is-selected', n.id === selectedId));
   if (window.Office3D && Office3D.isReady()) Office3D.sync();
   renderStrip();
   renderPersonDetail();
+  try{ mmMarkSelected(); }catch(e){}
   if (selectedId){
-    const host = $('#personDetail');
-    if (host) host.scrollIntoView({ block:'nearest', behavior:'smooth' });
+    const focus = !!(opts && opts.focus) && mapView === '3d' && window.Office3D && Office3D.isReady();
+    if (focus){
+      /* 미니맵에서 고른 멤버 — 3D 카메라가 그 캐릭터로 부드럽게 이동 */
+      const n = mapLayer.nodes.get(id);
+      if (n) Office3D.focusPoint(n.x, n.y, 10.5);
+      else Office3D.focusRoom(decideRoom(state.members[id] || {}));
+    }
+    /* 미니맵에서 고를 때는 맵이 화면 밖으로 밀려나지 않도록 스크롤하지 않는다 */
+    if (!focus){
+      const host = $('#personDetail');
+      if (host) host.scrollIntoView({ block:'nearest', behavior:'smooth' });
+    }
   }
 }
 
@@ -3022,6 +3204,11 @@ function wireEvents(){
     lastW = w;
     mapLayer.nodes.forEach(n => updateBubble(n));
     if (window.Office3D && Office3D.isReady()) Office3D.resize();
+    /* 직접 접고 편 적이 없으면 폭에 맞춰 자동으로 — 폰에서는 맵을 가리지 않게 접는다 */
+    if (!mmTouched){
+      const want = w > 560;
+      if (want !== mmOpen){ mmOpen = want; mmRenderOpen(); }
+    }
   });
 
   /* 첫 사용자 동작에서 오디오 준비 */

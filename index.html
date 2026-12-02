@@ -6,7 +6,7 @@
 <title>🏢 피클 합동 비서실</title>
 <meta name="description" content="피클들이 함께 일하는 합동 비서실 — 오피스 맵, 실시간 채팅, 공유 파일함, 공유 업무 보드" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261202h" />
+<link rel="stylesheet" href="styles.css?v=20261203a" />
 </head>
 <body data-bubble="always">
 
@@ -42,7 +42,7 @@
   <section class="card map-card">
     <div class="card-head">
       <h2>🗺️ 오피스 맵</h2>
-      <span class="hint">회의할 때만 회의실 · 일할 때만 작업실 · 지시 대기는 라운지 · 쉬는 비서는 카페로 이동해요 · 캐릭터/말풍선을 누르면 자세히 보여요</span>
+      <span class="hint">회의할 때만 회의실 · 일할 때만 작업실 · 지시 대기는 라운지 · 쉬는 비서는 카페로 이동해요 · 캐릭터/말풍선을 누르면 자세히 보여요 (미니맵: 구역·멤버를 누르면 그쪽으로)</span>
     </div>
 
     <div class="map-wrap view-2d">
@@ -117,9 +117,27 @@
         <g id="peopleLayer"></g>
         <g id="bubbleLayer"></g>
       </svg>
+
+      <!-- 🗺️ 미니맵 — 4개 구역 + 멤버 현재 위치 (3D·2D 위에 겹치는 작은 지도) -->
+      <div class="mini-map" id="miniMap" data-open="1" aria-label="미니맵">
+        <button type="button" class="mm-toggle" id="miniMapToggle" aria-expanded="true" aria-controls="miniMapPanel" title="미니맵 접기/펼치기">
+          <span class="mm-toggle-ico">🗺️</span><span class="mm-toggle-txt">미니맵</span>
+        </button>
+        <div class="mm-panel" id="miniMapPanel">
+          <div class="mm-plan" id="miniMapPlan">
+            <button type="button" class="mm-room" data-room="meeting" title="회의실로 보기" style="left:2.22%;top:4%;width:33.33%;height:45%"><span>회의실</span></button>
+            <button type="button" class="mm-room" data-room="desk" title="작업실로 보기" style="left:37.22%;top:4%;width:60.55%;height:45%"><span>작업실</span></button>
+            <button type="button" class="mm-room" data-room="lounge" title="라운지로 보기" style="left:2.22%;top:52%;width:47.22%;height:44%"><span>라운지</span></button>
+            <button type="button" class="mm-room" data-room="cafe" title="카페로 보기" style="left:51.11%;top:52%;width:46.66%;height:44%"><span>카페</span></button>
+            <div class="mm-dots" id="miniMapDots"></div>
+            <span class="mm-tip" id="miniMapTip" hidden></span>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div id="personDetail" class="person-detail" hidden></div>
+    <div id="roomCard" class="room-card" hidden></div>
     <div id="memberStrip" class="member-strip"></div>
   </section>
 
@@ -627,7 +645,7 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="office3d.js?v=20261202d"></script>
-<script src="app.js?v=20261202d"></script>
+<script src="office3d.js?v=20261203a"></script>
+<script src="app.js?v=20261203a"></script>
 </body>
 </html>
