@@ -35,9 +35,10 @@ export async function verifyAxCaller(authorization: string | null | undefined): 
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return false;
-    const data = (await res.json()) as { users?: Array<{ email?: string; emailVerified?: boolean }> };
+    const data = (await res.json()) as { users?: Array<{ email?: string }> };
     const user = data.users && data.users[0];
-    if (!user || !user.email || user.emailVerified === false) return false;
+    if (!user || !user.email) return false;
+    // 허용 이메일 목록이 정확한 4개뿐이라 emailVerified 조건은 두지 않는다(비서실 계정은 메일 인증 링크를 쓰지 않아 항상 false).
     return ALLOWED_CALLER_EMAILS.has(user.email.toLowerCase());
   } catch {
     return false;

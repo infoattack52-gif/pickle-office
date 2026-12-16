@@ -188,6 +188,14 @@ describe("AX 웹훅 호출자 확인", () => {
     );
   });
 
+  it("accepts an allowed office account even when emailVerified is false", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ users: [{ email: "evve@pickle-office.local", emailVerified: false }] })),
+    );
+    expect(await verifyAxCaller("Bearer id-token")).toBe(true);
+  });
+
   it("rejects a missing, malformed, disallowed or invalid caller", async () => {
     expect(await verifyAxCaller(null)).toBe(false);
     expect(await verifyAxCaller("Basic abc")).toBe(false);
