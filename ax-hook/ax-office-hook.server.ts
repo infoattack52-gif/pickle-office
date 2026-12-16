@@ -16,6 +16,12 @@ const AX_SENDER = { from: "@AX전문가", name: "AX전문가" };
 let cached: { data: any; at: number } | null = null;
 let inflight: Promise<any> | null = null;
 
+/** 테스트 전용: 지식 DB 캐시를 비운다. */
+export function resetAxDataCache() {
+  cached = null;
+  inflight = null;
+}
+
 async function fetchAxData(): Promise<any> {
   const res = await fetch(AX_DATA_URL, {
     headers: { Accept: "application/json" },
