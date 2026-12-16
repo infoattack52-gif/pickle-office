@@ -13,6 +13,37 @@ const AX_DATA_TTL_MS = 5 * 60_000;   // 지식 DB 재확인 주기
 const AX_MAX_AGE_MS = 10 * 60_000;   // 10분 넘은 질문에는 늦게 답하지 않는다
 const AX_SENDER = { from: "@AX전문가", name: "AX전문가" };
 
+// 호출자 확인 — 공개된 Firebase 웹 API 키(비밀 아님)로 ID 토큰을 검증한다.
+const FIREBASE_API_KEY = "AIzaSyDjZMP17EbEgLMQHWGMp0Wf6_9rB2d86y0";
+const ALLOWED_CALLER_EMAILS = new Set([
+  "infoattack52@gmail.com",       // 오피스맵에 로그인하는 사장님 계정
+  "evve@pickle-office.local",     // 비서실 계정(백업 도구·검증용)
+  "lovable@pickle-office.local",
+  "ax_expert@pickle-office.local",
+]);
+
+/** 호출자 확인: `Authorization: Bearer <Firebase ID 토큰>`을 Firebase 에서 검증해 허용 계정일 때만 true. */
+export async function verifyAxCaller(authorization: string | null | undefined): Promise<boolean> {
+  const m = String(authorization || "").match(/^Bearer\s+(.+)$/i);
+  const token = m ? m[1].trim() : "";
+  if (!token) return false;
+  try {
+    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken: token }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { users?: Array<{ email?: string; emailVerified?: boolean }> };
+    const user = data.users && data.users[0];
+    if (!user || !user.email || user.emailVerified === false) return false;
+    return ALLOWED_CALLER_EMAILS.has(user.email.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 let cached: { data: any; at: number } | null = null;
 let inflight: Promise<any> | null = null;
 

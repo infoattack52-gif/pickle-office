@@ -18,7 +18,7 @@ const ROOM_TABS = {
   main: { id:'main', path:ROOM, hint:'@이름 으로 말 걸면 그 피클에게 업무가 갑니다',
           placeholder:'메시지를 입력하세요 (사진은 📎·드래그·Ctrl+V)',
           empty:'첫 메시지를 남겨 보세요. 예: <b>@이브</b> 오늘 할 일 정리해줘' },
-  ax:   { id:'ax', path:AX_ROOM, hint:'AX 전환 질문 전용 · 새 글은 5분 감시가 @AX전문가 답장과 연결합니다',
+  ax:   { id:'ax', path:AX_ROOM, hint:'AX 전환 질문 전용 · 보내면 @AX전문가가 1~2초 안에 답합니다',
           placeholder:'AX 전환 질문을 입력하세요 — 보내면 @AX전문가에게 전달돼요',
           empty:'아직 AX 전용 방에 글이 없어요. AX 전환 질문을 남겨 보세요 — <b>@AX전문가</b>가 근거 논문과 실제 케이스로 답합니다.' },
 };
@@ -28,6 +28,9 @@ const HOOKS = [
   'https://ai-roundtable-studio.lovable.app/api/public/office-hook',
   'https://agent-on.lovable.app/api/public/office-hook',
 ];
+/* 🧠 AX 전용 방 실시간 웹훅 (2026-12-16) — 보내면 1~2초 안에 @AX전문가가
+   지식 DB(GitHub raw ax-data)로 근거 논문·케이스 답장을 r_<id>_ax_expert 키에 1회만 저장한다. 실패해도 5분 감시가 백업으로 답한다. */
+const AX_HOOK = 'https://ai-roundtable-studio.lovable.app/api/public/ax-office-hook';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -619,7 +622,7 @@ function renderMentionBar(){
   }).join('');
 
   bar.innerHTML = activeRoom === 'ax'
-    ? chips + `<span class="chip-note">보내면 5분 감시가 @AX전문가 답장을 연결해요</span>`
+    ? chips + `<span class="chip-note">보내면 @AX전문가가 1~2초 안에 답해요</span>`
     : chips + `<button type="button" class="chip chip-all" data-mention="@전체" title="전체에게">📢 @전체</button>`;
 }
 
@@ -2978,7 +2981,8 @@ async function sendMessage(text){
     const body = t || note;
     const message = { from: me.handle, name: me.name, text: body, ts, attachments: outAtts };
     await apiPut(`${rpath}/messages/${id}`, message);
-    /* AI 라운드테이블·에이전트온 웹훅은 전체 비서실(rooms/main) 글에만 보낸다 — AX 전용 방은 5분 감시가 연결한다 */
+    /* AI 라운드테이블·에이전트온 웹훅은 전체 비서실(rooms/main) 글에만 보낸다.
+       🧠 AX 전용 방 글은 AX 실시간 웹훅으로 보낸다(서버가 질문을 다시 읽어 @AX전문가 답장을 저장 · 실패 시 5분 감시가 백업). */
     if (room === 'main'){
       HOOKS.forEach(url => {
         fetch(url, {
@@ -2987,6 +2991,16 @@ async function sendMessage(text){
           body: JSON.stringify({ id, hasAttachments: outAtts.length > 0, attachmentCount: outAtts.length }),
         }).catch(() => {});
       });
+    } else if (room === 'ax' && AX_HOOK){
+      /* 로그인한 사장님의 Firebase ID 토큰을 Bearer 로 붙여 호출한다 — 서버가 허용 계정인지 검증한다 */
+      driveIdToken(false).then(token => {
+        if (!token) return;
+        return fetch(AX_HOOK, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ id, room: 'ax', text: body, from: me.handle, name: me.name }),
+        });
+      }).catch(() => {});
     }
     const input = $('#chatInput'); if (input) input.value = '';
     staged = staged.filter(a => failedIds.includes(a.id));
@@ -2997,7 +3011,7 @@ async function sendMessage(text){
     outAtts.forEach(a => { if (room === 'ax' && !isDriveAtt(a)) fstore[a.id] = { ...a, msgId: id }; else state.files[a.id] = { ...a, msgId: id }; });
     indexMessages();
     renderChat(); renderFileBox(); renderPeople();
-    if (room === 'ax') toast('🧠 AX 전용 방에 올렸어요 — 5분 감시가 @AX전문가에게 연결합니다');
+    if (room === 'ax') toast('🧠 AX 전용 방에 올렸어요 — @AX전문가가 곧 답해요');
     loadMessages(room);
   }catch(err){
     console.warn(err);

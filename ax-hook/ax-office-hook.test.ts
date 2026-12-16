@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildAxAnswer, buildAxReplyKey, cleanQuestion } from "@/lib/ai/ax-search";
-import { handleAxOfficeHook, resetAxDataCache } from "@/lib/ai/ax-office-hook.server";
+import { handleAxOfficeHook, resetAxDataCache, verifyAxCaller } from "@/lib/ai/ax-office-hook.server";
 
 const DB = "https://hub.example";
 const DATA_URL_PART = "ax-data/ax-web-data.json";
@@ -172,5 +172,31 @@ describe("AX 전용 방 실시간 웹훅", () => {
     dataOk = false;
     expect(await handleAxOfficeHook(DB, "msg")).toEqual({ ok: false, error: "knowledge data unavailable" });
     expect(puts).toHaveLength(0);
+  });
+});
+
+describe("AX 웹훅 호출자 확인", () => {
+  it("accepts an allowed account's Firebase ID token", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ users: [{ email: "infoattack52@gmail.com", emailVerified: true }] })),
+    );
+    expect(await verifyAxCaller("Bearer id-token")).toBe(true);
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining("accounts:lookup"),
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("rejects a missing, malformed, disallowed or invalid caller", async () => {
+    expect(await verifyAxCaller(null)).toBe(false);
+    expect(await verifyAxCaller("Basic abc")).toBe(false);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ users: [{ email: "someone@example.com", emailVerified: true }] })),
+    );
+    expect(await verifyAxCaller("Bearer id-token")).toBe(false);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 400 })));
+    expect(await verifyAxCaller("Bearer id-token")).toBe(false);
   });
 });
