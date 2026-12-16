@@ -3443,6 +3443,16 @@ function bootAuth(){
     }
   });
 
+  auth.getRedirectResult().then((res) => {
+    try{ sessionStorage.removeItem('pickle_auth_redirect_tried'); }catch(_){}
+    if (res && res.user) useDriveCredential(res);
+  }).catch((e) => {
+    try{ sessionStorage.removeItem('pickle_auth_redirect_tried'); }catch(_){}
+    if (e && e.code !== 'auth/popup-closed-by-user'){
+      showLogin('로그인 중 오류가 발생했어요: ' + (e.message || e.code || '다시 시도해 주세요'));
+    }
+  });
+
   if (btn){
     btn.addEventListener('click', async () => {
       if (err) err.hidden = true;
@@ -3451,10 +3461,20 @@ function bootAuth(){
         /* 로그인과 동시에 받은 액세스 토큰을 그대로 드라이브에 쓴다 */
         useDriveCredential(res);
       }catch(e){
-        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')){
+        const code = e && e.code;
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment'){
           auth.signInWithRedirect(loginProvider());
-        }else if (e && e.code !== 'auth/popup-closed-by-user'){
-          showLogin('로그인 중 오류가 발생했어요: ' + (e.message || e.code || '다시 시도해 주세요'));
+        }else if (code === 'auth/internal-error'){
+          let tried = false;
+          try{ tried = sessionStorage.getItem('pickle_auth_redirect_tried') === '1'; }catch(_){}
+          if (!tried){
+            try{ sessionStorage.setItem('pickle_auth_redirect_tried', '1'); }catch(_){}
+            auth.signInWithRedirect(loginProvider());
+            return;
+          }
+          showLogin('로그인 중 오류가 발생했어요: ' + (e.message || code || '다시 시도해 주세요'));
+        }else if (code !== 'auth/popup-closed-by-user'){
+          showLogin('로그인 중 오류가 발생했어요: ' + (e.message || code || '다시 시도해 주세요'));
         }
       }
     });
