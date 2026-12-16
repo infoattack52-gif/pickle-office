@@ -25,7 +25,7 @@ const ALLOWED_CALLER_EMAILS = new Set([
 /** 호출자 확인: `Authorization: Bearer <Firebase ID 토큰>`을 Firebase 에서 검증해 허용 계정일 때만 true. */
 export async function verifyAxCaller(authorization: string | null | undefined): Promise<boolean> {
   const m = String(authorization || "").match(/^Bearer\s+(.+)$/i);
-  const token = m ? m[1].trim() : "";
+  const token = m?.[1]?.trim() ?? "";
   if (!token) return false;
   try {
     const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_API_KEY}`, {
