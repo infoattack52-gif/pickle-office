@@ -10,6 +10,19 @@
 const DB   = 'https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app';
 const SITE = 'https://infoattack52-gif.github.io/pickle-office/';
 const ROOM = 'rooms/main';
+/* 🧠 AX 전용 방 (2026-12-16 신설) — RTDB 규칙이 rooms/$room 을 허용해 저장 경로를 아예 rooms/ax 로 따로 둔다.
+   · 전체 비서실(rooms/main)과 메시지가 섞이지 않는다.
+   · @AX전문가가 이 방(rooms/ax/messages)에 답장을 올리고, 5분 감시(check.sh)가 이 방의 새 글을 잡는다. */
+const AX_ROOM = 'rooms/ax';
+const ROOM_TABS = {
+  main: { id:'main', path:ROOM, hint:'@이름 으로 말 걸면 그 피클에게 업무가 갑니다',
+          placeholder:'메시지를 입력하세요 (사진은 📎·드래그·Ctrl+V)',
+          empty:'첫 메시지를 남겨 보세요. 예: <b>@이브</b> 오늘 할 일 정리해줘' },
+  ax:   { id:'ax', path:AX_ROOM, hint:'AX 전환 질문 전용 · 새 글은 5분 감시가 @AX전문가 답장과 연결합니다',
+          placeholder:'AX 전환 질문을 입력하세요 — 보내면 @AX전문가에게 전달돼요',
+          empty:'아직 AX 전용 방에 글이 없어요. AX 전환 질문을 남겨 보세요 — <b>@AX전문가</b>가 근거 논문과 실제 케이스로 답합니다.' },
+};
+const ROOM_PREF_KEY = 'pickle.office.room.v1';
 /* 메시지를 남기면 함께 알릴 러버블 비서 웹훅 */
 const HOOKS = [
   'https://ai-roundtable-studio.lovable.app/api/public/office-hook',
@@ -116,12 +129,17 @@ let settings = { ...DEFAULT_SETTINGS };
 const state = {
   members: {},
   messages: {},
+  axMessages: {},       // rooms/ax/messages — 🧠 AX 전용 방
   tasks: {},
   files: {},            // DB 파일함에서 직접 읽어 온 것 (지연 로딩)
+  axFiles: {},          // rooms/ax/files — AX 전용 방 첨부
   drive: {},            // rooms/main/drive — 구글 드라이브 폴더 트리
   lastMsgByHandle: {},
   newestTs: 0,
+  newestAxTs: 0,
 };
+let activeRoom = 'main';               // 지금 보고 있는 방 탭: 'main' | 'ax'
+const roomUnread = { main: 0, ax: 0 }; // 다른 방에 새 글이 오면 탭에 뱃지로 표시
 /* ☁️ 드라이브 액세스 토큰 (localStorage 보관 · 로그아웃하면 흔적까지 삭제) */
 let driveAuth = { token:'', exp:0, email:'', last:0 };
 let uploadTargetId = LOCAL_TARGET;
@@ -136,7 +154,7 @@ let fileFilter = 'all';
 let sending = false;
 let staged = [];               // 전송 대기 첨부
 const knownMsgIds = new Set(); // 알림음용
-let lastChatCount = 0;
+const lastChatCountByRoom = { main: 0, ax: 0 };
 
 /* ---------- 유틸 ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -266,7 +284,12 @@ async function http(method, path, body, retried){
 const apiPut    = (p, d) => http('PUT', p, d);
 const apiPatch  = (p, d) => http('PATCH', p, d);
 const apiDelete = (p)    => http('DELETE', p);
-const MSG_QUERY = `${ROOM}/messages.json?orderBy=%22ts%22&limitToLast=${MAX_CHAT_MESSAGES}`;
+function roomPath(room){ return room === 'ax' ? AX_ROOM : ROOM; }
+function messagesOf(room){ return room === 'ax' ? state.axMessages : state.messages; }
+function filesOfRoom(room){ return room === 'ax' ? state.axFiles : state.files; }
+function roomMsgQuery(room){ return `${roomPath(room)}/messages.json?orderBy=%22ts%22&limitToLast=${MAX_CHAT_MESSAGES}`; }
+function findMessage(id){ return state.messages[id] || state.axMessages[id] || null; }
+const MSG_QUERY = roomMsgQuery('main');
 
 /* ---------- 데이터 로드 ---------- */
 function normalizeMap(obj){
@@ -274,26 +297,30 @@ function normalizeMap(obj){
   return obj;
 }
 function indexMessages(){
+  const all = [...Object.values(state.messages), ...Object.values(state.axMessages)];
   const byHandle = {};
-  Object.values(state.messages).forEach(m => {
+  all.forEach(m => {
     if (!m || !m.from) return;
     const cur = byHandle[m.from];
     if (!cur || (Number(m.ts) || 0) > (Number(cur.ts) || 0)) byHandle[m.from] = m;
   });
   state.lastMsgByHandle = byHandle;
-  let newest = 0;
+  let newest = 0, newestAx = 0;
   Object.values(state.messages).forEach(m => { const t = Number(m.ts) || 0; if (t > newest) newest = t; });
+  Object.values(state.axMessages).forEach(m => { const t = Number(m.ts) || 0; if (t > newestAx) newestAx = t; });
   state.newestTs = newest;
+  state.newestAxTs = newestAx;
 }
 
 async function loadAll(opts = {}){
   try{
-    const jobs = [http('GET','members'), http('GET', MSG_QUERY), http('GET', `${ROOM}/tasks`), http('GET', `${ROOM}/drive`)];
-    const [members, messages, tasks, drive] = await Promise.all(jobs);
-    state.members  = normalizeMap(members);
-    state.messages = normalizeMap(messages);
-    state.tasks    = normalizeMap(tasks);
-    state.drive    = normalizeMap(drive);
+    const jobs = [http('GET','members'), http('GET', roomMsgQuery('main')), http('GET', roomMsgQuery('ax')), http('GET', `${ROOM}/tasks`), http('GET', `${ROOM}/drive`)];
+    const [members, messages, axMessages, tasks, drive] = await Promise.all(jobs);
+    state.members    = normalizeMap(members);
+    state.messages   = normalizeMap(messages);
+    state.axMessages = normalizeMap(axMessages);
+    state.tasks      = normalizeMap(tasks);
+    state.drive      = normalizeMap(drive);
     indexMessages();
     loadedOnce = true;
     lastFullLoad = Date.now();
@@ -316,11 +343,13 @@ async function loadTasks(){
     renderBoard();
   }catch(e){ console.warn('[tasks]', e); }
 }
-async function loadMessages(){
+async function loadMessages(room = 'main'){
+  const key = room === 'ax' ? 'axMessages' : 'messages';
   try{
-    state.messages = normalizeMap(await http('GET', MSG_QUERY));
+    state[key] = normalizeMap(await http('GET', roomMsgQuery(room)));
     indexMessages();
     renderChat(); renderPeople(); renderStrip(); renderPersonDetail(); renderFileBox();
+    if (room === 'ax') syncRoomTabs();
     maybeNotify();
   }catch(e){ console.warn('[messages]', e); }
 }
@@ -363,16 +392,23 @@ function handleStreamEvent(ev, payload){
     renderPeople(); renderStrip(); renderMentionBar(); renderPersonDetail(); renderOwnerSelects();
     return;
   }
-  if (path === '/rooms/main/messages'){ loadMessages(); return; }
-  m = path.match(/^\/rooms\/main\/messages\/([^/]+)$/);
+  if (path === '/rooms/main/messages'){ loadMessages('main'); return; }
+  if (path === '/rooms/ax/messages'){ loadMessages('ax'); return; }
+  m = path.match(/^\/rooms\/(main|ax)\/messages\/([^/]+)$/);
   if (m){
-    const id = m[1];
-    const before = Object.keys(state.messages).length;
-    if (ev === 'cancel' || data === null) delete state.messages[id];
-    else state.messages[id] = { ...(state.messages[id] || {}), ...data };
+    const room = m[1];
+    const id = m[2];
+    const store = messagesOf(room);
+    const before = Object.keys(store).length;
+    if (ev === 'cancel' || data === null) delete store[id];
+    else store[id] = { ...(store[id] || {}), ...data };
     indexMessages();
     renderChat(); renderPeople(); renderStrip(); renderPersonDetail(); renderFileBox();
-    if (Object.keys(state.messages).length !== before) maybeNotify();
+    if (room === 'ax') syncRoomTabs();
+    if (Object.keys(store).length !== before){
+      if (room !== activeRoom) bumpRoomUnread(room, 1);
+      maybeNotify();
+    }
     return;
   }
   if (path === '/rooms/main/tasks' || /^\/rooms\/main\/tasks\/[^/]+$/.test(path)){
@@ -387,6 +423,18 @@ function handleStreamEvent(ev, payload){
   }
   if (path.startsWith('/rooms/main/drive')){
     loadDriveTree();
+    return;
+  }
+  if (path === '/rooms/ax/files'){
+    state.axFilesStale = true;
+    return;
+  }
+  m = path.match(/^\/rooms\/ax\/files\/([^/]+)$/);
+  if (m && (data === null || typeof data === 'object')){
+    const id = m[1];
+    if (ev === 'cancel' || data === null) delete state.axFiles[id];
+    else state.axFiles[id] = { ...(state.axFiles[id] || {}), ...data, id };
+    renderFileBox();
     return;
   }
   if (path === '/rooms/main/files'){
@@ -467,20 +515,26 @@ function stopPolling(){
 async function pollTick(){
   if (streaming) { stopPolling(); return; }
   try{
-    const [members, tasks, head] = await Promise.all([
+    const [members, tasks, head, headAx] = await Promise.all([
       http('GET','members'),
       http('GET', `${ROOM}/tasks`),
       http('GET', `${ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
+      http('GET', `${AX_ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
     ]);
     state.members = normalizeMap(members);
     state.tasks = normalizeMap(tasks);
-    const arr = head ? Object.values(head) : [];
-    const newest = arr.length ? (Number(arr[0].ts) || 0) : 0;
-    if (newest !== state.newestTs || !loadedOnce){
-      state.messages = normalizeMap(await http('GET', MSG_QUERY));
+    const newestOf = (o) => { const arr = o ? Object.values(o) : []; return arr.length ? (Number(arr[0].ts) || 0) : 0; };
+    const newest = newestOf(head);
+    const newestAx = newestOf(headAx);
+    const mainChanged = newest !== state.newestTs;
+    const axChanged = newestAx !== state.newestAxTs;
+    if (mainChanged || axChanged || !loadedOnce){
+      if (mainChanged || !loadedOnce) state.messages = normalizeMap(await http('GET', roomMsgQuery('main')));
+      if (axChanged || !loadedOnce) state.axMessages = normalizeMap(await http('GET', roomMsgQuery('ax')));
       indexMessages();
       loadedOnce = true;
       renderAll();
+      if (axChanged && activeRoom !== 'ax') bumpRoomUnread('ax', 1);
       maybeNotify();
       return;
     }
@@ -491,10 +545,11 @@ async function pollTick(){
 function maybeNotify(){
   if (!knownMsgIds.size){ // 첫 렌더는 알림 없음
     Object.keys(state.messages).forEach(id => knownMsgIds.add(id));
+    Object.keys(state.axMessages).forEach(id => knownMsgIds.add(id));
     return;
   }
   let fresh = 0, freshFile = false;
-  Object.entries(state.messages).forEach(([id, m]) => {
+  [...Object.entries(state.messages), ...Object.entries(state.axMessages)].forEach(([id, m]) => {
     if (knownMsgIds.has(id)) return;
     knownMsgIds.add(id);
     if (!m || m.from === me.handle) return;
@@ -533,18 +588,23 @@ function mentionToken(m){
 function renderMentionBar(){
   const bar = $('#mentionBar');
   if (!bar) return;
-  const items = memberList()
+  let items = memberList()
     .map(m => ({ m, token: mentionToken(m) }))
-    .filter(x => x.token)
-    .sort((a, b) => {
-      const pa = a.m.id in MENTION_FIRST ? MENTION_FIRST[a.m.id] : 9;
-      const pb = b.m.id in MENTION_FIRST ? MENTION_FIRST[b.m.id] : 9;
-      if (pa !== pb) return pa - pb;
-      return String(a.m.name || '').localeCompare(String(b.m.name || ''), 'ko');
-    });
+    .filter(x => x.token);
+  /* 🧠 AX 전용 방: 호출 칩을 @AX전문가 하나로 좁혀 방이 깔끔하게 보이게 한다 */
+  if (activeRoom === 'ax'){
+    const ax = items.find(x => String(x.m.handle || '') === '@AX전문가' || x.m.id === 'ax_expert');
+    items = ax ? [ax] : [{ m: { id:'ax_expert', name:'AX전문가', handle:'@AX전문가', emoji:'🧠' }, token:'@AX전문가' }];
+  }
+  items.sort((a, b) => {
+    const pa = a.m.id in MENTION_FIRST ? MENTION_FIRST[a.m.id] : 9;
+    const pb = b.m.id in MENTION_FIRST ? MENTION_FIRST[b.m.id] : 9;
+    if (pa !== pb) return pa - pb;
+    return String(a.m.name || '').localeCompare(String(b.m.name || ''), 'ko');
+  });
 
   /* 멤버 목록·이름이 그대로면 다시 그리지 않는다(깜박임·깊은 스크롤 초기화 방지) */
-  const sig = items.map(x => `${x.m.id}:${x.token}:${x.m.emoji || ''}:${x.m.name || ''}`).join('|');
+  const sig = activeRoom + '|' + items.map(x => `${x.m.id}:${x.token}:${x.m.emoji || ''}:${x.m.name || ''}`).join('|');
   if (bar.dataset.sig === sig) return;
   bar.dataset.sig = sig;
 
@@ -558,7 +618,9 @@ function renderMentionBar(){
     return `<button type="button" class="chip" data-mention="${esc(token)}" title="${esc(`${name} ${token}`.trim())}">${esc(label)}${sub}</button>`;
   }).join('');
 
-  bar.innerHTML = chips + `<button type="button" class="chip chip-all" data-mention="@전체" title="전체에게">📢 @전체</button>`;
+  bar.innerHTML = activeRoom === 'ax'
+    ? chips + `<span class="chip-note">보내면 5분 감시가 @AX전문가 답장을 연결해요</span>`
+    : chips + `<button type="button" class="chip chip-all" data-mention="@전체" title="전체에게">📢 @전체</button>`;
 }
 
 async function touchPresence(){
@@ -2456,26 +2518,28 @@ function attachmentsHTML(m){
 function renderChat(){
   const log = $('#chatLog');
   if (!log) return;
+  const room = activeRoom;
+  const tab = ROOM_TABS[room] || ROOM_TABS.main;
 
-  const items = Object.entries(state.messages)
+  const items = Object.entries(messagesOf(room))
     .map(([id, m]) => ({ id, ...m }))
     .filter(m => m && (m.text || attachmentsOf(m).length))
     .sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
 
   if (!items.length){
-    log.innerHTML = `<div class="empty">첫 메시지를 남겨 보세요. 예: <b>@이브</b> 오늘 할 일 정리해줘</div>`;
-    lastChatCount = 0;
+    log.innerHTML = `<div class="empty">${tab.empty}</div>`;
+    lastChatCountByRoom[room] = 0;
     return;
   }
 
   const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 120;
-  const grew = items.length !== lastChatCount;
+  const grew = items.length !== lastChatCountByRoom[room];
 
   log.innerHTML = items.map(m => {
     const mem = memberByHandle(m.from);
     const who = m.name || (mem || {}).name || String(m.from || '').replace('@', '');
     const color = safeColor(mem && mem.color);
-    const emoji = (mem && mem.emoji) || '🙂';
+    const emoji = (mem && mem.emoji) || (m.from === '@AX전문가' ? '🧠' : '🙂');
     const isMe = m.from === me.handle;
     return `<div class="msg ${isMe ? 'is-me' : ''}" data-msgid="${esc(m.id)}">
       <span class="av" style="background:${esc(color)}">${esc(emoji)}</span>
@@ -2494,14 +2558,62 @@ function renderChat(){
   $$('[data-img]', log).forEach(btn => {
     btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-img');
-      const owner = Object.values(state.messages).find(mm => attachmentsOf(mm).some(a => a.id === id));
+      const owner = [...Object.values(state.messages), ...Object.values(state.axMessages)]
+        .find(mm => attachmentsOf(mm).some(a => a.id === id));
       const att = owner ? attachmentsOf(owner).find(a => a.id === id) : null;
       if (att) openLightbox(att);
     });
   });
 
   if (settings.autoScroll && (nearBottom || grew)) log.scrollTop = log.scrollHeight;
-  lastChatCount = items.length;
+  lastChatCountByRoom[room] = items.length;
+}
+
+/* =========================================================
+   🏢 전체 비서실 | 🧠 AX 전용 방 — 방 탭
+   ========================================================= */
+function bumpRoomUnread(room, n){
+  if (!ROOM_TABS[room]) return;
+  roomUnread[room] = (roomUnread[room] || 0) + (n || 1);
+  syncRoomTabs();
+}
+function syncRoomTabs(){
+  const tabs = $('#roomTabs');
+  if (tabs){
+    $$('.room-tab', tabs).forEach(btn => {
+      const on = btn.getAttribute('data-room') === activeRoom;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  const card = $('#chat');
+  if (card) card.setAttribute('data-room', activeRoom);
+  const tab = ROOM_TABS[activeRoom] || ROOM_TABS.main;
+  const hint = $('#roomHint'); if (hint) hint.textContent = tab.hint;
+  const input = $('#chatInput'); if (input) input.placeholder = tab.placeholder;
+  ['main','ax'].forEach(r => {
+    const badge = r === 'ax' ? $('#tabAxBadge') : $('#tabMainBadge');
+    if (!badge) return;
+    const n = roomUnread[r] || 0;
+    badge.textContent = n > 99 ? '99+' : String(n);
+    badge.hidden = n <= 0;
+  });
+}
+function setActiveRoom(room){
+  if (!ROOM_TABS[room]) room = 'main';
+  activeRoom = room;
+  roomUnread[room] = 0;
+  try{ localStorage.setItem(ROOM_PREF_KEY, room); }catch(e){}
+  syncRoomTabs();
+  renderMentionBar();
+  renderChat();
+}
+function initRoomTabs(){
+  try{
+    const saved = localStorage.getItem(ROOM_PREF_KEY);
+    if (saved && ROOM_TABS[saved]) activeRoom = saved;
+  }catch(e){}
+  syncRoomTabs();
 }
 
 /* =========================================================
@@ -2509,14 +2621,15 @@ function renderChat(){
    ========================================================= */
 function collectFiles(){
   const seen = new Map();
-  Object.values(state.messages).forEach(m => {
+  const allMsgs = [...Object.values(state.messages), ...Object.values(state.axMessages)];
+  allMsgs.forEach(m => {
     attachmentsOf(m).forEach(a => {
       if (!a || !a.id) return;
       const prev = seen.get(a.id);
       if (!prev || (Number(a.ts) || 0) > (Number(prev.ts) || 0)) seen.set(a.id, { ...a, msgFrom: m.from });
     });
   });
-  Object.values(state.files).forEach(a => {
+  [...Object.values(state.files), ...Object.values(state.axFiles)].forEach(a => {
     if (!a || !a.id || seen.has(a.id)) return;
     seen.set(a.id, a);
   });
@@ -2762,7 +2875,12 @@ function localAttachment(a, ts){
 }
 
 async function sendMessage(text){
-  const t = String(text || '').trim();
+  const room = activeRoom;
+  const rpath = roomPath(room);
+  const store = messagesOf(room);
+  let t = String(text || '').trim();
+  /* 🧠 AX 전용 방에서는 @멘션이 없으면 @AX전문가를 자동으로 붙여 호출한다 */
+  if (room === 'ax' && t && !/@[가-힣A-Za-z0-9_]{1,20}/.test(t)) t = '@AX전문가 ' + t;
   const atts = staged.slice();
   if (!t && !atts.length) return;
   if (sending) return;
@@ -2848,7 +2966,7 @@ async function sendMessage(text){
     } else {
       for (const a of atts){
         const local = localAttachment(a, ts);
-        await apiPut(`${ROOM}/files/${local.id}`, { ...local, msgId: id });
+        await apiPut(`${rpath}/files/${local.id}`, { ...local, msgId: id });
         outAtts.push(local);
       }
     }
@@ -2859,23 +2977,28 @@ async function sendMessage(text){
       : (outAtts.length ? '📎 파일을 올렸어요.' : '');
     const body = t || note;
     const message = { from: me.handle, name: me.name, text: body, ts, attachments: outAtts };
-    await apiPut(`${ROOM}/messages/${id}`, message);
-    HOOKS.forEach(url => {
-      fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, hasAttachments: outAtts.length > 0, attachmentCount: outAtts.length }),
-      }).catch(() => {});
-    });
+    await apiPut(`${rpath}/messages/${id}`, message);
+    /* AI 라운드테이블·에이전트온 웹훅은 전체 비서실(rooms/main) 글에만 보낸다 — AX 전용 방은 5분 감시가 연결한다 */
+    if (room === 'main'){
+      HOOKS.forEach(url => {
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, hasAttachments: outAtts.length > 0, attachmentCount: outAtts.length }),
+        }).catch(() => {});
+      });
+    }
     const input = $('#chatInput'); if (input) input.value = '';
     staged = staged.filter(a => failedIds.includes(a.id));
     renderTray();
     /* 즉시 화면 반영 */
-    state.messages[id] = message;
-    outAtts.forEach(a => { state.files[a.id] = { ...a, msgId: id }; });
+    store[id] = message;
+    const fstore = filesOfRoom(room);
+    outAtts.forEach(a => { if (room === 'ax' && !isDriveAtt(a)) fstore[a.id] = { ...a, msgId: id }; else state.files[a.id] = { ...a, msgId: id }; });
     indexMessages();
     renderChat(); renderFileBox(); renderPeople();
-    loadMessages();
+    if (room === 'ax') toast('🧠 AX 전용 방에 올렸어요 — 5분 감시가 @AX전문가에게 연결합니다');
+    loadMessages(room);
   }catch(err){
     console.warn(err);
     toast('전송 실패 — 연결을 확인해 주세요');
@@ -2905,7 +3028,7 @@ async function createTask(title, owner, status){
 }
 
 function openTaskModal(msgId){
-  const msg = state.messages[msgId];
+  const msg = findMessage(msgId);
   if (!msg) return;
   const modal = $('#taskModal');
   const raw = String(msg.text || '');
@@ -3007,6 +3130,7 @@ function renderAll(){
   renderStrip();
   renderMentionBar();
   renderPersonDetail();
+  syncRoomTabs();
   renderChat();
   renderDriveBox();
   renderUploadTargets();
@@ -3043,6 +3167,15 @@ function wireEvents(){
     chatForm.addEventListener('submit', e => {
       e.preventDefault();
       sendMessage($('#chatInput').value);
+    });
+  }
+
+  /* 🏢 전체 비서실 | 🧠 AX 전용 방 탭 */
+  const roomTabs = $('#roomTabs');
+  if (roomTabs){
+    roomTabs.addEventListener('click', e => {
+      const btn = e.target.closest('.room-tab[data-room]');
+      if (btn) setActiveRoom(btn.getAttribute('data-room'));
     });
   }
 
@@ -3311,6 +3444,7 @@ function init(){
 
   loadSettings();
   loadDriveAuth();
+  initRoomTabs();
   initMap();
   initMap3D();
   wireEvents();

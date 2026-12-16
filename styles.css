@@ -286,6 +286,30 @@ body{
 
 /* ---------- 채팅 ---------- */
 .chat-card{min-height:520px}
+
+/* 🏢 전체 비서실 | 🧠 AX 전용 방 — 방 탭 (2026-12-16) */
+.room-tabs{
+  display:flex;gap:6px;padding:4px;margin:0 0 10px;
+  background:#f6f0fb;border:1px solid #e9def5;border-radius:12px;
+}
+.room-tab{
+  flex:1 1 0;min-width:0;font:inherit;font-size:calc(13.5px * var(--fs-unit));font-weight:700;
+  color:#7a6a8e;background:transparent;border:1px solid transparent;border-radius:9px;
+  padding:8px 10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.room-tab:hover{background:#efe6f8}
+.room-tab.is-on{background:#fff;color:#5b3f86;border-color:#dfcdf2;box-shadow:0 1px 3px rgba(90,60,130,.12)}
+.room-tab[data-room="ax"].is-on{background:#eef7ff;color:#1d5a8a;border-color:#c9e2f7}
+.room-tab-badge{
+  display:inline-block;margin-left:5px;min-width:17px;padding:1px 5px;border-radius:999px;
+  background:#e0607e;color:#fff;font-size:calc(11px * var(--fs-unit));font-weight:700;line-height:1.35;vertical-align:middle;
+}
+.room-tab-badge[hidden]{display:none}
+.chat-card[data-room="ax"] .chat-log{background:linear-gradient(180deg,#f6fbff 0%,#fff 65%);border-radius:12px;padding-left:6px;padding-right:6px}
+.chat-card[data-room="ax"] .msg .text{background:#f2f8ff;border-color:#d8e8f8}
+.chip-note{flex:0 0 auto;display:inline-flex;align-items:center;font-size:calc(12px * var(--fs-unit));color:#5d7f9e;padding:6px 4px}
+
 .chat-log{
   flex:1;overflow-y:auto;padding:6px 4px 8px;min-height:300px;max-height:52vh;
   display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;
@@ -939,6 +963,8 @@ body{overflow-x:hidden}
   .msg .text{font-size:13.5px;padding:8px 10px}
   .msg .av{width:28px;height:28px;font-size:14px}
   .mentions{max-height:64px;gap:5px;padding:8px 0 6px}
+  .room-tab{font-size:12px;padding:7px 6px}
+  .chip-note{font-size:11px}
   .chip{font-size:11.5px;padding:5px 9px}
   .chat-form input{font-size:13px;padding:9px 10px;border-radius:10px}
   .chat-form .btn-primary{padding:9px 12px;font-size:13px;border-radius:10px}

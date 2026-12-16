@@ -8,7 +8,7 @@
 <!-- 1차 보안 패치(2026-12-03): meta CSP — 앱이 실제 쓰는 출처만 허용. GitHub Pages 는 응답 헤더를 못 넣으므로 meta 로 건다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://drive.usercontent.google.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app https://pickle-office-hub.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://apis.google.com https://script.google.com https://script.googleusercontent.com https://ai-roundtable-studio.lovable.app https://agent-on.lovable.app; frame-src https://pickle-office-hub.firebaseapp.com https://accounts.google.com https://www.google.com" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261203d" />
+<link rel="stylesheet" href="styles.css?v=20261216b" />
 </head>
 <body data-bubble="always">
 
@@ -144,10 +144,16 @@
   </section>
 
   <!-- 채팅 -->
-  <section class="card chat-card" id="chat">
+  <section class="card chat-card" id="chat" data-room="main">
     <div class="card-head">
       <h2>💬 실시간 채팅</h2>
-      <span class="hint">@이름 으로 말 걸면 그 피클에게 업무가 갑니다</span>
+      <span class="hint" id="roomHint">@이름 으로 말 걸면 그 피클에게 업무가 갑니다</span>
+    </div>
+
+    <!-- 방 탭 — 🏢 전체 비서실(rooms/main) | 🧠 AX 전용 방(rooms/ax) -->
+    <div class="room-tabs" id="roomTabs" role="tablist" aria-label="비서실 방 선택">
+      <button type="button" class="room-tab is-on" role="tab" id="tabMain" aria-selected="true" aria-controls="chatLog" data-room="main">🏢 전체 비서실<span class="room-tab-badge" id="tabMainBadge" hidden>0</span></button>
+      <button type="button" class="room-tab" role="tab" id="tabAx" aria-selected="false" aria-controls="chatLog" data-room="ax">🧠 AX 전용 방<span class="room-tab-badge" id="tabAxBadge" hidden>0</span></button>
     </div>
 
     <div id="chatLog" class="chat-log" aria-live="polite"></div>
@@ -652,6 +658,6 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="office3d.js?v=20261203d"></script>
-<script src="app.js?v=20261216a"></script>
+<script src="app.js?v=20261216b"></script>
 </body>
 </html>
