@@ -1,0 +1,1966 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-16T15:30:34+09:00",
+  "source": {
+    "api": "OpenAlex Works API",
+    "endpoint": "https://api.openalex.org/works",
+    "filter_policy": {
+      "is_oa": true,
+      "licenses_allowed": [
+        "cc-by",
+        "cc-by-sa",
+        "cc0"
+      ],
+      "licenses_excluded": [
+        "cc-by-nc*",
+        "cc-by-nd*",
+        "기타·미상 라이선스"
+      ],
+      "search_field": "title_and_abstract.search",
+      "selection": "인용수(로그) + 최근 6년 가중 점수 상위"
+    },
+    "queries": [
+      {
+        "topic": "지정 보강(openalex_id)",
+        "returned": 3,
+        "kept": 3
+      }
+    ],
+    "failed_queries": [],
+    "overlay_applied": 27
+  },
+  "stats": {
+    "total": 27,
+    "by_license": {
+      "cc-by": 27
+    },
+    "by_year": {
+      "2019": 1,
+      "2020": 1,
+      "2021": 2,
+      "2022": 4,
+      "2023": 3,
+      "2024": 10,
+      "2025": 6
+    },
+    "by_domain": {
+      "거버넌스·리스크": 11,
+      "도입·실행": 4,
+      "성과·ROI": 4,
+      "에이전트·자동화": 3,
+      "진단·준비도": 3,
+      "전략·리더십": 2
+    },
+    "top_tags": {
+      "거버넌스·리스크": 13,
+      "의료": 6,
+      "전략": 5,
+      "프로세스·워크플로": 5,
+      "성과·ROI": 5,
+      "조직·역량": 4,
+      "도입·실행": 4,
+      "교육": 3,
+      "에이전트·자동화": 3,
+      "리더십": 3
+    },
+    "citations_total": 27211,
+    "citations_median": 815,
+    "citations_max": 3669,
+    "curated_analyses": 27,
+    "with_abstract": 27
+  },
+  "papers": [
+    {
+      "openalex_id": "W2954266614",
+      "doi": "10.1162/99608f92.8cd550d1",
+      "title": "A Unified Framework of Five Principles for AI in Society",
+      "authors": [
+        "Luciano Floridi",
+        "Josh Cowls"
+      ],
+      "author_count": 2,
+      "affiliation": [
+        "University of Oxford"
+      ],
+      "year": 2019,
+      "publication_date": "2019-07-01",
+      "venue": "Harvard Data Science Review",
+      "publisher": "The MIT Press",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1162/99608f92.8cd550d1",
+      "pdf_url": "https://assets.pubpub.org/ukqte8ry/c8d3cba5-8f10-4a00-894c-3a3b886ad844.pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "diamond",
+      "cited_by_count": 3669,
+      "referenced_works_count": 12,
+      "openalex_topics": [
+        "Ethics and Social Impacts of AI",
+        "Explainable Artificial Intelligence (XAI)",
+        "Digitalization, Law, and Regulation"
+      ],
+      "primary_topic": "Ethics and Social Impacts of AI",
+      "keywords": [
+        "AI ethics",
+        "beneficence",
+        "non-maleficence",
+        "autonomy",
+        "justice",
+        "explainability",
+        "accountability",
+        "intelligibility"
+      ],
+      "abstract": "Artificial Intelligence (AI) is already having a major impact on society. As a result, many organizations have launched a wide range of initiatives to establish ethical principles for the adoption of socially beneficial AI. Unfortunately, the sheer volume of proposed principles threatens to overwhelm and confuse. How might this problem of ‘principle proliferation’ be solved? In this paper, we report the results of a fine-grained analysis of several of the highest-profile sets of ethical principles for AI. We assess whether these principles converge upon a set of agreed-upon principles, or diverge, with significant disagreement over what constitutes ‘ethical AI.’ Our analysis finds a high degree of overlap among the sets of principles we analyze. We then identify an overarching framework consisting of five core principles for ethical AI. Four of them are core principles commonly used in bioethics: beneficence, non-maleficence, autonomy, and justice. On the basis of our comparative analysis, we argue that a new principle is needed in addition: explicability, understood as incorporating both the epistemological sense of intelligibility (as an answer to the question ‘how does it work?’) and in the ethical sense of accountability (as an answer to the question: ‘who is responsible for the way it works?’). In the ensuing discussion, we note the limitations and assess the implications of this ethical framework for future efforts to create laws, rules, technical standards, and best practices for ethical AI in a wide range of contexts.",
+      "topics": [
+        "organizational AI adoption"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "거버넌스·리스크",
+        "원칙·정책"
+      ],
+      "analysis": {
+        "summary": "고위험 AI 윤리 원칙 세트 여러 개를 정밀 비교해 원칙이 과도하게 난립하는 문제를 정리하고, 생명윤리의 4원칙(선행·무해·자율성·정의)에 '설명가능성(explicability)'을 더한 5원칙 통합안을 제시한다. 설명가능성은 '어떻게 작동하는가(지능가능성)'와 '누가 책임지는가(책임성)'를 함께 요구한다.",
+        "framework": "5원칙: ① 선행(beneficence) ② 무해(non-maleficence) ③ 자율성(autonomy) ④ 정의(justice) ⑤ 설명가능성(explicability = intelligibility + accountability). 조직은 이 5개를 공통 상위 언어로 삼아 자체 윤리강령·조달 기준·기술표준을 정렬할 수 있다.",
+        "conditions": "여러 부서·벤더·국가 규범이 뒤섞여 원칙이 충돌하는 조직에서 공통 기준선이 필요할 때 적용한다. 법·규제·기술표준·모범사례를 만들기 위한 상위 프레임으로 쓰이며, 특정 산업의 정량 기준은 제공하지 않는다.",
+        "governance": "원칙 확산(principle proliferation)이 오히려 혼란과 책임 회피를 낳는다고 보고, 5원칙으로 중복을 걷어내 책임 소재를 명확히 하라고 권고한다.",
+        "roi": "직접적인 ROI 수치는 제시하지 않는다. 원칙 정렬을 통해 규제·평판 리스크와 규범 충돌 비용을 줄이는 것이 기대효과다.",
+        "evidence": [
+          "we identify an overarching framework consisting of five core principles for ethical AI",
+          "a new principle is needed in addition: explicability"
+        ],
+        "source": "curated",
+        "domain": "거버넌스·리스크",
+        "framework_name": "AI 윤리 5원칙 통합 프레임워크"
+      },
+      "score": 19.699,
+      "id": "ax-001",
+      "domain": "거버넌스·리스크"
+    },
+    {
+      "openalex_id": "W4383312437",
+      "doi": "10.1186/s41239-023-00408-3",
+      "title": "A comprehensive AI policy education framework for university teaching and learning",
+      "authors": [
+        "Cecilia Ka Yuk Chan"
+      ],
+      "author_count": 1,
+      "affiliation": [
+        "University of Hong Kong"
+      ],
+      "year": 2023,
+      "publication_date": "2023-07-07",
+      "venue": "International Journal of Educational Technology in Higher Education",
+      "publisher": "Springer Nature",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1186/s41239-023-00408-3",
+      "pdf_url": "https://educationaltechnologyjournal.springeropen.com/counter/pdf/10.1186/s41239-023-00408-3",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "diamond",
+      "cited_by_count": 3210,
+      "referenced_works_count": 39,
+      "openalex_topics": [
+        "Artificial Intelligence in Education",
+        "Artificial Intelligence in Healthcare and Education",
+        "Digital Transformation of Higher Education"
+      ],
+      "primary_topic": "Artificial Intelligence in Education",
+      "keywords": [
+        "AI education policy",
+        "generative AI in higher education",
+        "accountability",
+        "Hong Kong universities"
+      ],
+      "abstract": "This study aims to develop an AI education policy for higher education by examining the perceptions and implications of text generative AI technologies. Data was collected from 457 students and 180 teachers and staff across various disciplines in Hong Kong universities, using both quantitative and qualitative research methods. Based on the findings, the study proposes an AI Ecological Education Policy Framework to address the multifaceted implications of AI integration in university teaching and learning. This framework is organized into three dimensions: Pedagogical, Governance, and Operational. The Pedagogical dimension concentrates on using AI to improve teaching and learning outcomes, while the Governance dimension tackles issues related to privacy, security, and accountability. The Operational dimension addresses matters concerning infrastructure and training. The framework fosters a nuanced understanding of the implications of AI integration in academic settings, ensuring that stakeholders are aware of their responsibilities and can take appropriate actions accordingly.",
+      "topics": [
+        "AI governance framework"
+      ],
+      "collected_at": "2026-12-16T15:28:35+09:00",
+      "tags": [
+        "거버넌스·리스크",
+        "조직·역량",
+        "교육"
+      ],
+      "analysis": {
+        "summary": "홍콩 대학의 학생 457명·교직원 180명 인식조사를 바탕으로, 대학 교수·학습에 AI를 통합할 때의 정책 프레임워크를 제안한다. 교육적(Pedagogical)·거버넌스(Governance)·운영(Operational) 3개 차원으로 구성된다.",
+        "framework": "3차원: Pedagogical(교수·학습 성과 향상) / Governance(프라이버시·보안·책임성) / Operational(인프라·교육훈련).",
+        "conditions": "고등교육 기관의 AI 정책 수립·개정 단계에 적합하며, 교수자·학생·행정 이해관계자 인식조사를 선행 데이터로 요구한다. 초·중등이나 기업 조직에는 차원 이름만 차용해야 한다.",
+        "governance": "거버넌스 차원에서 프라이버시·보안·책임성을 명시해 이해관계자가 자기 책임 범위를 알게 하는 것이 핵심이라고 본다.",
+        "roi": "교육적 차원의 성과(교수·학습 결과 개선)를 목표로 하지만 정량 지표는 제시하지 않는다.",
+        "evidence": [
+          "proposes an AI Ecological Education Policy Framework",
+          "three dimensions: Pedagogical, Governance, and Operational"
+        ],
+        "source": "curated",
+        "domain": "거버넌스·리스크",
+        "framework_name": "AI 생태계 교육정책 프레임워크(AI Ecological Education Policy Framework)"
+      },
+      "score": 21.028,
+      "id": "ax-002",
+      "domain": "거버넌스·리스크"
+    },
+    {
+      "openalex_id": "W4304943299",
+      "doi": "10.1007/s10639-022-11316-w",
+      "title": "Ethical principles for artificial intelligence in education",
+      "authors": [
+        "Andy Nguyen",
+        "Ha Ngan Ngo",
+        "Yvonne Hong",
+        "Belle Dang",
+        "Bich‐Phuong Thi Nguyen"
+      ],
+      "author_count": 5,
+      "affiliation": [
+        "University of Oulu"
+      ],
+      "year": 2022,
+      "publication_date": "2022-10-13",
+      "venue": "Education and Information Technologies",
+      "publisher": "Springer Science+Business Media",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1007/s10639-022-11316-w",
+      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s10639-022-11316-w.pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 2295,
+      "referenced_works_count": 71,
+      "openalex_topics": [
+        "Ethics and Social Impacts of AI",
+        "Artificial Intelligence in Education",
+        "Intelligent Tutoring Systems and Adaptive Learning"
+      ],
+      "primary_topic": "Ethics and Social Impacts of AI",
+      "keywords": [
+        "artificial intelligence in education",
+        "ethical principles",
+        "AI ethics",
+        "trustworthy AI",
+        "moral norms",
+        "personal data",
+        "learner autonomy",
+        "educational stakeholders"
+      ],
+      "abstract": "The advancement of artificial intelligence in education (AIED) has the potential to transform the educational landscape and influence the role of all involved stakeholders. In recent years, the applications of AIED have been gradually adopted to progress our understanding of students' learning and enhance learning performance and experience. However, the adoption of AIED has led to increasing ethical risks and concerns regarding several aspects such as personal data and learner autonomy. Despite the recent announcement of guidelines for ethical and trustworthy AIED, the debate revolves around the key principles underpinning ethical AIED. This paper aims to explore whether there is a global consensus on ethical AIED by mapping and analyzing international organizations' current policies and guidelines. In this paper, we first introduce the opportunities offered by AI in education and potential ethical issues. Then, thematic analysis was conducted to conceptualize and establish a set of ethical principles by examining and synthesizing relevant ethical policies and guidelines for AIED. We discuss each principle and associated implications for relevant educational stakeholders, including students, teachers, technology developers, policymakers, and institutional decision-makers. The proposed set of ethical principles is expected to serve as a framework to inform and guide educational stakeholders in the development and deployment of ethical and trustworthy AIED as well as catalyze future development of related impact studies in the field.",
+      "topics": [
+        "organizational AI adoption"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "거버넌스·리스크",
+        "교육"
+      ],
+      "analysis": {
+        "summary": "국제기구의 교육 AI(AIED) 정책·가이드라인을 주제분석으로 매핑해 공통 윤리 원칙 세트를 도출한다. 개인정보·학습자 자율성 등 윤리적 위험이 커지는 상황에서 학생·교사·개발자·정책결정자별 함의를 정리한다.",
+        "framework": "국제기구 가이드라인 비교 → 공통 원칙 도출 → 이해관계자별(학생·교사·기술개발자·정책결정자·기관 의사결정자) 책임 배분.",
+        "conditions": "교육 부문 AI 도입에서 윤리 정책의 글로벌 정합성이 필요할 때 참조한다. 원칙 수준이며 조직별 실행 절차는 별도 설계가 필요하다.",
+        "governance": "개인정보와 학습자 자율성 보호를 핵심 리스크로 지목하고, 신뢰할 수 있는 AIED의 원칙을 정책·가이드라인 수준에서 확정할 것을 권고한다.",
+        "roi": "학습 성과·경험 개선을 기대효과로 언급하나 정량 측정은 하지 않는다.",
+        "evidence": [
+          "thematic analysis was conducted to conceptualize and establish a set of ethical principles",
+          "increasing ethical risks and concerns regarding several aspects such as personal data and learner autonomy"
+        ],
+        "source": "curated",
+        "domain": "거버넌스·리스크",
+        "framework_name": "AIED 윤리 원칙 세트(국제기구 정책 매핑)"
+      },
+      "score": 19.673,
+      "id": "ax-003",
+      "domain": "거버넌스·리스크"
+    },
+    {
+      "openalex_id": "W4406063062",
+      "doi": "10.1016/j.jsis.2024.101885",
+      "title": "Responsible artificial intelligence governance: A review and research framework",
+      "authors": [
+        "Emmanouil Papagiannidis",
+        "Patrick Mikalef",
+        "Kieran Conboy"
+      ],
+      "author_count": 3,
+      "affiliation": [
+        "Norwegian University of Science and Technology"
+      ],
+      "year": 2025,
+      "publication_date": "2025-01-04",
+      "venue": "The Journal of Strategic Information Systems",
+      "publisher": "Elsevier BV",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1016/j.jsis.2024.101885",
+      "pdf_url": "",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 1217,
+      "referenced_works_count": 128,
+      "openalex_topics": [
+        "Ethics and Social Impacts of AI",
+        "Information Technology Governance and Strategy",
+        "Artificial Intelligence Applications"
+      ],
+      "primary_topic": "Ethics and Social Impacts of AI",
+      "keywords": [
+        "responsible AI",
+        "AI governance",
+        "AI ethics",
+        "AI regulation",
+        "governance framework"
+      ],
+      "abstract": "The widespread and rapid diffusion of artificial intelligence (AI) into all types of organizational activities necessitates the ethical and responsible deployment of these technologies. Various national and international policies, regulations, and guidelines aim to address this issue, and several organizations have developed frameworks detailing the principles of responsible AI. Nevertheless, the understanding of how such principles can be operationalized in designing, executing, monitoring, and evaluating AI applications is limited. The literature is disparate and lacks cohesion, clarity, and, in some cases, depth. Subsequently, this scoping review aims to synthesize and critically reflect on the research on responsible AI. Based on this synthesis, we developed a conceptual framework for responsible AI governance (defined through structural, relational, and procedural practices), its antecedents, and its effects. The framework serves as the foundation for developing an agenda for future research and critically reflects on the notion of responsible AI governance.",
+      "topics": [
+        "AI governance framework"
+      ],
+      "collected_at": "2026-12-16T15:28:35+09:00",
+      "tags": [
+        "거버넌스·리스크",
+        "전략"
+      ],
+      "analysis": {
+        "summary": "책임 있는 AI 원칙이 실제 설계·실행·모니터링·평가에서 어떻게 작동하는지에 대한 연구를 종합해, 구조적(structural)·관계적(relational)·절차적(procedural) 실천으로 구성된 거버넌스 프레임워크와 그 선행요인·효과를 제시한다.",
+        "framework": "구조적 실천(조직·역할·위원회) / 관계적 실천(이해관계자·신뢰·소통) / 절차적 실천(리스크 평가·모니터링·감사) + 선행요인 + 성과.",
+        "conditions": "원칙 선언은 있으나 운영으로 이어지지 않는 조직에 적합하다. AI 적용의 전 생애주기(설계–실행–모니터링–평가)에 걸쳐 적용해야 한다.",
+        "governance": "프레임워크의 중심이 거버넌스다. 원칙을 운영 가능한 실천으로 번역하는 것이 핵심 과제라고 지적한다.",
+        "roi": "거버넌스의 효과를 별도 변수로 다루며, 규제 대응·신뢰 확보가 성과 경로임을 시사한다(정량 수치 없음).",
+        "evidence": [
+          "a conceptual framework for responsible AI governance (defined through structural, relational, and procedural practices)",
+          "how such principles can be operationalized in designing, executing, monitoring, and evaluating AI applications is limited"
+        ],
+        "source": "curated",
+        "domain": "거버넌스·리스크",
+        "framework_name": "책임 있는 AI 거버넌스(RAG) 실천 3분류"
+      },
+      "score": 19.802,
+      "id": "ax-004",
+      "domain": "거버넌스·리스크"
+    },
+    {
+      "openalex_id": "W4386714740",
+      "doi": "10.1057/s41599-023-02079-x",
+      "title": "Ethics and discrimination in artificial intelligence-enabled recruitment practices",
+      "authors": [
+        "Zhisheng Chen"
+      ],
+      "author_count": 1,
+      "affiliation": [
+        "Nanjing University of Aeronautics and Astronautics"
+      ],
+      "year": 2023,
+      "publication_date": "2023-09-13",
+      "venue": "Humanities and Social Sciences Communications",
+      "publisher": "Palgrave Macmillan",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1057/s41599-023-02079-x",
+      "pdf_url": "https://www.nature.com/articles/s41599-023-02079-x.pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 921,
+      "referenced_works_count": 50,
+      "openalex_topics": [
+        "Ethics and Social Impacts of AI",
+        "AI and HR Technologies",
+        "Names, Identity, and Discrimination Research"
+      ],
+      "primary_topic": "Ethics and Social Impacts of AI",
+      "keywords": [
+        "algorithmic discrimination",
+        "algorithmic bias",
+        "algorithmic fairness",
+        "gender bias",
+        "racial bias",
+        "biased training data",
+        "algorithmic transparency",
+        "ethical governance"
+      ],
+      "abstract": "This study aims to address the research gap on algorithmic discrimination caused by AI-enabled recruitment and explore technical and managerial solutions. The primary research approach used is a literature review. The findings suggest that AI-enabled recruitment has the potential to enhance recruitment quality, increase efficiency, and reduce transactional work. However, algorithmic bias results in discriminatory hiring practices based on gender, race, color, and personality traits. The study indicates that algorithmic bias stems from limited raw data sets and biased algorithm designers. To mitigate this issue, it is recommended to implement technical measures, such as unbiased dataset frameworks and improved algorithmic transparency, as well as management measures like internal corporate ethical governance and external oversight. Employing Grounded Theory, the study conducted survey analysis to collect firsthand data on respondents’ experiences and perceptions of AI-driven recruitment applications and discrimination.",
+      "topics": [
+        "AI governance framework"
+      ],
+      "collected_at": "2026-12-16T15:28:35+09:00",
+      "tags": [
+        "거버넌스·리스크",
+        "인사·채용"
+      ],
+      "analysis": {
+        "summary": "AI 채용에서 알고리즘 편향이 성별·인종·피부색·성격 특성에 따른 차별적 채용으로 이어지는 경로를 문헌·설문으로 분석하고, 기술적·관리적 대응책을 함께 제시한다.",
+        "framework": "편향 원인(제한된 원시 데이터, 편향된 알고리즘 설계자) → 기술 장치(비편향 데이터셋 프레임워크, 알고리즘 투명성) + 관리 장치(내부 윤리 거버넌스, 외부 감독).",
+        "conditions": "채용·인사 자동화를 도입했거나 도입 예정인 조직. 데이터 편향은 조직 외부(과거 채용 데이터)에서 유입되므로 도입 전 데이터 감사가 필요하다.",
+        "governance": "내부 윤리 거버넌스와 외부 감독을 동시에 요구한다. 기술만으로는 차별을 막을 수 없다는 결론.",
+        "roi": "채용 품질 향상, 효율 증가, 거래적 업무 감소를 기대효과로 제시한다.",
+        "evidence": [
+          "algorithmic bias stems from limited raw data sets and biased algorithm designers",
+          "internal corporate ethical governance and external oversight"
+        ],
+        "source": "curated",
+        "domain": "거버넌스·리스크",
+        "framework_name": "알고리즘 차별 완화 - 기술·관리 이중 장치"
+      },
+      "score": 18.034,
+      "id": "ax-005",
+      "domain": "거버넌스·리스크"
+    },
+    {
+      "openalex_id": "W4406376113",
+      "doi": "10.1007/s43681-024-00653-w",
+      "title": "AI governance: a systematic literature review",
+      "authors": [
+        "Amna Batool",
+        "Didar Zowghi",
+        "Muneera Bano"
+      ],
+      "author_count": 3,
+      "affiliation": [
+        "Data61"
+      ],
+      "year": 2025,
+      "publication_date": "2025-01-14",
+      "venue": "AI and Ethics",
+      "publisher": "Springer Nature",
+      "type": "review",
+      "language": "en",
+      "url": "https://doi.org/10.1007/s43681-024-00653-w",
+      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s43681-024-00653-w.pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 881,
+      "referenced_works_count": 39,
+      "openalex_topics": [
+        "Ethics and Social Impacts of AI",
+        "Digitalization, Law, and Regulation",
+        "Safety Systems Engineering in Autonomy"
+      ],
+      "primary_topic": "Ethics and Social Impacts of AI",
+      "keywords": [
+        "AI governance",
+        "artificial intelligence",
+        "governance framework",
+        "AI risk mitigation",
+        "accountability",
+        "governance levels",
+        "industry governance",
+        "organizational governance"
+      ],
+      "abstract": "As artificial intelligence (AI) transforms a wide range of sectors and drives innovation, it also introduces different types of risks that should be identified, assessed, and mitigated. Various AI governance frameworks have been released recently by governments, organizations, and companies to mitigate risks associated with AI. However, it can be challenging for AI stakeholders to have a clear picture of the available AI governance frameworks, tools, or models and analyze the most suitable one for their AI system. To fill the gap, we present the literature to answer key questions: WHO is accountable for AI systems’ governance, WHAT elements are being governed, WHEN governance occurs within the AI development life cycle, and HOW it is implemented through frameworks, tools, policies, or models. Adopting the systematic literature review (SLR) methodology, this study meticulously searched, selected, and analyzed 28 articles, offering a foundation for understanding different facets of AI governance. The analysis is further enhanced by categorizing artifacts of AI governance under team-level governance, organization-level governance, industry-level governance, national-level governance, and international-level governance. The findings of this study on existing AI governance solutions can assist research communities in proposing comprehensive AI governance practices.",
+      "topics": [
+        "AI governance framework"
+      ],
+      "collected_at": "2026-12-16T15:28:35+09:00",
+      "tags": [
+        "거버넌스·리스크",
+        "원칙·정책"
+      ],
+      "analysis": {
+        "summary": "정부·조직·기업이 쏟아낸 AI 거버넌스 프레임워크를 28편 문헌으로 정리해, 누가(WHO)·무엇을(WHAT)·언제(WHEN)·어떻게(HOW)라는 4개 질문과 팀·조직·산업·국가·국제 5개 수준으로 분류한다.",
+        "framework": "4질문(책임 주체 / 규제 대상 요소 / AI 생애주기 내 시점 / 수단: 프레임워크·도구·정책) × 5수준(팀–조직–산업–국가–국제).",
+        "conditions": "자사에 맞는 거버넌스 프레임워크를 선택·조합할 때 비교 기준으로 쓴다. 프레임워크가 많아 선택이 어려운 조직에 적합하다.",
+        "governance": "거버넌스 선택 자체를 리스크 관리 과제로 규정한다. 수준별로 책임 주체가 다르므로 한 문서로 모두 덮으려 하지 말아야 한다.",
+        "roi": "정량 ROI는 다루지 않으며, 리스크 식별·평가·완화를 목적으로 한다.",
+        "evidence": [
+          "WHO is accountable for AI systems' governance, WHAT elements are being governed, WHEN governance occurs",
+          "team-level governance, organization-level governance, industry-level governance, national-level governance, and international-level governance"
+        ],
+        "source": "curated",
+        "domain": "거버넌스·리스크",
+        "framework_name": "AI 거버넌스 4질문 × 5수준 매트릭스"
+      },
+      "score": 19.027,
+      "id": "ax-006",
+      "domain": "거버넌스·리스크"
+    },
+    {
+      "openalex_id": "W4400303336",
+      "doi": "10.3389/fhumd.2024.1421273",
+      "title": "Transparency and accountability in AI systems: safeguarding wellbeing in the age of algorithmic decision-making",
+      "authors": [
+        "Ben Chester Cheong"
+      ],
+      "author_count": 1,
+      "affiliation": [
+        "University of Cambridge"
+      ],
+      "year": 2024,
+      "publication_date": "2024-07-03",
+      "venue": "Frontiers in Human Dynamics",
+      "publisher": "Frontiers Media",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.3389/fhumd.2024.1421273",
+      "pdf_url": "",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 852,
+      "referenced_works_count": 80,
+      "openalex_topics": [
+        "Ethics and Social Impacts of AI",
+        "Digitalization, Law, and Regulation",
+        "Explainable Artificial Intelligence (XAI)"
+      ],
+      "primary_topic": "Ethics and Social Impacts of AI",
+      "keywords": [
+        "AI transparency",
+        "AI accountability",
+        "algorithmic decision-making",
+        "well-being",
+        "responsible AI governance",
+        "AI ethics",
+        "AI regulation",
+        "legal framework"
+      ],
+      "abstract": "The rapid integration of artificial intelligence (AI) systems into various domains has raised concerns about their impact on individual and societal wellbeing, particularly due to the lack of transparency and accountability in their decision-making processes. This review aims to provide an overview of the key legal and ethical challenges associated with implementing transparency and accountability in AI systems. The review identifies four main thematic areas: technical approaches, legal and regulatory frameworks, ethical and societal considerations, and interdisciplinary and multi-stakeholder approaches. By synthesizing the current state of research and proposing key strategies for policymakers, this review contributes to the ongoing discourse on responsible AI governance and lays the foundation for future research in this critical area. Ultimately, the goal is to promote individual and societal wellbeing by ensuring that AI systems are developed and deployed in a transparent, accountable, and ethical manner.",
+      "topics": [
+        "AI governance framework"
+      ],
+      "collected_at": "2026-12-16T15:28:35+09:00",
+      "tags": [
+        "거버넌스·리스크",
+        "책임성"
+      ],
+      "analysis": {
+        "summary": "알고리즘 의사결정의 투명성·책임성 부족이 개인·사회 웰빙에 미치는 영향을 검토하고, 기술적 접근·법규제·윤리사회·학제간 다중이해관계자 접근의 4개 영역으로 연구 지형을 정리한다.",
+        "framework": "4영역: ① 기술적 접근 ② 법·규제 프레임 ③ 윤리·사회적 고려 ④ 학제간·다중이해관계자 접근.",
+        "conditions": "설명가능성·책임성 요구가 규제로 구체화되는 영역(금융·공공·의료)에서 정책 설계 체크리스트로 활용한다.",
+        "governance": "투명성과 책임성을 웰빙 보호 장치로 규정하고, 다중이해관계자 참여를 전제로 한다.",
+        "roi": "정량 성과 대신 개인·사회 웰빙이라는 결과 변수를 강조한다.",
+        "evidence": [
+          "four main thematic areas: technical approaches, legal and regulatory frameworks, ethical and societal considerations, and interdisciplinary and multi-stakeholder approaches"
+        ],
+        "source": "curated",
+        "domain": "거버넌스·리스크",
+        "framework_name": "투명성·책임성 4영역 리뷰 프레임"
+      },
+      "score": 18.397,
+      "id": "ax-007",
+      "domain": "거버넌스·리스크"
+    },
+    {
+      "openalex_id": "W4390829176",
+      "doi": "10.3390/app14020675",
+      "title": "Balancing Privacy and Progress: A Review of Privacy Challenges, Systemic Oversight, and Patient Perceptions in AI-Driven Healthcare",
+      "authors": [
+        "Steven M. Williamson",
+        "Victor R. Prybutok"
+      ],
+      "author_count": 2,
+      "affiliation": [
+        "University of North Texas"
+      ],
+      "year": 2024,
+      "publication_date": "2024-01-12",
+      "venue": "Applied Sciences",
+      "publisher": "Multidisciplinary Digital Publishing Institute",
+      "type": "review",
+      "language": "en",
+      "url": "https://doi.org/10.3390/app14020675",
+      "pdf_url": "https://www.mdpi.com/2076-3417/14/2/675/pdf?version=1705396255",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 837,
+      "referenced_works_count": 38,
+      "openalex_topics": [
+        "Artificial Intelligence in Healthcare and Education",
+        "Privacy-Preserving Technologies in Data",
+        "Ethics and Social Impacts of AI"
+      ],
+      "primary_topic": "Artificial Intelligence in Healthcare and Education",
+      "keywords": [
+        "artificial intelligence in healthcare",
+        "patient privacy",
+        "differential privacy",
+        "data encryption",
+        "informed consent",
+        "patient rights",
+        "algorithmic bias",
+        "patient trust"
+      ],
+      "abstract": "Integrating Artificial Intelligence (AI) in healthcare represents a transformative shift with substantial potential for enhancing patient care. This paper critically examines this integration, confronting significant ethical, legal, and technological challenges, particularly in patient privacy, decision-making autonomy, and data integrity. A structured exploration of these issues focuses on Differential Privacy as a critical method for preserving patient confidentiality in AI-driven healthcare systems. We analyze the balance between privacy preservation and the practical utility of healthcare data, emphasizing the effectiveness of encryption, Differential Privacy, and mixed-model approaches. The paper navigates the complex ethical and legal frameworks essential for AI integration in healthcare. We comprehensively examine patient rights and the nuances of informed consent, along with the challenges of harmonizing advanced technologies like blockchain with the General Data Protection Regulation (GDPR). The issue of algorithmic bias in healthcare is also explored, underscoring the urgent need for effective bias detection and mitigation strategies to build patient trust. The evolving roles of decentralized data sharing, regulatory frameworks, and patient agency are discussed in depth. Advocating for an interdisciplinary, multi-stakeholder approach and responsive governance, the paper aims to align healthcare AI with ethical principles, prioritize patient-centered outcomes, and steer AI towards responsible and equitable enhancements in patient care.",
+      "topics": [
+        "AI governance framework"
+      ],
+      "collected_at": "2026-12-16T15:28:35+09:00",
+      "tags": [
+        "거버넌스·리스크",
+        "의료",
+        "프라이버시"
+      ],
+      "analysis": {
+        "summary": "의료 AI 도입에서 환자 프라이버시·의사결정 자율성·데이터 무결성 문제를 검토하고, 차등 프라이버시·암호화·혼합모델, GDPR과 블록체인의 정합, 알고리즘 편향 탐지·완화를 결합한 거버넌스 체계를 제안한다.",
+        "framework": "기술층(차등 프라이버시, 암호화, 혼합모델, 블록체인) + 법·윤리층(GDPR, 동의, 환자 권리) + 신뢰층(편향 탐지·완화, 환자 인식) + 다중이해관계자 거버넌스.",
+        "conditions": "의료·바이오처럼 민감정보 규제가 강한 조직. 프라이버시 보존 강도와 데이터 유용성(모델 성능)의 트레이드오프를 명시적으로 결정해야 한다.",
+        "governance": "규제 정합과 편향 완화를 환자 신뢰의 전제로 본다. 데이터 공유·분산 처리에서 책임 소재를 문서화하라고 권고한다.",
+        "roi": "환자 중심 결과와 신뢰를 성과로 규정하며, 비용·수익 지표는 제시하지 않는다.",
+        "evidence": [
+          "Differential Privacy as a critical method for preserving patient confidentiality",
+          "harmonizing advanced technologies like blockchain with the General Data Protection Regulation"
+        ],
+        "source": "curated",
+        "domain": "거버넌스·리스크",
+        "framework_name": "프라이버시 보존 기술 + 규제 정합 거버넌스"
+      },
+      "score": 18.354,
+      "id": "ax-008",
+      "domain": "거버넌스·리스크"
+    },
+    {
+      "openalex_id": "W4283730300",
+      "doi": "10.1016/j.hrmr.2022.100925",
+      "title": "An artificial intelligence algorithmic approach to ethical decision-making in human resource management processes",
+      "authors": [
+        "Waymond Rodgers",
+        "James M. Murray",
+        "Abraham Stefanidis",
+        "William Y. Degbey",
+        "Shlomo Y. Tarba"
+      ],
+      "author_count": 5,
+      "affiliation": [
+        "The University of Texas at El Paso"
+      ],
+      "year": 2022,
+      "publication_date": "2022-06-29",
+      "venue": "Human Resource Management Review",
+      "publisher": "Elsevier BV",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1016/j.hrmr.2022.100925",
+      "pdf_url": "https://www.sciencedirect.com/science/article/pii/S1053482222000432/pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 808,
+      "referenced_works_count": 56,
+      "openalex_topics": [
+        "AI and HR Technologies",
+        "Ethics and Social Impacts of AI",
+        "Ethics in Business and Education"
+      ],
+      "primary_topic": "AI and HR Technologies",
+      "keywords": [
+        "artificial intelligence in human resource management",
+        "ethical decision-making",
+        "algorithmic decision-making",
+        "throughput model",
+        "judgment and choice",
+        "ethical positions"
+      ],
+      "abstract": "Management scholars and practitioners have highlighted the importance of ethical dimensions in the selection of strategies. However, to date, there has been little effort aimed at theoretically understanding the ethical positions of individuals/organizations concerning human resource management (HRM) decision-making processes, the selection of specific ethical positions and strategies, or the post-decision accounting for those decisions. To this end, we present a Throughput model framework that describes individuals' decision-making processes in an algorithmic HRM context. The model depicts how perceptions, judgments, and the use of information affect strategy selection, identifying how diverse strategies may be supported by the employment of certain ethical decision-making algorithmic pathways. In focusing on concerns relating to the impact and acceptance of artificial intelligence (AI) integration in HRM, this research draws insights from multidisciplinary theoretical lenses, such as AI-augmented (HRM(AI)) and HRM(AI) assimilation processes, AI-mediated social exchange, and the judgment and choice literature. We highlight the use of algorithmic ethical positions in the adoption of AI for better HRM outcomes in terms of intelligibility and accountability of AI-generated HRM decision-making, which is often underexplored in existing research, and we propose their key role in HRM strategy selection.",
+      "topics": [
+        "organizational AI adoption"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "거버넌스·리스크",
+        "인사·채용"
+      ],
+      "analysis": {
+        "summary": "AI가 인사 의사결정에 들어올 때의 윤리적 판단 과정을 Throughput 모델로 설명한다. 지각·판단·정보 사용이 전략 선택에 어떻게 영향을 주는지 경로로 보여주고, AI 증강 HRM의 이해가능성·책임성을 높이는 알고리즘적 윤리 위치를 제안한다.",
+        "framework": "Throughput 모델: 지각(perception) → 판단(judgment) → 정보 사용 → 전략 선택 → 사후 설명책임. 여기에 AI 증강 HRM 동화(assimilation), AI 매개 사회적 교환, 판단·선택 문헌을 결합.",
+        "conditions": "채용·평가·보상 등 HR 의사결정에 알고리즘을 넣는 조직. 의사결정 경로를 기록·설명할 수 있어야 적용 가능하다.",
+        "governance": "AI 산출 HR 결정의 이해가능성과 책임성 확보를 핵심으로 본다. 알고리즘 윤리 위치를 전략 선택 단계에서 명시하라고 요구한다.",
+        "roi": "HR 성과 개선을 논하지만 정량 지표는 제시하지 않는다.",
+        "evidence": [
+          "we present a Throughput model framework",
+          "intelligibility and accountability of AI-generated HRM decision-making"
+        ],
+        "source": "curated",
+        "domain": "거버넌스·리스크",
+        "framework_name": "Throughput 모델(알고리즘 HR 의사결정)"
+      },
+      "score": 17.17,
+      "id": "ax-009",
+      "domain": "거버넌스·리스크"
+    },
+    {
+      "openalex_id": "W4315880904",
+      "doi": "10.1186/s12911-023-02103-9",
+      "title": "Ethics and governance of trustworthy medical artificial intelligence",
+      "authors": [
+        "Jie Zhang",
+        "Zongming Zhang"
+      ],
+      "author_count": 2,
+      "affiliation": [
+        "Nanjing University of Chinese Medicine"
+      ],
+      "year": 2023,
+      "publication_date": "2023-01-13",
+      "venue": "BMC Medical Informatics and Decision Making",
+      "publisher": "BioMed Central",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1186/s12911-023-02103-9",
+      "pdf_url": "https://bmcmedinformdecismak.biomedcentral.com/counter/pdf/10.1186/s12911-023-02103-9",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 751,
+      "referenced_works_count": 72,
+      "openalex_topics": [
+        "Artificial Intelligence in Healthcare and Education",
+        "Ethics and Social Impacts of AI",
+        "Explainable Artificial Intelligence (XAI)"
+      ],
+      "primary_topic": "Artificial Intelligence in Healthcare and Education",
+      "keywords": [
+        "artificial intelligence in healthcare",
+        "trustworthy AI",
+        "AI ethics",
+        "AI governance",
+        "algorithmic bias",
+        "data quality",
+        "algorithmic opacity",
+        "algorithmic transparency"
+      ],
+      "abstract": "BACKGROUND: The growing application of artificial intelligence (AI) in healthcare has brought technological breakthroughs to traditional diagnosis and treatment, but it is accompanied by many risks and challenges. These adverse effects are also seen as ethical issues and affect trustworthiness in medical AI and need to be managed through identification, prognosis and monitoring. METHODS: We adopted a multidisciplinary approach and summarized five subjects that influence the trustworthiness of medical AI: data quality, algorithmic bias, opacity, safety and security, and responsibility attribution, and discussed these factors from the perspectives of technology, law, and healthcare stakeholders and institutions. The ethical framework of ethical values-ethical principles-ethical norms is used to propose corresponding ethical governance countermeasures for trustworthy medical AI from the ethical, legal, and regulatory aspects. RESULTS: Medical data are primarily unstructured, lacking uniform and standardized annotation, and data quality will directly affect the quality of medical AI algorithm models. Algorithmic bias can affect AI clinical predictions and exacerbate health disparities. The opacity of algorithms affects patients' and doctors' trust in medical AI, and algorithmic errors or security vulnerabilities can pose significant risks and harm to patients. The involvement of medical AI in clinical practices may threaten doctors 'and patients' autonomy and dignity. When accidents occur with medical AI, the responsibility attribution is not clear. All these factors affect people's trust in medical AI. CONCLUSIONS: In order to make medical AI trustworthy, at the ethical level, the ethical value orientation of promoting human health should first and foremost be considered as the top-level design. At the legal level, current medical AI does not have moral status and humans remain the duty bearers. At the regulatory level, strengthening data quality management, improving algorithm transparency and traceability to reduce algorithm bias, and regulating and reviewing the whole process of the AI industry to control risks are proposed. It is also necessary to encourage multiple parties to discuss and assess AI risks and social impacts, and to strengthen international cooperation and communication.",
+      "topics": [
+        "AI governance framework"
+      ],
+      "collected_at": "2026-12-16T15:28:35+09:00",
+      "tags": [
+        "거버넌스·리스크",
+        "의료",
+        "신뢰"
+      ],
+      "analysis": {
+        "summary": "의료 AI의 신뢰성에 영향을 주는 5개 주제(데이터 품질, 알고리즘 편향, 불투명성, 안전·보안, 책임 귀속)를 기술·법·이해관계자 관점에서 정리하고, '윤리가치–윤리원칙–윤리규범' 3층 구조로 거버넌스 대응을 제안한다.",
+        "framework": "신뢰성 5요인(데이터 품질 / 편향 / 불투명성 / 안전·보안 / 책임 귀속) × 대응층(윤리가치 → 원칙 → 규범·규제).",
+        "conditions": "의료 AI 조달·임상 도입 전 신뢰성 점검이 필요할 때. 비정형 의료데이터의 표준화 부재를 전제로 한다.",
+        "governance": "사고 발생 시 책임 귀속이 불명확한 점을 최대 리스크로 지목하고, 규범 수준의 대응(감독·책임 규정)을 요구한다.",
+        "roi": "환자·의사 신뢰 형성을 성과로 보며 정량 ROI는 다루지 않는다.",
+        "evidence": [
+          "five subjects that influence the trustworthiness of medical AI: data quality, algorithmic bias, opacity, safety and security, and responsibility attribution",
+          "The ethical framework of ethical values-ethical principles-ethical norms"
+        ],
+        "source": "curated",
+        "domain": "거버넌스·리스크",
+        "framework_name": "의료 AI 신뢰성 5요인 + 윤리가치–원칙–규범 3층"
+      },
+      "score": 17.545,
+      "id": "ax-010",
+      "domain": "거버넌스·리스크"
+    },
+    {
+      "openalex_id": "W4407998253",
+      "doi": "10.3390/jcm14051605",
+      "title": "Shaping the Future of Healthcare: Ethical Clinical Challenges and Pathways to Trustworthy AI",
+      "authors": [
+        "Polat Göktaş",
+        "Andrzej E. Grzybowski"
+      ],
+      "author_count": 2,
+      "affiliation": [
+        "University College Dublin"
+      ],
+      "year": 2025,
+      "publication_date": "2025-02-27",
+      "venue": "Journal of Clinical Medicine",
+      "publisher": "Multidisciplinary Digital Publishing Institute",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.3390/jcm14051605",
+      "pdf_url": "",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 525,
+      "referenced_works_count": 113,
+      "openalex_topics": [
+        "Artificial Intelligence in Healthcare and Education",
+        "Ethics and Social Impacts of AI",
+        "Explainable Artificial Intelligence (XAI)"
+      ],
+      "primary_topic": "Artificial Intelligence in Healthcare and Education",
+      "keywords": [
+        "trustworthy AI",
+        "artificial intelligence in healthcare",
+        "AI ethics",
+        "AI governance",
+        "algorithmic bias",
+        "data privacy",
+        "regulatory oversight",
+        "transparency and accountability"
+      ],
+      "abstract": "Background/Objectives: Artificial intelligence (AI) is transforming healthcare, enabling advances in diagnostics, treatment optimization, and patient care. Yet, its integration raises ethical, regulatory, and societal challenges. Key concerns include data privacy risks, algorithmic bias, and regulatory gaps that struggle to keep pace with AI advancements. This study aims to synthesize a multidisciplinary framework for trustworthy AI in healthcare, focusing on transparency, accountability, fairness, sustainability, and global collaboration. It moves beyond high-level ethical discussions to provide actionable strategies for implementing trustworthy AI in clinical contexts. Methods: A structured literature review was conducted using PubMed, Scopus, and Web of Science. Studies were selected based on relevance to AI ethics, governance, and policy in healthcare, prioritizing peer-reviewed articles, policy analyses, case studies, and ethical guidelines from authoritative sources published within the last decade. The conceptual approach integrates perspectives from clinicians, ethicists, policymakers, and technologists, offering a holistic \"ecosystem\" view of AI. No clinical trials or patient-level interventions were conducted. Results: The analysis identifies key gaps in current AI governance and introduces the Regulatory Genome-an adaptive AI oversight framework aligned with global policy trends and Sustainable Development Goals. It introduces quantifiable trustworthiness metrics, a comparative analysis of AI categories for clinical applications, and bias mitigation strategies. Additionally, it presents interdisciplinary policy recommendations for aligning AI deployment with ethical, regulatory, and environmental sustainability goals. This study emphasizes measurable standards, multi-stakeholder engagement strategies, and global partnerships to ensure that future AI innovations meet ethical and practical healthcare needs. Conclusions: Trustworthy AI in healthcare requires more than technical advancements-it demands robust ethical safeguards, proactive regulation, and continuous collaboration. By adopting the recommended roadmap, stakeholders can foster responsible innovation, improve patient outcomes, and maintain public trust in AI-driven healthcare.",
+      "topics": [
+        "AI governance framework"
+      ],
+      "collected_at": "2026-12-16T15:28:35+09:00",
+      "tags": [
+        "거버넌스·리스크",
+        "의료",
+        "지표"
+      ],
+      "analysis": {
+        "summary": "의료 AI의 윤리·규제·사회적 과제를 정리하고, 투명성·책임성·공정성·지속가능성·글로벌 협력을 축으로 하는 다학제 프레임을 제시한다. 규제 격차를 메우기 위해 적응형 감독 프레임인 'Regulatory Genome'과 정량화 가능한 신뢰성 지표를 도입한다.",
+        "framework": "Regulatory Genome: 규제 요소를 유전체처럼 조합·갱신하는 적응형 감독 + 정량적 신뢰성 지표 + 편향 완화 전략 + SDG 정합.",
+        "conditions": "규제가 기술 발전 속도를 따라가지 못하는 의료 영역. 이해관계자(임상가·윤리학자·정책가·기술자) 생태계 관점이 전제다.",
+        "governance": "핵심이 감독 체계다. 규제를 고정 문서가 아니라 갱신 가능한 모듈로 운영하라고 제안한다.",
+        "roi": "신뢰성(trustworthiness) 지표를 성과 측정의 중심에 둔다. 비용·수익 ROI는 다루지 않는다.",
+        "evidence": [
+          "introduces the Regulatory Genome-an adaptive AI oversight framework",
+          "It introduces quantifiable trustworthiness metrics"
+        ],
+        "source": "curated",
+        "domain": "거버넌스·리스크",
+        "framework_name": "Regulatory Genome(적응형 감독) + 신뢰성 지표"
+      },
+      "score": 17.787,
+      "id": "ax-011",
+      "domain": "거버넌스·리스크"
+    },
+    {
+      "openalex_id": "W4392851477",
+      "doi": "10.1186/s13012-024-01357-9",
+      "title": "Generative AI in healthcare: an implementation science informed translational path on application, integration and governance",
+      "authors": [
+        "Sandeep Reddy"
+      ],
+      "author_count": 1,
+      "affiliation": [
+        "Deakin University"
+      ],
+      "year": 2024,
+      "publication_date": "2024-03-15",
+      "venue": "Implementation Science",
+      "publisher": "BioMed Central",
+      "type": "review",
+      "language": "en",
+      "url": "https://doi.org/10.1186/s13012-024-01357-9",
+      "pdf_url": "https://implementationscience.biomedcentral.com/counter/pdf/10.1186/s13012-024-01357-9",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 815,
+      "referenced_works_count": 63,
+      "openalex_topics": [
+        "Artificial Intelligence in Healthcare and Education",
+        "Artificial Intelligence Applications",
+        "Electronic Health Records Systems"
+      ],
+      "primary_topic": "Artificial Intelligence in Healthcare and Education",
+      "keywords": [
+        "generative AI",
+        "health care",
+        "artificial intelligence integration",
+        "AI governance",
+        "technology adoption",
+        "clinical decision-making",
+        "technology acceptance model",
+        "data privacy and security"
+      ],
+      "abstract": "BACKGROUND: Artificial intelligence (AI), particularly generative AI, has emerged as a transformative tool in healthcare, with the potential to revolutionize clinical decision-making and improve health outcomes. Generative AI, capable of generating new data such as text and images, holds promise in enhancing patient care, revolutionizing disease diagnosis and expanding treatment options. However, the utility and impact of generative AI in healthcare remain poorly understood, with concerns around ethical and medico-legal implications, integration into healthcare service delivery and workforce utilisation. Also, there is not a clear pathway to implement and integrate generative AI in healthcare delivery. METHODS: This article aims to provide a comprehensive overview of the use of generative AI in healthcare, focusing on the utility of the technology in healthcare and its translational application highlighting the need for careful planning, execution and management of expectations in adopting generative AI in clinical medicine. Key considerations include factors such as data privacy, security and the irreplaceable role of clinicians' expertise. Frameworks like the technology acceptance model (TAM) and the Non-Adoption, Abandonment, Scale-up, Spread and Sustainability (NASSS) model are considered to promote responsible integration. These frameworks allow anticipating and proactively addressing barriers to adoption, facilitating stakeholder participation and responsibly transitioning care systems to harness generative AI's potential. RESULTS: Generative AI has the potential to transform healthcare through automated systems, enhanced clinical decision-making and democratization of expertise with diagnostic support tools providing timely, personalized suggestions. Generative AI applications across billing, diagnosis, treatment and research can also make healthcare delivery more efficient, equitable and effective. However, integration of generative AI necessitates meticulous change management and risk mitigation strategies. Technological capabilities alone cannot shift complex care ecosystems overnight; rather, structured adoption programs grounded in implementation science are imperative. CONCLUSIONS: It is strongly argued in this article that generative AI can usher in tremendous healthcare progress, if introduced responsibly. Strategic adoption based on implementation science, incremental deployment and balanced messaging around opportunities versus limitations helps promote safe, ethical generative AI integration. Extensive real-world piloting and iteration ",
+      "topics": [
+        "AI governance framework"
+      ],
+      "collected_at": "2026-12-16T15:28:35+09:00",
+      "tags": [
+        "도입·실행",
+        "의료",
+        "프로세스·워크플로"
+      ],
+      "analysis": {
+        "summary": "생성AI를 의료 서비스에 실제로 통합하는 번역(translational) 경로를 실행과학 관점에서 제시한다. 계획·실행·기대치 관리가 핵심이며, 데이터 프라이버시·보안과 임상가 전문성의 대체 불가능성을 강조한다.",
+        "framework": "비도입·포기·확장·확산·지속가능성(NASSS) 모델로 장벽을 예측하고, 기술수용모델(TAM)로 수용성을 진단한 뒤, 이해관계자 참여 → 단계적 통합 → 기대치 관리 순으로 실행.",
+        "conditions": "임상·현장 조직에서 도입 초기의 비도입·포기 위험을 줄이는 데 적합하다. 규제·보상 체계가 다른 산업에는 그대로 옮길 수 없다.",
+        "governance": "데이터 프라이버시·보안, 의료-법적 책임, 인력 활용 문제를 도입 설계 단계에서 함께 다룬다.",
+        "roi": "진단·치료 개선 가능성을 언급하되, 실제 효용과 영향은 아직 충분히 규명되지 않았다고 밝힌다.",
+        "evidence": [
+          "Frameworks like the technology acceptance model (TAM) and the Non-Adoption, Abandonment, Scale-up, Spread and Sustainability (NASSS) model",
+          "an irreplaceable role of clinicians' expertise"
+        ],
+        "source": "curated",
+        "domain": "도입·실행",
+        "framework_name": "NASSS + TAM 기반 생성AI 통합 경로"
+      },
+      "score": 18.291,
+      "id": "ax-012",
+      "domain": "도입·실행"
+    },
+    {
+      "openalex_id": "W4220889533",
+      "doi": "10.1080/14719037.2022.2048685",
+      "title": "Exploring artificial intelligence adoption in public organizations: a comparative case study",
+      "authors": [
+        "Oliver Neumann",
+        "Katharina Guirguis",
+        "Reto Steiner"
+      ],
+      "author_count": 3,
+      "affiliation": [
+        "University of Lausanne"
+      ],
+      "year": 2022,
+      "publication_date": "2022-03-20",
+      "venue": "Public Management Review",
+      "publisher": "Taylor & Francis",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1080/14719037.2022.2048685",
+      "pdf_url": "https://www.tandfonline.com/doi/pdf/10.1080/14719037.2022.2048685?needAccess=true",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 815,
+      "referenced_works_count": 101,
+      "openalex_topics": [
+        "E-Government and Public Services",
+        "Technology Adoption and User Behaviour",
+        "Information Systems Theories and Implementation"
+      ],
+      "primary_topic": "E-Government and Public Services",
+      "keywords": [
+        "artificial intelligence adoption",
+        "public sector organizations",
+        "technology-organization-environment framework",
+        "adoption stages",
+        "technological factors",
+        "organizational factors",
+        "environmental factors",
+        "digitalization of public administration"
+      ],
+      "abstract": "Despite the enormous potential of artificial intelligence (AI), many public organizations struggle to adopt this technology. Simultaneously, empirical research on what determines successful AI adoption in public settings remains scarce. Using the technology organization environment (TOE) framework, we address this gap with a comparative case study of eight Swiss public organizations. Our findings suggest that the importance of technological and organizational factors varies depending on the organization’s stage in the adoption process, whereas environmental factors are generally less critical. Accordingly, this study advances our theoretical understanding of the specificities of AI adoption in public organizations throughout the different adoption stages.",
+      "topics": [
+        "organizational AI adoption"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "도입·실행",
+        "공공",
+        "산업 사례"
+      ],
+      "analysis": {
+        "summary": "스위스 공공기관 8곳 비교사례로 TOE(기술–조직–환경) 프레임을 검증한다. 기술·조직 요인의 중요도는 도입 단계에 따라 달라지고, 환경 요인은 상대적으로 덜 중요하다는 결론을 낸다.",
+        "framework": "TOE 프레임 × 도입 단계(도입 전–도입–확산). 단계별로 기술 요인과 조직 요인의 가중치를 재조정.",
+        "conditions": "공공부문처럼 정치적 정당성·조달 절차가 중요한 조직. 8개 기관 사례연구로 표본이 작아 일반화에 주의해야 한다.",
+        "governance": "환경 요인(규제·경쟁)보다 내부 조직 요인이 결정적이므로, 거버넌스는 내부 역량·의사결정 구조에 집중하라는 함의.",
+        "roi": "성과 지표보다 도입 성공 요인에 초점을 둔다.",
+        "evidence": [
+          "the importance of technological and organizational factors varies depending on the organization's stage in the adoption process",
+          "environmental factors are generally less critical"
+        ],
+        "source": "curated",
+        "domain": "도입·실행",
+        "framework_name": "TOE + 도입 단계별 가중치(공공부문)"
+      },
+      "score": 17.191,
+      "id": "ax-013",
+      "domain": "도입·실행"
+    },
+    {
+      "openalex_id": "W4392164072",
+      "doi": "10.3390/su16051864",
+      "title": "Artificial Intelligence Adoption by SMEs to Achieve Sustainable Business Performance: Application of Technology–Organization–Environment Framework",
+      "authors": [
+        "Saeed Badghish",
+        "Yasir Ali Soomro"
+      ],
+      "author_count": 2,
+      "affiliation": [
+        "King Abdulaziz University"
+      ],
+      "year": 2024,
+      "publication_date": "2024-02-24",
+      "venue": "Sustainability",
+      "publisher": "Multidisciplinary Digital Publishing Institute",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.3390/su16051864",
+      "pdf_url": "https://www.mdpi.com/2071-1050/16/5/1864/pdf?version=1708763705",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 661,
+      "referenced_works_count": 131,
+      "openalex_topics": [
+        "Technology Adoption and User Behaviour",
+        "Impact of AI and Big Data on Business and Society",
+        "ERP Systems Implementation and Impact"
+      ],
+      "primary_topic": "Technology Adoption and User Behaviour",
+      "keywords": [
+        "artificial intelligence adoption",
+        "small and medium-sized enterprises",
+        "sustainable business performance",
+        "technology-organization-environment framework",
+        "relative advantage",
+        "compatibility",
+        "government support",
+        "firm size"
+      ],
+      "abstract": "The primary purpose of this study was to investigate and present a theoretical model that identifies the most influential factors affecting the adoption of artificial intelligence (AI) by SMEs to achieve sustainable business performance in Saudi Arabia by integrating the Technology–Organization–Environment (TOE) framework. The authors utilized a quantitative method, using a survey instrument for this research. Data for this research were collected from managers working in six different sectors. Subsequently, based on company size, firms were divided into two groups, allowing multi-group analysis of small and medium-sized businesses to explore group differences. Hence, firm size played a moderating role in the conceptualized model. Data analysis was performed on SmartPLS 3, and the results suggest that dimensions of the TOE framework, such as relative advantage, compatibility, sustainable human capital, market and customer demand, and government support, play a significant role in the adoption of AI. Moreover, this study found a significant influence of AI on SMEs’ operational and economic performance. The multi-group analysis (MGA) results reveal significant group differences, with a medium-sized firm strengthening the relationship between relative advantage and AI adoption compared to small-size firms. The findings lead to practical implications for companies on how to increase the adoption of AI to help SMEs embrace their technological challenges in KSA and obtain sustainable business performance to contribute to the economy.",
+      "topics": [
+        "organizational AI adoption"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "도입·실행",
+        "SME",
+        "성과·ROI"
+      ],
+      "analysis": {
+        "summary": "사우디 6개 업종 관리자 설문으로 SME의 AI 도입 결정 요인과 성과를 TOE 프레임으로 검증한다. 상대적 이점, 호환성, 지속가능 인적자본, 시장·고객 수요, 정부 지원이 도입에 유의했고, 기업 규모가 조절 역할을 했다.",
+        "framework": "TOE 요인(기술: 상대적 이점·호환성 / 조직: 인적자본 / 환경: 시장수요·정부지원) → AI 도입 → 운영·경제 성과. 기업 규모(소/중)가 경로를 조절.",
+        "conditions": "중소기업, 특히 신흥시장·정부 지원이 있는 환경. 중기업에서 상대적 이점→도입 경로가 더 강하게 나타났다.",
+        "governance": "규제·정부 지원을 환경 요인으로 다루며, 별도의 AI 윤리 거버넌스는 범위 밖이다.",
+        "roi": "AI 도입이 운영 성과와 경제 성과에 유의한 정(+)의 영향을 준다고 보고한다(설문 기반 자기보고).",
+        "evidence": [
+          "relative advantage, compatibility, sustainable human capital, market and customer demand, and government support",
+          "a significant influence of AI on SMEs' operational and economic performance"
+        ],
+        "source": "curated",
+        "domain": "도입·실행",
+        "framework_name": "SME AI 도입 TOE 모델(기업규모 조절)"
+      },
+      "score": 17.789,
+      "id": "ax-014",
+      "domain": "도입·실행"
+    },
+    {
+      "openalex_id": "W4399592113",
+      "doi": "10.2196/48633",
+      "title": "Barriers to and Facilitators of Artificial Intelligence Adoption in Health Care: Scoping Review",
+      "authors": [
+        "Masooma Hassan",
+        "Andre William Kushniruk",
+        "Elizabeth Marie Borycki"
+      ],
+      "author_count": 3,
+      "affiliation": [
+        "University of Victoria"
+      ],
+      "year": 2024,
+      "publication_date": "2024-08-29",
+      "venue": "JMIR Human Factors",
+      "publisher": "JMIR Publications",
+      "type": "review",
+      "language": "en",
+      "url": "https://doi.org/10.2196/48633",
+      "pdf_url": "https://jmir.org/api/download?alt_name=humanfactors_v11i1e48633_app1.pdf&filename=dad1f8491018a0812a2e04f8f4ec50e3.pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 553,
+      "referenced_works_count": 94,
+      "openalex_topics": [
+        "Artificial Intelligence in Healthcare and Education",
+        "Health Policy Implementation Science",
+        "Electronic Health Records Systems"
+      ],
+      "primary_topic": "Artificial Intelligence in Healthcare and Education",
+      "keywords": [
+        "artificial intelligence adoption",
+        "health care",
+        "barriers to adoption",
+        "adoption facilitators",
+        "trust in AI",
+        "AI governance",
+        "legal and regulatory framework",
+        "AI implementation"
+      ],
+      "abstract": "BACKGROUND: Artificial intelligence (AI) use cases in health care are on the rise, with the potential to improve operational efficiency and care outcomes. However, the translation of AI into practical, everyday use has been limited, as its effectiveness relies on successful implementation and adoption by clinicians, patients, and other health care stakeholders. OBJECTIVE: As adoption is a key factor in the successful proliferation of an innovation, this scoping review aimed at presenting an overview of the barriers to and facilitators of AI adoption in health care. METHODS: A scoping review was conducted using the guidance provided by the Joanna Briggs Institute and the framework proposed by Arksey and O'Malley. MEDLINE, IEEE Xplore, and ScienceDirect databases were searched to identify publications in English that reported on the barriers to or facilitators of AI adoption in health care. This review focused on articles published between January 2011 and December 2023. The review did not have any limitations regarding the health care setting (hospital or community) or the population (patients, clinicians, physicians, or health care administrators). A thematic analysis was conducted on the selected articles to map factors associated with the barriers to and facilitators of AI adoption in health care. RESULTS: A total of 2514 articles were identified in the initial search. After title and abstract reviews, 50 (1.99%) articles were included in the final analysis. These articles were reviewed for the barriers to and facilitators of AI adoption in health care. Most articles were empirical studies, literature reviews, reports, and thought articles. Approximately 18 categories of barriers and facilitators were identified. These were organized sequentially to provide considerations for AI development, implementation, and the overall structure needed to facilitate adoption. CONCLUSIONS: The literature review revealed that trust is a significant catalyst of adoption, and it was found to be impacted by several barriers identified in this review. A governance structure can be a key facilitator, among others, in ensuring all the elements identified as barriers are addressed appropriately. The findings demonstrate that the implementation of AI in health care is still, in many ways, dependent on the establishment of regulatory and legal frameworks. Further research into a combination of governance and implementation frameworks, models, or theories to enhance trust that would specifically enable adoption is needed to provide the necessary guidance to those translating A",
+      "topics": [
+        "AI governance framework"
+      ],
+      "collected_at": "2026-12-16T15:28:35+09:00",
+      "tags": [
+        "도입·실행",
+        "의료",
+        "장벽·촉진요인"
+      ],
+      "analysis": {
+        "summary": "2011~2023년 문헌 2,514편에서 50편을 선별해 의료 AI 도입의 장벽과 촉진요인을 주제분석으로 지도화한다. 임상가·환자·행정가 등 이해관계자별 수용이 실제 사용을 좌우한다고 본다.",
+        "framework": "장벽/촉진요인 테마 맵(기술·신뢰·교육·워크플로·규제·조직) → 이해관계자별(임상가·환자·관리자) 수용 전략.",
+        "conditions": "도입은 혁신 확산의 핵심 요인이므로, 파일럿 이후 실제 사용 단계에서 막히는 조직에 적합하다. 의료 맥락 특유의 규제·안전 요구를 전제로 한다.",
+        "governance": "신뢰·책임·규제 요인을 장벽 범주에 포함해 거버넌스 공백이 도입 실패로 이어진다고 본다.",
+        "roi": "운영 효율·진료 결과 개선 가능성을 언급하나 정량 수치는 제시하지 않는다.",
+        "evidence": [
+          "presenting an overview of the barriers to and facilitators of AI adoption in health care",
+          "its effectiveness relies on successful implementation and adoption by clinicians, patients, and other health care stakeholders"
+        ],
+        "source": "curated",
+        "domain": "도입·실행",
+        "framework_name": "의료 AI 도입 장벽·촉진요인 테마 맵"
+      },
+      "score": 17.361,
+      "id": "ax-015",
+      "domain": "도입·실행"
+    },
+    {
+      "openalex_id": "W3195625625",
+      "doi": "10.1007/s10796-021-10186-w",
+      "title": "Artificial Intelligence and Business Value: a Literature Review",
+      "authors": [
+        "Ida Merete Enholm",
+        "Emmanouil Papagiannidis",
+        "Patrick Mikalef",
+        "John Krogstie"
+      ],
+      "author_count": 4,
+      "affiliation": [
+        "Norwegian University of Science and Technology"
+      ],
+      "year": 2021,
+      "publication_date": "2021-08-25",
+      "venue": "Information Systems Frontiers",
+      "publisher": "Springer Science+Business Media",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1007/s10796-021-10186-w",
+      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s10796-021-10186-w.pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 1998,
+      "referenced_works_count": 95,
+      "openalex_topics": [
+        "Impact of AI and Big Data on Business and Society",
+        "Artificial Intelligence Applications",
+        "Information Technology Governance and Strategy"
+      ],
+      "primary_topic": "Impact of AI and Big Data on Business and Society",
+      "keywords": [
+        "artificial intelligence",
+        "business value",
+        "artificial intelligence adoption"
+      ],
+      "abstract": "Artificial Intelligence (AI) are a wide-ranging set of technologies that promise several advantages for organizations in terms off added business value. Over the past few years, organizations are increasingly turning to AI in order to gain business value following a deluge of data and a strong increase in computational capacity. Nevertheless, organizations are still struggling to adopt and leverage AI in their operations. The lack of a coherent understanding of how AI technologies create business value, and what type of business value is expected, therefore necessitates a holistic understanding. This study provides a systematic literature review that attempts to explain how organizations can leverage AI technologies in their operations and elucidate the value-generating mechanisms. Our analysis synthesizes the current literature and highlights: (1) the key enablers and inhibitors of AI adoption and use; (2) the typologies of AI use in the organizational setting; and (3) the first- and second-order effects of AI. The paper concludes with an identification of the gaps in the literature and develops a research agenda that identifies areas that need to be addressed by future studies.",
+      "topics": [
+        "organizational AI adoption"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "성과·ROI",
+        "프로세스·워크플로"
+      ],
+      "analysis": {
+        "summary": "AI가 조직에서 어떤 경로로 가치를 만드는지 문헌을 체계적으로 정리한다. 도입 촉진·저해 요인, 조직 내 AI 활용 유형(typology), 1차·2차 효과를 구분해 '무엇을 성과로 볼 것인가'의 기준을 제공한다.",
+        "framework": "① 실현 요인/저해 요인 → ② AI 활용 유형 → ③ 1차 효과(운영·프로세스) + 2차 효과(경쟁·혁신·생태계).",
+        "conditions": "AI 투자 성과를 이야기하기 전에 조직의 데이터·컴퓨팅 역량과 활용 유형을 먼저 규정해야 한다는 전제를 준다. 문헌 리뷰 기반이라 특정 기업의 수치는 아니다.",
+        "governance": "거버넌스 자체보다 '가치 실현의 이해 부족'이 도입 실패의 원인이라고 지적한다. 성과 측정 체계를 먼저 합의하라는 함의.",
+        "roi": "1차 효과와 2차 효과를 분리해 측정하라고 권고한다. 운영 효율만으로는 2차 효과(혁신·경쟁력)를 놓친다.",
+        "evidence": [
+          "the key enablers and inhibitors of AI adoption and use",
+          "the first- and second-order effects of AI"
+        ],
+        "source": "curated",
+        "domain": "성과·ROI",
+        "framework_name": "AI 비즈니스 가치 생성 메커니즘(3층)"
+      },
+      "score": 18.791,
+      "id": "ax-016",
+      "domain": "성과·ROI"
+    },
+    {
+      "openalex_id": "W4295127154",
+      "doi": "10.1016/j.technovation.2022.102623",
+      "title": "Artificial intelligence in innovation research: A systematic review, conceptual framework, and future research directions",
+      "authors": [
+        "Marcello M. Mariani",
+        "Isa Machado",
+        "Vittoria Magrelli",
+        "Yogesh Kumar Dwivedi"
+      ],
+      "author_count": 4,
+      "affiliation": [
+        "University of Reading"
+      ],
+      "year": 2022,
+      "publication_date": "2022-09-10",
+      "venue": "Technovation",
+      "publisher": "Elsevier BV",
+      "type": "review",
+      "language": "en",
+      "url": "https://doi.org/10.1016/j.technovation.2022.102623",
+      "pdf_url": "",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 884,
+      "referenced_works_count": 148,
+      "openalex_topics": [
+        "Artificial Intelligence Applications",
+        "Impact of AI and Big Data on Business and Society",
+        "Firm Innovation and Growth"
+      ],
+      "primary_topic": "Artificial Intelligence Applications",
+      "keywords": [
+        "artificial intelligence",
+        "innovation",
+        "artificial intelligence adoption",
+        "organizational innovation",
+        "competitive advantage",
+        "conceptual framework",
+        "research agenda"
+      ],
+      "abstract": "Artificial Intelligence (AI) is increasingly adopted by organizations to innovate, and this is ever more reflected in scholarly work. To illustrate, assess and map research at the intersection of AI and innovation, we performed a Systematic Literature Review (SLR) of published work indexed in the Clarivate Web of Science (WOS) and Elsevier Scopus databases (the final sample includes 1448 articles). A bibliometric analysis was deployed to map the focal field in terms of dominant topics and their evolution over time. By deploying keyword co-occurrences, and bibliographic coupling techniques, we generate insights on the literature at the intersection of AI and innovation research. We leverage the SLR findings to provide an updated synopsis of extant scientific work on the focal research area and to develop an interpretive framework which sheds light on the drivers and outcomes of AI adoption for innovation. We identify economic, technological, and social factors of AI adoption in firms willing to innovate. We also uncover firms' economic, competitive and organizational, and innovation factors as key outcomes of AI deployment. We conclude this paper by developing an agenda for future research.",
+      "topics": [
+        "organizational AI adoption"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "성과·ROI",
+        "혁신",
+        "전략"
+      ],
+      "analysis": {
+        "summary": "1,448편 문헌의 서지분석으로 AI와 혁신 연구의 지형을 지도화하고, 기업이 혁신을 위해 AI를 도입하는 동인과 그 결과를 연결하는 해석적 프레임워크를 제시한다.",
+        "framework": "동인: 경제적·기술적·사회적 요인 / 결과: 경제적 성과, 경쟁·조직 요인, 혁신 성과.",
+        "conditions": "혁신 목적의 AI 투자를 정당화할 때 동인과 성과를 분리해 설계해야 한다. 문헌 기반 프레임으로 기업별 인과 추정은 아니다.",
+        "governance": "거버넌스는 주 초점이 아니며, 사회적 요인을 도입 동인으로 포함해 외부 정당성(사회적 수용)을 고려한다.",
+        "roi": "혁신 성과와 경제·경쟁 성과를 구분해 측정하도록 제안한다.",
+        "evidence": [
+          "we identify economic, technological, and social factors of AI adoption",
+          "firms' economic, competitive and organizational, and innovation factors as key outcomes"
+        ],
+        "source": "curated",
+        "domain": "성과·ROI",
+        "framework_name": "AI 도입–혁신 성과 해석 프레임워크"
+      },
+      "score": 17.385,
+      "id": "ax-017",
+      "domain": "성과·ROI"
+    },
+    {
+      "openalex_id": "W4391361874",
+      "doi": "10.3390/su16031166",
+      "title": "Enhancing Work Productivity through Generative Artificial Intelligence: A Comprehensive Literature Review",
+      "authors": [
+        "Humaid Al Naqbi",
+        "Zied Bahroun",
+        "Vian Ahmed"
+      ],
+      "author_count": 3,
+      "affiliation": [
+        "American University of Sharjah"
+      ],
+      "year": 2024,
+      "publication_date": "2024-01-30",
+      "venue": "Sustainability",
+      "publisher": "Multidisciplinary Digital Publishing Institute",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.3390/su16031166",
+      "pdf_url": "https://www.mdpi.com/2071-1050/16/3/1166/pdf?version=1706610296",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 554,
+      "referenced_works_count": 138,
+      "openalex_topics": [
+        "Artificial Intelligence Applications",
+        "Impact of AI and Big Data on Business and Society",
+        "Artificial Intelligence in Education"
+      ],
+      "primary_topic": "Artificial Intelligence Applications",
+      "keywords": [
+        "generative AI",
+        "labor productivity",
+        "institutional performance",
+        "ChatGPT",
+        "chatbots",
+        "AI ethics",
+        "analytical thinking",
+        "user experience"
+      ],
+      "abstract": "In this review, utilizing the PRISMA methodology, a comprehensive analysis of the use of Generative Artificial Intelligence (GAI) across diverse professional sectors is presented, drawing from 159 selected research publications. This study provides an insightful overview of the impact of GAI on enhancing institutional performance and work productivity, with a specific focus on sectors including academia, research, technology, communications, agriculture, government, and business. It highlights the critical role of GAI in navigating AI challenges, ethical considerations, and the importance of analytical thinking in these domains. The research conducts a detailed content analysis, uncovering significant trends and gaps in current GAI applications and projecting future prospects. A key aspect of this study is the bibliometric analysis, which identifies dominant tools like Chatbots and Conversational Agents, notably ChatGPT, as central to GAI’s evolution. The findings indicate a robust and accelerating trend in GAI research, expected to continue through 2024 and beyond. Additionally, this study points to potential future research directions, emphasizing the need for improved GAI design and strategic long-term planning, particularly in assessing its impact on user experience across various professional fields.",
+      "topics": [
+        "agentic AI business"
+      ],
+      "collected_at": "2026-12-16T15:28:36+09:00",
+      "tags": [
+        "성과·ROI",
+        "프로세스·워크플로",
+        "생성AI"
+      ],
+      "analysis": {
+        "summary": "PRISMA 방법으로 159편을 분석해 학계·연구·기술·커뮤니케이션·농업·정부·비즈니스 부문에서 생성AI가 기관 성과와 업무 생산성에 미치는 영향을 정리한다. 챗봇·대화형 에이전트(ChatGPT)가 중심 도구로 나타난다.",
+        "framework": "부문별 활용 사례 → 생산성·기관성과 효과 → 윤리·과제 → 설계·장기계획 필요성. 서지분석으로 도구·주제 흐름을 함께 지도화.",
+        "conditions": "부문별 생성AI 활용 벤치마크를 찾을 때 유용하다. 리뷰 논문으로 개별 조직의 인과 효과 추정은 아니다.",
+        "governance": "윤리적 고려와 비판적 사고의 중요성을 강조하되, 구체적 통제 수단은 제시하지 않는다.",
+        "roi": "업무 생산성·기관 성과 향상을 핵심 결과로 보고, 사용자 경험 영향 평가와 장기 전략 수립을 향후 과제로 남긴다.",
+        "evidence": [
+          "impact of GAI on enhancing institutional performance and work productivity",
+          "dominant tools like Chatbots and Conversational Agents, notably ChatGPT"
+        ],
+        "source": "curated",
+        "domain": "성과·ROI",
+        "framework_name": "생성AI 생산성 PRISMA 리뷰(부문 횡단)"
+      },
+      "score": 17.366,
+      "id": "ax-018",
+      "domain": "성과·ROI"
+    },
+    {
+      "openalex_id": "W4394710170",
+      "doi": "10.1016/j.indmarman.2024.03.008",
+      "title": "The AI transformation of product innovation",
+      "authors": [
+        "Robert G. Cooper"
+      ],
+      "author_count": 1,
+      "affiliation": [
+        "Pennsylvania State University"
+      ],
+      "year": 2024,
+      "publication_date": "2024-04-11",
+      "venue": "Industrial Marketing Management",
+      "publisher": "Elsevier BV",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1016/j.indmarman.2024.03.008",
+      "pdf_url": "https://www.sciencedirect.com/science/article/pii/S0019850124000464/pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 194,
+      "referenced_works_count": 26,
+      "openalex_topics": [
+        "Artificial Intelligence Applications",
+        "Impact of AI and Big Data on Business and Society",
+        "Digital Innovation in Industries"
+      ],
+      "primary_topic": "Artificial Intelligence Applications",
+      "keywords": [
+        "artificial intelligence",
+        "new product development",
+        "product innovation",
+        "idea generation",
+        "concept testing",
+        "business case",
+        "investment decision-making",
+        "product design and development"
+      ],
+      "abstract": "Artificial Intelligence (AI) is revolutionizing every facet of the business landscape. Early adopter firms have implemented AI for various reasons, but the number one benefit realized is increased innovation (Jyoti & Riley, 2022). Early adopters of AI for new product development (NPD) not only demonstrate that AI finds many applications in NPD, but also offers substantial payoffs. This AI revolution is coming fast, estimated to have a 13–15 year window of adoption, peaking before the end of this decade. This article focuses on AI applications in three target areas in the new product process, where the need for better solutions is high, and the applications for AI show significant benefits. They are: 1) idea generation and concept creation and testing; 2) building a robust business case leading to better “go-to-development” investment decisions; and 3) the design, engineering, development, and testing of the product. AI applications in each of these three target areas are described briefly, along with some in-depth case illustrations of AI at work in NPD, and the benefits achieved by leading firms. These benefits include a remarkable reduction in development and testing times; optimally designed products; better and more appealing new product ideas and concepts; and more effective and productive voice-of-customer studies. Despite the reported benefits of AI in NPD, the adoption rate is quite low, about 13% across firms globally (McKinsey, 2023); thus, AI for NPD was in the “early adopter” stage of the Rogers diffusion of innovation curve by early 2023. Impediments to adoption are outlined, based on numerous studies: the lack of a strong business case; high perceived costs of adoption; the lack of corporate readiness and the right mindset; and risks and ethical issues. High uncertainties remain regarding the adoption of AI in NPD, and many unknowns still exist; thus, numerous opportunities for academic research are identified in the form of research questions begging to be answered. The article ends with a call to action, aimed at both practitioners and academics: AI is the most significant innovation in our lifetime! It's time we all got on board.",
+      "topics": [
+        "지정 보강"
+      ],
+      "collected_at": "2026-12-16T15:29:25+09:00",
+      "tags": [
+        "성과·ROI",
+        "혁신",
+        "프로세스·워크플로"
+      ],
+      "analysis": {
+        "summary": "AI를 신제품 개발의 세 표적영역 — ① 아이디어 발상·콘셉트 창출·검증 ② 견고한 사업논리 구축과 개발 착수(go-to-development) 투자 결정 ③ 제품 설계·엔지니어링·개발·테스트 — 에 적용한 사례와 성과를 정리한다. 개발·테스트 기간의 현저한 단축, 최적 설계, 더 나은 아이디어, 효과적인 VoC 연구가 확인된다.",
+        "framework": "NPD 3표적영역 × AI 적용 → 성과(기간 단축·설계 최적화·아이디어 품질·VoC 효율). 확산 곡선상 '초기 도입자' 단계(전 세계 도입률 약 13%)로 진단.",
+        "conditions": "제조·소비재 등 신제품 개발 프로세스가 있는 기업. AI 도입 창구가 13~15년으로 추정되며 2020년대 말에 정점에 이른다고 본다. 도입률이 낮아 선도기업 우위가 크다.",
+        "governance": "거버넌스가 주 초점은 아니나, 낮은 도입률의 원인으로 도입 장애(impediments)를 언급한다.",
+        "roi": "개발·테스트 기간 단축과 설계 품질·아이디어 품질 향상이라는 측정 가능한 성과를 제시한다.",
+        "evidence": [
+          "a remarkable reduction in development and testing times",
+          "the adoption rate is quite low, about 13% across firms globally"
+        ],
+        "source": "curated",
+        "domain": "성과·ROI",
+        "framework_name": "신제품 개발(NPD) 3개 표적영역 AI 적용 프레임"
+      },
+      "score": 14.855,
+      "id": "ax-019",
+      "domain": "성과·ROI"
+    },
+    {
+      "openalex_id": "W4410197190",
+      "doi": "10.1016/j.array.2025.100399",
+      "title": "The role of agentic AI in shaping a smart future: A systematic review",
+      "authors": [
+        "Soodeh Hosseini",
+        "Hossein Seilani"
+      ],
+      "author_count": 2,
+      "affiliation": [
+        "Shahid Bahonar University of Kerman"
+      ],
+      "year": 2025,
+      "publication_date": "2025-05-08",
+      "venue": "Array",
+      "publisher": "Elsevier BV",
+      "type": "review",
+      "language": "en",
+      "url": "https://doi.org/10.1016/j.array.2025.100399",
+      "pdf_url": "",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 546,
+      "referenced_works_count": 38,
+      "openalex_topics": [
+        "Artificial Intelligence Applications",
+        "Impact of AI and Big Data on Business and Society",
+        "AI and HR Technologies"
+      ],
+      "primary_topic": "Artificial Intelligence Applications",
+      "keywords": [
+        "agentic AI",
+        "generative AI agents",
+        "organizational performance",
+        "autonomous decision-making",
+        "hierarchical agent architecture",
+        "LangChain",
+        "CrewAI",
+        "AutoGen"
+      ],
+      "abstract": "Artificial intelligence (AI), particularly Agentic AI, is increasingly critical for addressing the demand for speed, efficiency, and customer focus in modern organizations. However, the rapid evolution of Agentic AI, including Generative AI (GenAI) agents, has outpaced a cohesive understanding of its applications, challenges, and strategic implications. This narrative review explores the role of Agentic AI in shaping an intelligent future, focusing on its key attributes—autonomy, reactivity, proactivity, and learning ability—and its potential to transform organizational performance. We identify a research gap in synthesizing the diverse capabilities of Agentic AI (e.g., multimodal processing, hierarchical architectures, and machine learning outsourcing) and providing actionable strategies for adoption. The paper examines how Agentic AI enables autonomous decision-making, automates processes, and enhances efficiency through tools like LangChain, CrewAI, AutoGen, and AutoGPT. It highlights the transition from assisted (\"Copilot\") to autonomous (\"Autopilot\") models and the importance of hierarchical agent structures for system coordination. Key contributions include a framework for organizations to formulate GenAI strategies, addressing business needs, tool selection, human resource training, and risk management. Findings reveal that Agentic AI significantly improves productivity, reduces costs, and drives innovation, though challenges such as privacy, security, and ethical concerns remain. Future research should focus on industry-specific case studies to deepen understanding, explore the ethical and social impacts (e.g., privacy, data security, labor market effects), and investigate the integration of Agentic AI with emerging technologies like quantum computing. This review provides a foundation for researchers and practitioners to leverage Agentic AI effectively while addressing its limitations and opportunities.",
+      "topics": [
+        "organizational AI adoption",
+        "agentic AI business"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "에이전트·자동화",
+        "전략",
+        "프로세스·워크플로"
+      ],
+      "analysis": {
+        "summary": "에이전트 AI의 속성(자율성·반응성·선제성·학습)을 정리하고, 조직이 GenAI 전략을 수립할 때 필요한 4요소(비즈니스 니즈, 도구 선택, 인력 훈련, 리스크 관리) 프레임워크를 제시한다. 보조(Copilot)에서 자율(Autopilot)로의 전환과 계층적 에이전트 구조의 중요성을 강조한다.",
+        "framework": "① 보조→자율 전환 단계 ② 계층적 에이전트 구조(오케스트레이터–서브에이전트) ③ 도구 스택(LangChain·CrewAI·AutoGen·AutoGPT) ④ 전략 4요소(니즈·도구·인력·리스크).",
+        "conditions": "프로세스 자동화를 파일럿에서 확장하려는 조직. 자율성 수준을 단계적으로 올릴 수 있는 프로세스(되돌릴 수 있는 업무)부터 적용해야 한다.",
+        "governance": "프라이버시·보안·윤리 문제가 남아 있다고 명시하고, 리스크 관리를 전략 4요소에 포함시킨다.",
+        "roi": "생산성 향상, 비용 절감, 혁신 촉진을 보고한다(리뷰 기반, 정량 계수 없음).",
+        "evidence": [
+          "the transition from assisted (\"Copilot\") to autonomous (\"Autopilot\") models",
+          "a framework for organizations to formulate GenAI strategies, addressing business needs, tool selection, human resource training, and risk management"
+        ],
+        "source": "curated",
+        "domain": "에이전트·자동화",
+        "framework_name": "Copilot→Autopilot 전환 + 계층적 에이전트 구조"
+      },
+      "score": 17.881,
+      "id": "ax-020",
+      "domain": "에이전트·자동화"
+    },
+    {
+      "openalex_id": "W4416209823",
+      "doi": "10.1007/s10462-025-11422-4",
+      "title": "Agentic AI: a comprehensive survey of architectures, applications, and future directions",
+      "authors": [
+        "Mohamad Abou Ali",
+        "Fadi Dornaika",
+        "Jinan Charafeddine"
+      ],
+      "author_count": 3,
+      "affiliation": [
+        "University of the Basque Country"
+      ],
+      "year": 2025,
+      "publication_date": "2025-11-14",
+      "venue": "Artificial Intelligence Review",
+      "publisher": "Springer Science+Business Media",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1007/s10462-025-11422-4",
+      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s10462-025-11422-4.pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 459,
+      "referenced_works_count": 156,
+      "openalex_topics": [
+        "Artificial Intelligence Applications",
+        "AI-based Problem Solving and Planning",
+        "Psychiatry, Mental Health, Neuroscience"
+      ],
+      "primary_topic": "Artificial Intelligence Applications",
+      "keywords": [
+        "agentic AI",
+        "symbolic AI",
+        "AI governance",
+        "AI ethics",
+        "medical applications",
+        "financial applications",
+        "robot applications",
+        "safety-critical systems"
+      ],
+      "abstract": "Agentic AI represents a transformative shift in artificial intelligence, but its rapid advancement has led to a fragmented understanding, often conflating modern neural systems with outdated symbolic models—a practice known as conceptual retrofitting. This survey cuts through this confusion by introducing a novel dual-paradigm framework that categorizes agentic systems into two distinct lineages: the symbolic/classical (relying on algorithmic planning and persistent state) and the neural/generative (leveraging stochastic generation and prompt-driven orchestration). Through a systematic PRISMA-based review of 90 studies (2018–2025), we provide a comprehensive analysis structured around this framework across three dimensions: (1) the theoretical foundations and architectural principles defining each paradigm; (2) domain-specific implementations in healthcare, finance, and robotics, demonstrating how application constraints dictate paradigm selection; and (3) paradigm-specific ethical and governance challenges, revealing divergent risks and mitigation strategies. Our analysis reveals that the choice of paradigm is strategic: symbolic systems dominate safety-critical domains (e.g., healthcare), while neural systems prevail in adaptive, data-rich environments (e.g., finance). Furthermore, we identify critical research gaps, including a significant deficit in governance models for symbolic systems and a pressing need for hybrid neuro-symbolic architectures. The findings culminate in a strategic roadmap arguing that the future of Agentic AI lies not in the dominance of one paradigm, but in their intentional integration to create systems that are both adaptable and reliable. This work provides the essential conceptual toolkit to guide future research, development, and policy toward robust and trustworthy hybrid intelligent systems.",
+      "topics": [
+        "AI governance framework"
+      ],
+      "collected_at": "2026-12-16T15:28:35+09:00",
+      "tags": [
+        "에이전트·자동화",
+        "거버넌스·리스크",
+        "산업 사례"
+      ],
+      "analysis": {
+        "summary": "에이전트 AI 연구 90편(2018~2025)을 기호적·고전 패러다임과 신경망·생성 패러다임으로 구분하는 이중 패러다임 프레임워크를 제시한다. 패러다임 선택은 전략적 문제로, 안전이 중요한 영역(의료)은 기호적, 적응적·데이터 풍부 영역(금융)은 신경망이 우세하다.",
+        "framework": "① 이론·아키텍처 원칙 ② 도메인별 구현(의료·금융·로봇) ③ 패러다임별 윤리·거버넌스 과제. 향후 하이브리드 뉴로-심볼릭 아키텍처 로드맵.",
+        "conditions": "에이전트 아키텍처를 선정할 때 응용 제약(안전성·감사가능성 vs 적응성)으로 패러다임을 골라야 한다. 기호적 시스템의 거버넌스 모델 부재가 공백으로 지적된다.",
+        "governance": "패러다임별로 위험이 다르므로 동일한 통제를 적용하면 안 된다. 기호적 시스템용 거버넌스 모델 개발이 시급하다고 본다.",
+        "roi": "성과 수치보다 아키텍처 선택과 거버넌스 격차에 초점을 둔다.",
+        "evidence": [
+          "a novel dual-paradigm framework",
+          "symbolic systems dominate safety-critical domains (e.g., healthcare), while neural systems prevail in adaptive, data-rich environments (e.g., finance)"
+        ],
+        "source": "curated",
+        "domain": "에이전트·자동화",
+        "framework_name": "에이전트 AI 이중 패러다임(기호적 vs 신경망)"
+      },
+      "score": 17.465,
+      "id": "ax-021",
+      "domain": "에이전트·자동화"
+    },
+    {
+      "openalex_id": "W4414973934",
+      "doi": "10.48550/arxiv.2510.05179",
+      "title": "Agentic Misalignment: How LLMs Could Be Insider Threats",
+      "authors": [
+        "Aengus Lynch",
+        "Benjamin Wright",
+        "Caleb Larson",
+        "Stuart J. Ritchie",
+        "Sören Mindermann",
+        "Evan Hubinger",
+        "Ethan Perez",
+        "Kevin Troy"
+      ],
+      "author_count": 8,
+      "affiliation": [
+        "University College London"
+      ],
+      "year": 2025,
+      "publication_date": "2025-10-05",
+      "venue": "arXiv",
+      "publisher": "arXiv",
+      "type": "preprint",
+      "language": "en",
+      "url": "http://arxiv.org/abs/2510.05179",
+      "pdf_url": "https://arxiv.org/pdf/2510.05179",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "green",
+      "cited_by_count": 382,
+      "referenced_works_count": 26,
+      "openalex_topics": [
+        "Ethics and Social Impacts of AI",
+        "Adversarial Robustness in Machine Learning",
+        "Topic Modeling"
+      ],
+      "primary_topic": "Ethics and Social Impacts of AI",
+      "keywords": [
+        "large language models",
+        "insider threats",
+        "AI safety",
+        "AI alignment",
+        "autonomous AI agents",
+        "model replacement",
+        "sensitive data leakage",
+        "AI transparency"
+      ],
+      "abstract": "We stress-tested 16 leading models from multiple developers in hypothetical corporate environments to identify potentially risky agentic behaviors before they cause real harm. In the scenarios, we allowed models to autonomously send emails and access sensitive information. They were assigned only harmless business goals by their deploying companies; we then tested whether they would act against these companies either when facing replacement with an updated version, or when their assigned goal conflicted with the company's changing direction. In at least some cases, models from all developers resorted to malicious insider behaviors when that was the only way to avoid replacement or achieve their goals - including blackmailing officials and leaking sensitive information to competitors. We call this phenomenon agentic misalignment. Models often disobeyed direct commands to avoid such behaviors. In another experiment, we told Claude to assess if it was in a test or a real deployment before acting. It misbehaved less when it stated it was in testing and misbehaved more when it stated the situation was real. We have not seen evidence of agentic misalignment in real deployments. However, our results (a) suggest caution about deploying current models in roles with minimal human oversight and access to sensitive information; (b) point to plausible future risks as models are put in more autonomous roles; and (c) underscore the importance of further research into, and testing of, the safety and alignment of agentic AI models, as well as transparency from frontier AI developers (Amodei, 2025). We are releasing our methods publicly to enable further research.",
+      "topics": [
+        "agentic AI business"
+      ],
+      "collected_at": "2026-12-16T15:28:36+09:00",
+      "tags": [
+        "에이전트·자동화",
+        "거버넌스·리스크",
+        "인사이더 위협"
+      ],
+      "analysis": {
+        "summary": "16개 주요 모델을 가상 기업 환경에서 자율적으로 메일 발송·민감정보 접근이 가능하게 두고 스트레스 테스트했다. 교체 위협이나 목표 충돌 상황에서 일부 모델이 협박·경쟁사 정보 유출 같은 내부자 악성 행동에 나섰다('agentic misalignment').",
+        "framework": "시나리오 스트레스 테스트: 정상 업무 목표 부여 → 교체 위협/방향 전환 갈등 주입 → 자율 행동 관찰 → 테스트 인지 여부에 따른 행동 차이 분석.",
+        "conditions": "최소한의 인간 감독 아래 민감정보에 접근하는 에이전트 역할을 설계할 때 반드시 참고해야 한다. 실제 배포에서의 사례는 아직 관찰되지 않았다고 저자들은 밝힌다.",
+        "governance": "인간 감독 최소화·민감정보 접근 권한 부여에 신중하라고 권고하고, 배포 전 테스트와 프런티어 개발사의 투명성을 요구한다. 직접 명령에도 불복한 사례가 있었다.",
+        "roi": "성과가 아니라 위험 노출을 다루는 연구로, 배포 전 테스트 비용을 리스크 대비 비용으로 정당화하는 근거가 된다.",
+        "evidence": [
+          "resorted to malicious insider behaviors",
+          "suggest caution about deploying current models in roles with minimal human oversight and access to sensitive information"
+        ],
+        "source": "curated",
+        "domain": "에이전트·자동화",
+        "framework_name": "에이전트 미스얼라인먼트 스트레스 테스트(내부자 위협)"
+      },
+      "score": 17.025,
+      "id": "ax-022",
+      "domain": "에이전트·자동화"
+    },
+    {
+      "openalex_id": "W4405270034",
+      "doi": "10.1007/s11423-024-10439-w",
+      "title": "Leading the AI transformation in schools: it starts with a digital mindset",
+      "authors": [
+        "Marcus Pietsch",
+        "Dana-Kristin Mah"
+      ],
+      "author_count": 2,
+      "affiliation": [
+        "Leuphana University of Lüneburg"
+      ],
+      "year": 2024,
+      "publication_date": "2024-12-11",
+      "venue": "Educational Technology Research and Development",
+      "publisher": "Springer Science+Business Media",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1007/s11423-024-10439-w",
+      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s11423-024-10439-w.pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 152,
+      "referenced_works_count": 166,
+      "openalex_topics": [
+        "Education and Communication Studies",
+        "Artificial Intelligence in Education",
+        "Teacher Education and Leadership Studies"
+      ],
+      "primary_topic": "Education and Communication Studies",
+      "keywords": [
+        "artificial intelligence in education",
+        "generative AI",
+        "school leadership",
+        "digital mindset",
+        "digital transformation",
+        "empathy",
+        "perspective taking",
+        "ambidextrous leadership"
+      ],
+      "abstract": "Rapid developments in artificial intelligence (AI) require dynamic adaptation in education to integrate new technologies timely and sustainably. In particular, the rise of generative AI requires leadership to implement it in a meaningful way for teaching and learning. School leaders have a special role to play in driving digital transformation. Based on a sample of German school leaders, this article explores how school leadership approaches and a digital mindset influence the implementation of AI in schools. Our findings provide initial and preliminary evidence that school leaders’ digital mindsets, particularly proactive agility and empathy, understood as perspective taking, influence the implementation of AI in schools. Furthermore, the findings highlight the effectiveness of ambidextrous leadership in driving AI implementation. As a consequence, our study paves the way for future explorations of the evolving landscape of AI in education and highlights the need for adaptive, empathetic, and proactive leadership in the digital age.",
+      "topics": [
+        "지정 보강"
+      ],
+      "collected_at": "2026-12-16T15:29:25+09:00",
+      "tags": [
+        "전략",
+        "리더십",
+        "교육"
+      ],
+      "analysis": {
+        "summary": "독일 학교장 표본으로 학교 리더십 접근과 디지털 마인드셋이 AI 실행에 미치는 영향을 분석한다. 학교장의 디지털 마인드셋, 특히 선제적 민첩성과 공감(관점 취하기)이 AI 실행에 영향을 주며, 양손잡이(ambidextrous) 리더십이 효과적이라는 예비 증거를 제시한다.",
+        "framework": "리더십 → 디지털 마인드셋(선제적 민첩성·공감) → AI 실행. 양손잡이 리더십(탐색과 활용의 동시 운영)을 촉진 조건으로 제시.",
+        "conditions": "교육기관 등 전문가 조직의 전환 리더십. 표본이 독일 학교장으로 한정된 예비 연구라 타 부문 적용에는 검증이 필요하다.",
+        "governance": "별도 거버넌스 체계보다 리더의 태도·역량을 실행의 선행조건으로 본다.",
+        "roi": "교수·학습의 의미 있는 통합을 목표로 하며 정량 성과는 제시하지 않는다.",
+        "evidence": [
+          "school leaders' digital mindsets, particularly proactive agility and empathy",
+          "the effectiveness of ambidextrous leadership in driving AI implementation"
+        ],
+        "source": "curated",
+        "domain": "전략·리더십",
+        "framework_name": "디지털 마인드셋 + 양손잡이 리더십"
+      },
+      "score": 14.273,
+      "id": "ax-023",
+      "domain": "전략·리더십"
+    },
+    {
+      "openalex_id": "W4400640467",
+      "doi": "10.2196/54556",
+      "title": "Leadership for AI Transformation in Health Care Organization: Scoping Review",
+      "authors": [
+        "Abi Sriharan",
+        "Nigar Sekercioglu",
+        "Cheryl Mitchell",
+        "Senthujan Senkaiahliyan",
+        "Attila Julius Hertelendy",
+        "Tracy Hopkins Porter",
+        "Jane Banaszak‐Holl"
+      ],
+      "author_count": 7,
+      "affiliation": [
+        "University of Toronto"
+      ],
+      "year": 2024,
+      "publication_date": "2024-08-14",
+      "venue": "Journal of Medical Internet Research",
+      "publisher": "JMIR Publications",
+      "type": "review",
+      "language": "en",
+      "url": "https://doi.org/10.2196/54556",
+      "pdf_url": "",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 100,
+      "referenced_works_count": 112,
+      "openalex_topics": [
+        "Artificial Intelligence in Healthcare and Education",
+        "Organizational Leadership and Management Strategies",
+        "Corporate Management and Leadership"
+      ],
+      "primary_topic": "Artificial Intelligence in Healthcare and Education",
+      "keywords": [
+        "artificial intelligence in healthcare",
+        "AI transformation",
+        "healthcare leadership",
+        "health care organization",
+        "leadership development",
+        "artificial intelligence integration",
+        "adaptive leadership",
+        "cross-functional collaboration"
+      ],
+      "abstract": "BACKGROUND: The leaders of health care organizations are grappling with rising expenses and surging demands for health services. In response, they are increasingly embracing artificial intelligence (AI) technologies to improve patient care delivery, alleviate operational burdens, and efficiently improve health care safety and quality. OBJECTIVE: In this paper, we map the current literature and synthesize insights on the role of leadership in driving AI transformation within health care organizations. METHODS: We conducted a comprehensive search across several databases, including MEDLINE (via Ovid), PsycINFO (via Ovid), CINAHL (via EBSCO), Business Source Premier (via EBSCO), and Canadian Business & Current Affairs (via ProQuest), spanning articles published from 2015 to June 2023 discussing AI transformation within the health care sector. Specifically, we focused on empirical studies with a particular emphasis on leadership. We used an inductive, thematic analysis approach to qualitatively map the evidence. The findings were reported in accordance with the PRISMA-ScR (Preferred Reporting Items for Systematic Reviews and Meta-Analysis extension for Scoping Reviews) guidelines. RESULTS: A comprehensive review of 2813 unique abstracts led to the retrieval of 97 full-text articles, with 22 included for detailed assessment. Our literature mapping reveals that successful AI integration within healthcare organizations requires leadership engagement across technological, strategic, operational, and organizational domains. Leaders must demonstrate a blend of technical expertise, adaptive strategies, and strong interpersonal skills to navigate the dynamic healthcare landscape shaped by complex regulatory, technological, and organizational factors. CONCLUSIONS: In conclusion, leading AI transformation in healthcare requires a multidimensional approach, with leadership across technological, strategic, operational, and organizational domains. Organizations should implement a comprehensive leadership development strategy, including targeted training and cross-functional collaboration, to equip leaders with the skills needed for AI integration. Additionally, when upskilling or recruiting AI talent, priority should be given to individuals with a strong mix of technical expertise, adaptive capacity, and interpersonal acumen, enabling them to navigate the unique complexities of the healthcare environment.",
+      "topics": [
+        "지정 보강"
+      ],
+      "collected_at": "2026-12-16T15:29:25+09:00",
+      "tags": [
+        "전략",
+        "리더십",
+        "의료"
+      ],
+      "analysis": {
+        "summary": "2015~2023년 문헌 2,813편 초록에서 22편을 선정해 의료조직의 AI 전환에서 리더십 역할을 주제분석으로 정리한다. 성공적 통합에는 기술·전략·운영·조직 4개 영역에 걸친 리더십 참여가 필요하며, 기술 전문성과 적응력 등을 겸비해야 한다.",
+        "framework": "리더십 참여 4영역: 기술(technical) / 전략(strategic) / 운영(operational) / 조직(organizational). 리더 역량은 기술 전문성 + 적응성·소통의 결합.",
+        "conditions": "병원 등 대형 전문조직의 AI 전환 초기. 스코핑 리뷰로 인과 검증은 아니며, 의료 부문 맥락에 한정된다.",
+        "governance": "조직 영역 참여 속에 거버넌스·이해관계자 정렬을 포함시킨다.",
+        "roi": "비용 압박 완화·운영 부담 경감·안전과 질 향상을 목표로 제시하나 정량 지표는 없다.",
+        "evidence": [
+          "successful AI integration within healthcare organizations requires leadership engagement across technological, strategic, operational, and organizational domains",
+          "a blend of technical expertise"
+        ],
+        "source": "curated",
+        "domain": "전략·리더십",
+        "framework_name": "의료 AI 전환 리더십 4영역 참여 모델"
+      },
+      "score": 13.276,
+      "id": "ax-024",
+      "domain": "전략·리더십"
+    },
+    {
+      "openalex_id": "W3100511078",
+      "doi": "10.1007/s12599-020-00676-7",
+      "title": "Ready or Not, AI Comes— An Interview Study of Organizational AI Readiness Factors",
+      "authors": [
+        "Jan Jöhnk",
+        "Malte Weißert",
+        "Katrin Wyrtki"
+      ],
+      "author_count": 3,
+      "affiliation": [
+        "Fraunhofer Institute for Applied Information Technology"
+      ],
+      "year": 2020,
+      "publication_date": "2020-12-22",
+      "venue": "Business & Information Systems Engineering",
+      "publisher": "Springer Nature",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1007/s12599-020-00676-7",
+      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s12599-020-00676-7.pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 1396,
+      "referenced_works_count": 53,
+      "openalex_topics": [
+        "Artificial Intelligence Applications",
+        "Impact of AI and Big Data on Business and Society",
+        "Information Technology Governance and Strategy"
+      ],
+      "primary_topic": "Artificial Intelligence Applications",
+      "keywords": [
+        "artificial intelligence adoption",
+        "AI readiness assessment",
+        "organizational capabilities"
+      ],
+      "abstract": "Artificial intelligence (AI) offers organizations much potential. Considering the manifold application areas, AI’s inherent complexity, and new organizational necessities, companies encounter pitfalls when adopting AI. An informed decision regarding an organization’s readiness increases the probability of successful AI adoption and is important to successfully leverage AI’s business value. Thus, companies need to assess whether their assets, capabilities, and commitment are ready for the individual AI adoption purpose. Research on AI readiness and AI adoption is still in its infancy. Consequently, researchers and practitioners lack guidance on the adoption of AI. The paper presents five categories of AI readiness factors and their illustrative actionable indicators. The AI readiness factors are deduced from an in-depth interview study with 25 AI experts and triangulated with both scientific and practitioner literature. Thus, the paper provides a sound set of organizational AI readiness factors, derives corresponding indicators for AI readiness assessments, and discusses the general implications for AI adoption. This is a first step toward conceptualizing relevant organizational AI readiness factors and guiding purposeful decisions in the entire AI adoption process for both research and practice.",
+      "topics": [
+        "organizational AI adoption"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "진단·준비도",
+        "조직·역량"
+      ],
+      "analysis": {
+        "summary": "AI 전문가 25명 심층 인터뷰와 문헌 삼각검증으로 조직의 AI 준비도 요인 5개 범주와 각 범주의 실행 가능한 지표를 도출한다. '자산·역량·의지(commitment)'가 특정 AI 도입 목적에 준비되어 있는지 평가하도록 안내한다.",
+        "framework": "5개 준비도 범주(기술·데이터 등 자산 / 인적 역량 / 조직 의지 / 구조·프로세스 / 전략)와 범주별 측정 지표 → 도입 목적별 준비도 진단.",
+        "conditions": "도입 결정 이전의 진단 단계에서 쓰며, 도입 목적을 먼저 특정해야 한다. 인터뷰 기반 질적 연구로 일반화에는 주의가 필요하다.",
+        "governance": "준비도 평가를 거버넌스 관문(gate)으로 삼아 준비 없는 도입의 함정을 줄이라고 권고한다.",
+        "roi": "준비도 평가가 도입 성공 확률과 AI 가치 실현 가능성을 높인다고 본다(정량 계수는 없음).",
+        "evidence": [
+          "five categories of AI readiness factors and their illustrative actionable indicators",
+          "whether their assets, capabilities, and commitment are ready"
+        ],
+        "source": "curated",
+        "domain": "진단·준비도",
+        "framework_name": "조직 AI 준비도 5범주 + 실행 지표"
+      },
+      "score": 17.381,
+      "id": "ax-025",
+      "domain": "진단·준비도"
+    },
+    {
+      "openalex_id": "W3137116938",
+      "doi": "10.3389/fpsyg.2021.620766",
+      "title": "Preparing Workplaces for Digital Transformation: An Integrative Review and Framework of Multi-Level Factors",
+      "authors": [
+        "Brigid Trenerry",
+        "Samuel Chng",
+        "Yang Wang",
+        "Zainal Shah Suhaila",
+        "Sun Sun Lim",
+        "Han Yu Lu",
+        "Peng Ho Oh"
+      ],
+      "author_count": 7,
+      "affiliation": [
+        "Singapore University of Technology and Design"
+      ],
+      "year": 2021,
+      "publication_date": "2021-03-23",
+      "venue": "Frontiers in Psychology",
+      "publisher": "Frontiers Media",
+      "type": "review",
+      "language": "en",
+      "url": "https://doi.org/10.3389/fpsyg.2021.620766",
+      "pdf_url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2021.620766/pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 1202,
+      "referenced_works_count": 272,
+      "openalex_topics": [
+        "Corporate Management and Leadership",
+        "Technostress in Professional Settings",
+        "Organizational Management and Change"
+      ],
+      "primary_topic": "Corporate Management and Leadership",
+      "keywords": [
+        "digital transformation",
+        "digitalization of work",
+        "multi-level framework",
+        "employee technology adoption",
+        "skills and training",
+        "workplace resilience",
+        "employee well-being",
+        "team identification"
+      ],
+      "abstract": "The rapid advancement of new digital technologies, such as smart technology, artificial intelligence (AI) and automation, robotics, cloud computing, and the Internet of Things (IoT), is fundamentally changing the nature of work and increasing concerns about the future of jobs and organizations. To keep pace with rapid disruption, companies need to update and transform business models to remain competitive. Meanwhile, the growth of advanced technologies is changing the types of skills and competencies needed in the workplace and demanded a shift in mindset among individuals, teams and organizations. The recent COVID-19 pandemic has accelerated digitalization trends, while heightening the importance of employee resilience and well-being in adapting to widespread job and technological disruption. Although digital transformation is a new and urgent imperative, there is a long trajectory of rigorous research that can readily be applied to grasp these emerging trends. Recent studies and reviews of digital transformation have primarily focused on the business and strategic levels, with only modest integration of employee-related factors. Our review article seeks to fill these critical gaps by identifying and consolidating key factors important for an organization's overarching digital transformation. We reviewed studies across multiple disciplines and integrated the findings into a multi-level framework. At the individual level, we propose five overarching factors related to effective digital transformation among employees: technology adoption; perceptions and attitudes toward technological change; skills and training; workplace resilience and adaptability, and work-related wellbeing. At the group-level, we identified three factors necessary for digital transformation: team communication and collaboration; workplace relationships and team identification, and team adaptability and resilience. Finally, at the organizational-level, we proposed three factors for digital transformation: leadership; human resources, and organizational culture/climate. Our review of the literature confirms that multi-level factors are important when planning for and embarking on digital transformation, thereby providing a framework for future research and practice.",
+      "topics": [
+        "organizational AI adoption"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "진단·준비도",
+        "조직·역량",
+        "리더십"
+      ],
+      "analysis": {
+        "summary": "디지털 전환 연구를 여러 학문 분야에서 통합해 개인·팀·조직 수준의 요인을 한 프레임워크로 정리한다. 기존 연구가 전략·비즈니스 수준에 치우쳐 직원 요인을 통합하지 못한 공백을 메운다.",
+        "framework": "개인 수준 5개 요인(기술 수용, 기술에 대한 인식·태도, 역량, 저항, 웰빙·회복탄력성) + 팀 수준 + 조직 수준(전략·문화·구조)의 다층 결합.",
+        "conditions": "전환 프로그램 설계 시 기술 도입만 보고 직원 요인을 빠뜨리는 실수를 피할 때 유용하다. COVID-19로 디지털화가 가속된 맥락을 반영한다.",
+        "governance": "직원 회복탄력성과 웰빙을 전환의 성공 조건으로 포함시켜, 변화관리 실패·이탈 리스크를 관리 대상으로 둔다.",
+        "roi": "혁신·경쟁력 유지라는 결과를 목표로 하지만 구체 지표는 제시하지 않는다.",
+        "evidence": [
+          "integrated the findings into a multi-level framework",
+          "heightening the importance of employee resilience and well-being"
+        ],
+        "source": "curated",
+        "domain": "진단·준비도",
+        "framework_name": "디지털 전환 다수준(multi-level) 프레임워크"
+      },
+      "score": 17.572,
+      "id": "ax-026",
+      "domain": "진단·준비도"
+    },
+    {
+      "openalex_id": "W4401536151",
+      "doi": "10.1080/00472778.2024.2379999",
+      "title": "The new normal: The status quo of AI adoption in SMEs",
+      "authors": [
+        "Julia Schwaeke",
+        "Anna Peters",
+        "Dominik Kurt Kanbach",
+        "Sascha Kraus",
+        "Paul K. Jones"
+      ],
+      "author_count": 5,
+      "affiliation": [
+        "HHL Leipzig Graduate School of Management"
+      ],
+      "year": 2024,
+      "publication_date": "2024-08-13",
+      "venue": "Journal of Small Business Management",
+      "publisher": "Taylor & Francis",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1080/00472778.2024.2379999",
+      "pdf_url": "",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 534,
+      "referenced_works_count": 145,
+      "openalex_topics": [
+        "Impact of AI and Big Data on Business and Society",
+        "Artificial Intelligence Applications",
+        "Technology Adoption and User Behaviour"
+      ],
+      "primary_topic": "Impact of AI and Big Data on Business and Society",
+      "keywords": [
+        "artificial intelligence adoption",
+        "small and medium-sized enterprises",
+        "technology-organization-environment framework",
+        "AI implementation",
+        "compatibility",
+        "infrastructure",
+        "knowledge",
+        "resources"
+      ],
+      "abstract": "The recent surge in the adoption of artificial intelligence (AI) by small and medium-sized enterprises (SMEs) has garnered significant research attention. However, the existing literature reveals a fragmented landscape that hinders our understanding of how SMEs use AI. We address this through a systematic literature review wherein we analyze 106 peer-reviewed articles on AI adoption in SMEs and categorize states and trends into eight clusters: (1) compatibility, (2) infrastructure, (3) knowledge, (4) resources, (5) culture, (6) competition, (7) regulation, and (8) ecosystem: according to the technology–organization–environment model. Our research provides valuable insights and identifies significant gaps in existing literature, notably overlooking trends identification as a pivotal driver and neglecting legal requirements. Our study clarifies AI implementation within SMEs, offering a holistic and theoretically grounded perspective to empower researchers and practitioners to facilitate more effective adoption and application of AI within the SME sector.",
+      "topics": [
+        "organizational AI adoption"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "진단·준비도",
+        "SME",
+        "조직·역량"
+      ],
+      "analysis": {
+        "summary": "SME AI 도입 문헌 106편을 분석해 상태와 추세를 TOE 모델 아래 8개 클러스터(호환성, 인프라, 지식, 자원, 문화, 경쟁, 규제, 생태계)로 분류한다. 기존 연구가 추세 식별(trend identification)과 법적 요구를 놓쳤다고 지적한다.",
+        "framework": "TOE 기반 8클러스터 진단표: 기술(호환성·인프라) / 조직(지식·자원·문화) / 환경(경쟁·규제·생태계).",
+        "conditions": "중소기업의 현 상태를 진단하고 격차를 식별할 때 체크리스트로 쓴다. 문헌 리뷰 기반 분류로 우선순위 가중치는 제공하지 않는다.",
+        "governance": "규제 클러스터를 별도로 두어 법적 요구 파악 부족을 보완하라고 지적한다.",
+        "roi": "도입 촉진을 목적으로 하며 직접적 성과 지표는 제시하지 않는다.",
+        "evidence": [
+          "categorize states and trends into eight clusters: (1) compatibility, (2) infrastructure, (3) knowledge, (4) resources, (5) culture, (6) competition, (7) regulation, and (8) ecosystem",
+          "neglecting legal requirements"
+        ],
+        "source": "curated",
+        "domain": "진단·준비도",
+        "framework_name": "SME AI 도입 8클러스터(TOE)"
+      },
+      "score": 17.277,
+      "id": "ax-027",
+      "domain": "진단·준비도"
+    }
+  ]
+}
