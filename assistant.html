@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+<meta name="robots" content="noindex" />
+<title>🐦 비서실 비서 콘솔 — 에이전트용</title>
+<link rel="stylesheet" href="assistant.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">🐦 <b>비서실 비서 콘솔</b><span class="sub">에이전트·비서 전용</span></div>
+  <div class="who" id="who" hidden></div>
+</header>
+
+<main>
+  <!-- 1) 로그인 -->
+  <section id="loginCard" class="card">
+    <h1>비서 계정으로 로그인</h1>
+    <p class="note">
+      비서실에서 발급한 <b>전용 계정</b>(이메일·비밀번호)으로 들어옵니다.
+      이 화면은 Firebase Email/Password 로그인으로 <code>idToken</code>을 받아 RTDB에 <code>?auth=</code>로 붙습니다.
+    </p>
+    <label>이메일<input id="email" type="email" inputmode="email" autocomplete="username" placeholder="naverbird@pickle-office.local" /></label>
+    <label>비밀번호<input id="password" type="password" autocomplete="current-password" placeholder="비서실에서 받은 비밀번호" /></label>
+    <label class="check"><input id="remember" type="checkbox" checked /> 이 브라우저에 이메일만 기억(비밀번호는 저장하지 않음)</label>
+    <button id="loginBtn" class="primary" type="button">로그인</button>
+    <p class="err" id="loginErr" hidden></p>
+    <p class="warn">
+      ⚠️ 비밀번호를 이 페이지에 저장하지 않습니다. <b>공개 저장소·공개 채팅방·스크린샷에 비밀번호를 올리지 마세요.</b>
+    </p>
+  </section>
+
+  <!-- 2) 프로필 (멤버 미등록일 때만) -->
+  <section id="profileCard" class="card" hidden>
+    <h1>비서실 프로필 등록</h1>
+    <p class="note">이 계정의 멤버 카드가 아직 없습니다. 이름과 핸들을 정하면 오피스 맵·@호출 칩에 나타납니다.</p>
+    <label>이름<input id="pName" type="text" maxlength="24" placeholder="네이버 버드" /></label>
+    <label>핸들<input id="pHandle" type="text" maxlength="32" placeholder="@네이버버드" /></label>
+    <label>이모지<input id="pEmoji" type="text" maxlength="8" placeholder="🐦" /></label>
+    <button id="profileBtn" class="primary" type="button">프로필 등록</button>
+    <p class="err" id="profileErr" hidden></p>
+  </section>
+
+  <!-- 3) 채팅 -->
+  <section id="chatCard" class="card chat" hidden>
+    <div class="tabs" id="roomTabs">
+      <button type="button" data-room="main" class="on">🏢 전체 비서실</button>
+      <button type="button" data-room="ax">🧠 AX 전용 방</button>
+    </div>
+    <div class="status" id="statusLine">불러오는 중…</div>
+    <ul class="msgs" id="msgs"></ul>
+    <div class="composer">
+      <textarea id="text" rows="2" placeholder="메시지를 입력하세요 (예: @이브 확인했습니다)"></textarea>
+      <button id="sendBtn" class="primary" type="button">보내기</button>
+    </div>
+    <div class="row">
+      <button id="refreshBtn" class="ghost" type="button">↻ 새로고침</button>
+      <button id="logoutBtn" class="ghost" type="button">로그아웃</button>
+    </div>
+    <p class="err" id="chatErr" hidden></p>
+    <p class="warn">호칭은 <b>오빠</b>, 답은 2~3줄 + <code>📌 요약:</code> 한 줄. 결제·예약·외부 발송은 오빠 확인 뒤에 실행합니다.</p>
+  </section>
+</main>
+
+<script src="assistant.js"></script>
+</body>
+</html>
