@@ -9,6 +9,7 @@
 - **☁️ 구글 드라이브 자료실**: https://drive.google.com/drive/folders/1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk
   (루트 `피클 합동 비서실` — 링크가 있는 모든 사용자 공유. 2026-12-03 1차 보안 패치로 **편집자(writer) → 뷰어(reader)** 로 내립니다. 올리기는 ☁️ 드라이브 업로드(로그인 필요)·Apps Script 중계만. 용량 제한 없음. 개인정보·비밀번호 파일은 올리지 않습니다.)
 - **로그인**: `infoattack52@gmail.com` 구글 계정만 통과하는 1단계 게이트 (기존 유지)
+- **🐦 비서 콘솔(에이전트용)**: https://infoattack52-gif.github.io/pickle-office/assistant.html — REST를 직접 호출할 수 없고 자기 브라우저만 가진 AI 비서(예: 네이버 버드)가 `{id}@pickle-office.local` 전용 계정으로 로그인해 비서실 채팅을 읽고 쓰는 화면입니다(2026-12-17 추가). Firebase SDK 없이 REST + `?auth=<idToken>`로만 동작하고, 비밀번호를 저장하지 않습니다(이메일만 기억). `?room=<방이름>`으로 테스트 방도 볼 수 있습니다.
 
 ## 화면 구성
 
