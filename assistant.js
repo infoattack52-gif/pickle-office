@@ -96,16 +96,17 @@ async function ensureToken(){
 }
 
 /* ---------- REST ---------- */
-async function api(method, path, body, retry = true){
+async function api(method, path, body, qs, retry = true){
   await ensureToken();
-  const res = await fetch(`${DB}/${path}.json?auth=${encodeURIComponent(state.token)}`, {
+  const url = `${DB}/${path}.json?auth=${encodeURIComponent(state.token)}` + (qs ? `&${qs}` : '');
+  const res = await fetch(url, {
     method,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (res.status === 401 && retry){
     await refreshToken();
-    return api(method, path, body, false);
+    return api(method, path, body, qs, false);
   }
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
@@ -203,7 +204,7 @@ async function loadMessages(scroll){
   const q = `rooms/${encodeURIComponent(state.room)}/messages`;
   $('statusLine').textContent = '불러오는 중…';
   try{
-    const data = await api('GET', `${q}?orderBy=${encodeURIComponent('"ts"')}&limitToLast=40`);
+    const data = await api('GET', q, undefined, `orderBy=${encodeURIComponent('"ts"')}&limitToLast=40`);
     const list = data ? Object.entries(data) : [];
     list.sort((a, b) => (Number(a[1].ts) || 0) - (Number(b[1].ts) || 0));
     const sig = state.room + '|' + list.map(([k, v]) => `${k}:${v.ts}:${(v.text || '').length}`).join('|');
