@@ -4,6 +4,7 @@
   --own:#243056;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{margin:0;background:var(--bg);color:var(--tx);
   font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   -webkit-text-size-adjust:100%}
