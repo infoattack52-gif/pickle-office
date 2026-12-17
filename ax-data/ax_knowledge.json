@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-17T10:47:35+09:00",
+  "generated_at": "2026-12-17T10:59:31+09:00",
   "source": {
     "api": "OpenAlex Works API",
     "endpoint": "https://api.openalex.org/works",
@@ -89,65 +89,106 @@
     "domain_autotag": {
       "method": "제목·키워드·초록 키워드 규칙(classify_domain) + 사람 검수 예외",
       "reclassified": 0,
-      "auto_total": 145,
+      "auto_total": 137,
       "curated_total": 55
-    }
+    },
+    "exclusions_applied": [
+      {
+        "key": "10.1162/qss_a_00021",
+        "title": "Microsoft Academic Graph: When experts are not enough",
+        "reason": "Microsoft Academic Graph(학술지식 그래프) 구축·운영 기술 논문 — 기업 AI 전환(AX)의 경영·조직 이슈와 무관한 학술 데이터셋 논문이므로 제외"
+      },
+      {
+        "key": "10.1089/tmj.2020.29040.rb",
+        "title": "Telemedicine and the COVID-19 Pandemic, Lessons for the Future",
+        "reason": "코로나19 시기 원격의료(telemedicine) 정책 고찰 — AI·기업 전환 주제와 무관한 의료 서비스 논평이므로 제외"
+      },
+      {
+        "key": "W2140353857",
+        "title": "Taming the Computational Complexity of Combinatorial Auctions: Optimal and Approximate Approaches",
+        "reason": "1999년 조합 경매(combinatorial auctions)의 계산복잡도 이론 — AI 전환·경영·조직과 무관한 이론전산학 논문이므로 제외"
+      },
+      {
+        "key": "10.1093/jcde/qwaf030",
+        "title": "Advancing BIM and game engine integration in the AEC industry: Innovations, challenges, and future directions",
+        "reason": "AEC(건설) 산업의 BIM·게임엔진 통합 기술 리뷰 — 기업 AI 전환(AX)과 무관한 건설 그래픽·설계 소프트웨어 기술 논문이므로 제외"
+      },
+      {
+        "key": "10.1016/j.scitotenv.2022.156328",
+        "title": "Digital transformation of peatland eco-innovations (‘Paludiculture’): Enabling a paradigm shift towards the real-time sustainable production of ‘green-friendly’ products and services",
+        "reason": "peatland(이탄지) 생태 혁신·팔루디컬처의 '디지털 전환' — 환경·농업 생태 논문으로 AX·경영·조직 주제와 무관하므로 제외"
+      },
+      {
+        "key": "10.3390/ijerph20010173",
+        "title": "Conceptual Structure and Current Trends in Artificial Intelligence, Machine Learning, and Deep Learning Research in Sports: A Bibliometric Review",
+        "reason": "스포츠 분야 AI·ML·DL 연구의 계량서지학 리뷰(부상 예방·생체역학 등) — 기업 AI 전환(AX)과 무관한 스포츠과학 문헌분석이므로 제외"
+      },
+      {
+        "key": "W1495118766",
+        "title": "Robot Manipulators: Mathematics, Programming, and Control",
+        "reason": "1981년 산업용 로봇 매니퓰레이터 교과서(기구학·동역학·제어) — 기업 AI 전환(AX)·경영·조직과 무관한 기계공학 전공서이므로 제외"
+      },
+      {
+        "key": "10.1093/biosci/biz140",
+        "title": "The Extended Specimen Network: A Strategy to Enhance US Biodiversity Collections, Promote Research and Education",
+        "reason": "미국 생물다양성 표본(박물관 소장품) 네트워크 구축 전략 — 생물학·박물관 디지털화 논문으로 AX·경영·조직과 무관하므로 제외"
+      }
+    ],
+    "exclusions_file": "data/exclusions.json"
   },
   "stats": {
-    "total": 200,
+    "total": 192,
     "by_license": {
-      "cc-by": 101,
-      "cc-by-nc": 9,
+      "cc-by": 98,
+      "cc-by-nc": 7,
       "cc-by-nc-nd": 15,
       "cc-by-nc-sa": 4,
       "cc-by-sa": 1,
       "other-oa": 5,
       "public-domain": 1,
-      "unknown": 64
+      "unknown": 61
     },
     "by_year": {
-      "1981": 1,
-      "1999": 1,
       "2011": 1,
       "2016": 1,
       "2017": 2,
       "2018": 6,
-      "2019": 5,
-      "2020": 16,
+      "2019": 4,
+      "2020": 14,
       "2021": 24,
-      "2022": 26,
+      "2022": 24,
       "2023": 28,
       "2024": 39,
-      "2025": 44,
+      "2025": 43,
       "2026": 6
     },
     "by_domain": {
       "거버넌스·리스크": 49,
-      "도입·실행": 49,
-      "성과·ROI": 34,
-      "에이전트·자동화": 28,
+      "도입·실행": 45,
+      "성과·ROI": 32,
+      "에이전트·자동화": 27,
       "인적역량·조직설계": 16,
-      "전략·리더십": 16,
+      "전략·리더십": 15,
       "공공·거버넌스": 4,
       "진단·준비도": 4
     },
     "top_tags": {
-      "성과·ROI": 99,
-      "프로세스·워크플로": 86,
-      "거버넌스·리스크": 80,
-      "전략": 74,
-      "조직·역량": 69,
-      "산업 사례": 66,
-      "에이전트·자동화": 48,
+      "성과·ROI": 93,
+      "프로세스·워크플로": 81,
+      "거버넌스·리스크": 79,
+      "전략": 70,
+      "조직·역량": 67,
+      "산업 사례": 60,
+      "에이전트·자동화": 44,
       "도입·실행": 9,
       "의료": 6,
       "생산성": 5
     },
-    "citations_total": 129907,
+    "citations_total": 125395,
     "citations_median": 332,
     "citations_max": 6013,
     "curated_analyses": 55,
-    "with_abstract": 173
+    "with_abstract": 165
   },
   "papers": [
     {
@@ -4511,150 +4552,6 @@
       "domain_source": "curated"
     },
     {
-      "openalex_id": "W3002924435",
-      "doi": "10.1162/qss_a_00021",
-      "title": "Microsoft Academic Graph: When experts are not enough",
-      "authors": [
-        "Kuansan Wang",
-        "Zhihong Shen",
-        "Chiyuan Huang",
-        "Chieh‐Han Wu",
-        "Yuxiao Dong",
-        "Anshul Kanakia"
-      ],
-      "author_count": 6,
-      "affiliation": [],
-      "year": 2020,
-      "publication_date": "2020-01-23",
-      "venue": "Quantitative Science Studies",
-      "publisher": "The MIT Press",
-      "type": "article",
-      "language": "en",
-      "url": "https://doi.org/10.1162/qss_a_00021",
-      "pdf_url": "https://www.mitpressjournals.org/doi/pdf/10.1162/qss_a_00021",
-      "license": "cc-by",
-      "license_source": "primary_location",
-      "is_oa": true,
-      "oa_status": "gold",
-      "cited_by_count": 797,
-      "referenced_works_count": 32,
-      "openalex_topics": [
-        "scientometrics and bibliometrics research",
-        "Topic Modeling",
-        "Semantic Web and Ontologies"
-      ],
-      "primary_topic": "scientometrics and bibliometrics research",
-      "keywords": [
-        "Microsoft Academic Graph",
-        "heterogeneous graphs",
-        "scholarly communication",
-        "knowledge extraction",
-        "software agents",
-        "natural language understanding",
-        "semantic reasoning",
-        "open data"
-      ],
-      "abstract": "An ongoing project explores the extent to which artificial intelligence (AI), specifically in the areas of natural language processing and semantic reasoning, can be exploited to facilitate the studies of science by deploying software agents equipped with natural language understanding capabilities to read scholarly publications on the web. The knowledge extracted by these AI agents is organized into a heterogeneous graph, called Microsoft Academic Graph (MAG), where the nodes and the edges represent the entities engaging in scholarly communications and the relationships among them, respectively. The frequently updated data set and a few software tools central to the underlying AI components are distributed under an open data license for research and commercial applications. This paper describes the design, schema, and technical and business motivations behind MAG and elaborates how MAG can be used in analytics, search, and recommendation scenarios. How AI plays an important role in avoiding various biases and human induced errors in other data sets and how the technologies can be further improved in the future are also discussed.",
-      "topics": [
-        "agentic AI business"
-      ],
-      "collected_at": "2026-12-17T09:31:43+09:00",
-      "tags": [
-        "조직·역량",
-        "프로세스·워크플로",
-        "에이전트·자동화",
-        "산업 사례"
-      ],
-      "analysis": {
-        "summary": "An ongoing project explores the extent to which artificial intelligence (AI), specifically in the areas of natural language processing and semantic reasoning, can be exploited to facilitate the studies of science by deploying software agents equipped with natural language understanding capabilities to read scholarly publications on the web. The knowledge extracted by these AI agents is organized into a heterogeneous graph, called Microsoft Academic Graph (MAG), where the nodes and the edges represent the entities engaging in scholarly communications and the relationships among them, respectively. The frequently updated data set and a few software tools central to the underlying AI components are distributed under an open data license for research and commercial applications.",
-        "framework": "An ongoing project explores the extent to which artificial intelligence (AI), specifically in the areas of natural language processing and semantic reasoning, can be exploited to facilitate the studies of science by deploying software agents equipped with natural language understanding capabilities to read scholarly publications on the web.",
-        "conditions": "(적용 조건 진술 미검출)",
-        "governance": "How AI plays an important role in avoiding various biases and human induced errors in other data sets and how the technologies can be further improved in the future are also discussed.",
-        "roi": "(ROI·성과 지표 미검출)",
-        "evidence": [
-          "An ongoing project explores the extent to which artificial intelligence (AI), specifically in the areas of natural language processing and semantic reasoning, can be exploited to facilitate the studies of science by deploying software agents equipped with natural language understanding capabilities to read scholarly publications on the web.",
-          "How AI plays an important role in avoiding various biases and human induced errors in other data sets and how the technologies can be further improved in the future are also discussed."
-        ],
-        "source": "auto"
-      },
-      "score": 16.037,
-      "id": "ax-063",
-      "domain": "도입·실행",
-      "domain_basis": "어구 적중 약함(최고 에이전트·자동화 5점) → AX 공통 도입·실행",
-      "domain_source": "auto"
-    },
-    {
-      "openalex_id": "W3015857697",
-      "doi": "10.1089/tmj.2020.29040.rb",
-      "title": "Telemedicine and the COVID-19 Pandemic, Lessons for the Future",
-      "authors": [
-        "Rashid L. Bashshur",
-        "Charles R. Doarn",
-        "Julio M. Frenk",
-        "Joseph C. Kvedar",
-        "James O. Woolliscroft"
-      ],
-      "author_count": 5,
-      "affiliation": [
-        "University of Michigan"
-      ],
-      "year": 2020,
-      "publication_date": "2020-04-10",
-      "venue": "Telemedicine Journal and e-Health",
-      "publisher": "Mary Ann Liebert, Inc.",
-      "type": "editorial",
-      "language": "en",
-      "url": "https://doi.org/10.1089/tmj.2020.29040.rb",
-      "pdf_url": "",
-      "license": "",
-      "license_source": "",
-      "is_oa": false,
-      "oa_status": "closed",
-      "cited_by_count": 759,
-      "referenced_works_count": 0,
-      "openalex_topics": [
-        "Telemedicine and Telehealth Implementation",
-        "Healthcare during COVID-19 Pandemic",
-        "Dental Research and COVID-19"
-      ],
-      "primary_topic": "Telemedicine and Telehealth Implementation",
-      "keywords": [
-        "telemedicine",
-        "COVID-19 pandemic",
-        "e-health",
-        "lessons for the future",
-        "health policy",
-        "telehealth implementation"
-      ],
-      "abstract": "Telemedicine and e-HealthVol. 26, No. 5 Guest EditorialTelemedicine and the COVID-19 Pandemic, Lessons for the FutureRashid Bashshur, Charles R. Doarn, Julio M. Frenk, Joseph C. Kvedar, and James O. WoolliscroftRashid BashshurAddress correspondence to: Rashid Bashshur, PhD, 1383 Esch Court, University of Michigan, Ann Arbor, MI 48104, USA E-mail Address: [email protected]University of Michigan, Ann Arbor, Michigan, USA.Search for more papers by this author, Charles R. DoarnDepartment of Environmental and Public Health Sciences, College of Medicine, University of Cincinnati, Cincinnati, Ohio, USA.Search for more papers by this author, Julio M. FrenkUniversity of Miami, Coral Gables, Florida, USA.Search for more papers by this author, Joseph C. KvedarMassachusetts General Hospital, Harvard University, Boston, Massachusetts, USA.Search for more papers by this author, and James O. WoolliscroftUniversity of Michigan, Ann Arbor, Michigan, USA.Search for more papers by this authorPublished Online:6 May 2020https://doi.org/10.1089/tmj.2020.29040.rbAboutSectionsView articleView Full TextPDF/EPUB Permissions & CitationsPermissionsDownload CitationsTrack CitationsAdd to favorites Back To Publication ShareShare onFacebookXLinked InRedditEmail View articleFiguresReferencesRelatedDetailsCited byChallenges and solutions for implementing telemedicine in Iran from health policymakers' perspective10 January 2024 | BMC Health Services Research, Vol. 24, No. 1Innovative Technologies for Healthcare Service ProductivityConsiderations for instituting pediatric pulmonary embolism response teams: A tool kitThrombosis Research, Vol. 236Digital Anti-Aging Healthcare: An Overview of the Applications of Digital Technologies in Diet Management27 February 2024 | Journal of Personalized Medicine, Vol. 14, No. 3Feasibility of group telerehabilitation for individuals with chronic acquired brain injury: integrating clinical care and research28 February 2023 | Disability and Rehabilitation, Vol. 46, No. 4Social influence, performance expectancy, and price value as determinants of telemedicine services acceptance in ChileHeliyonDigital Frontiers in Healthcare: Integrating mHealth, AI, and Radiology for Future Medical Diagnostics23 January 2024Exploring telemental health practice before, during, and after the COVID-19 pandemic9 July 2021 | Journal of Telemedicine and Telecare, Vol. 30, No. 1Assessment of Qatar's Health Care Community Call Center Efficacy in Addressing COVID-19 Pandemic Health Care Challenges: Cross-Sectional Study18 January 2024 | JMIR Formative Research, Vol. 8Telemedicine ",
-      "topics": [
-        "organizational AI adoption"
-      ],
-      "collected_at": "2026-12-17T09:31:40+09:00",
-      "tags": [
-        "프로세스·워크플로",
-        "성과·ROI",
-        "산업 사례"
-      ],
-      "analysis": {
-        "summary": "Telemedicine and e-HealthVol. 26, No. 5 Guest EditorialTelemedicine and the COVID-19 Pandemic, Lessons for the FutureRashid Bashshur, Charles R. WoolliscroftRashid BashshurAddress correspondence to: Rashid Bashshur, PhD, 1383 Esch Court, University of Michigan, Ann Arbor, MI 48104, USA E-mail Address: [email protected]University of Michigan, Ann Arbor, Michigan, USA.Search for more papers by this author, Charles R. DoarnDepartment of Environmental and Public Health Sciences, College of Medicine, University of Cincinnati, Cincinnati, Ohio, USA.Search for more papers by this author, Julio M.",
-        "framework": "(초록에서 명시적 프레임워크 진술 미검출)",
-        "conditions": "WoolliscroftUniversity of Michigan, Ann Arbor, Michigan, USA.Search for more papers by this authorPublished Online:6 May 2020https://doi.org/10.1089/tmj.2020.29040.rbAboutSectionsView articleView Full TextPDF/EPUB Permissions & CitationsPermissionsDownload CitationsTrack CitationsAdd to favorites Back To Publication ShareShare onFacebookXLinked InRedditEmail View articleFiguresReferencesRelatedDetailsCited byChallenges and solutions for implementing telemedicine in Iran from health policymakers' perspective10 January 2024 | BMC Health Services Research, Vol. 24, No. 1Innovative Technologies for Healthcare Service ProductivityConsiderations for instituting pediatric pulmonary embolism response teams: A tool kitThrombosis Research, Vol. 236Digital Anti-Aging Healthcare: An Overview of the Applications of Digital Technologies in Diet Management27 February 2024 | Journal of Personalized Medicine, Vol. 14, No. 3Feasibility of group telerehabilitation for individuals with chronic acquired brain injury: integrating clinical care and research28 February 2023 | Disability and Rehabilitation, Vol. 46, No. 4Social influence, performance expectancy, and price value as determinants of telemedicine services acceptance in ChileHeliyonDigital Frontiers in Healthcare: Integrating mHealth, AI, and Radiology for Future Medical Diagnostics23 January 2024Exploring telemental health practice before, during, and after the COVID-19 pandemic9 July 2021 | Journal of Telemedicine and Telecare, Vol. 30, No. 1Assessment of Qatar's Health Care Community Call Center Efficacy in Addressing COVID-19 Pandemic Health Care Challenges: Cross-Sectional Study18 January 2024 | JMIR Formative Research, Vol. 8Telemedicine",
-        "governance": "WoolliscroftUniversity of Michigan, Ann Arbor, Michigan, USA.Search for more papers by this authorPublished Online:6 May 2020https://doi.org/10.1089/tmj.2020.29040.rbAboutSectionsView articleView Full TextPDF/EPUB Permissions & CitationsPermissionsDownload CitationsTrack CitationsAdd to favorites Back To Publication ShareShare onFacebookXLinked InRedditEmail View articleFiguresReferencesRelatedDetailsCited byChallenges and solutions for implementing telemedicine in Iran from health policymakers' perspective10 January 2024 | BMC Health Services Research, Vol. 24, No. 1Innovative Technologies for Healthcare Service ProductivityConsiderations for instituting pediatric pulmonary embolism response teams: A tool kitThrombosis Research, Vol. 236Digital Anti-Aging Healthcare: An Overview of the Applications of Digital Technologies in Diet Management27 February 2024 | Journal of Personalized Medicine, Vol. 14, No. 3Feasibility of group telerehabilitation for individuals with chronic acquired brain injury: integrating clinical care and research28 February 2023 | Disability and Rehabilitation, Vol. 46, No. 4Social influence, performance expectancy, and price value as determinants of telemedicine services acceptance in ChileHeliyonDigital Frontiers in Healthcare: Integrating mHealth, AI, and Radiology for Future Medical Diagnostics23 January 2024Exploring telemental health practice before, during, and after the COVID-19 pandemic9 July 2021 | Journal of Telemedicine and Telecare, Vol. 30, No. 1Assessment of Qatar's Health Care Community Call Center Efficacy in Addressing COVID-19 Pandemic Health Care Challenges: Cross-Sectional Study18 January 2024 | JMIR Formative Research, Vol. 8Telemedicine",
-        "roi": "WoolliscroftUniversity of Michigan, Ann Arbor, Michigan, USA.Search for more papers by this authorPublished Online:6 May 2020https://doi.org/10.1089/tmj.2020.29040.rbAboutSectionsView articleView Full TextPDF/EPUB Permissions & CitationsPermissionsDownload CitationsTrack CitationsAdd to favorites Back To Publication ShareShare onFacebookXLinked InRedditEmail View articleFiguresReferencesRelatedDetailsCited byChallenges and solutions for implementing telemedicine in Iran from health policymakers' perspective10 January 2024 | BMC Health Services Research, Vol. 24, No. 1Innovative Technologies for Healthcare Service ProductivityConsiderations for instituting pediatric pulmonary embolism response teams: A tool kitThrombosis Research, Vol. 236Digital Anti-Aging Healthcare: An Overview of the Applications of Digital Technologies in Diet Management27 February 2024 | Journal of Personalized Medicine, Vol. 14, No. 3Feasibility of group telerehabilitation for individuals with chronic acquired brain injury: integrating clinical care and research28 February 2023 | Disability and Rehabilitation, Vol. 46, No. 4Social influence, performance expectancy, and price value as determinants of telemedicine services acceptance in ChileHeliyonDigital Frontiers in Healthcare: Integrating mHealth, AI, and Radiology for Future Medical Diagnostics23 January 2024Exploring telemental health practice before, during, and after the COVID-19 pandemic9 July 2021 | Journal of Telemedicine and Telecare, Vol. 30, No. 1Assessment of Qatar's Health Care Community Call Center Efficacy in Addressing COVID-19 Pandemic Health Care Challenges: Cross-Sectional Study18 January 2024 | JMIR Formative Research, Vol. 8Telemedicine",
-        "evidence": [
-          "WoolliscroftUniversity of Michigan, Ann Arbor, Michigan, USA.Search for more papers by this authorPublished Online:6 May 2020https://doi.org/10.1089/tmj.2020.29040.rbAboutSectionsView articleView Full TextPDF/EPUB Permissions & CitationsPermissionsDownload CitationsTrack CitationsAdd to favorites Back To Publication ShareShare onFacebookXLinked InRedditEmail View articleFiguresReferencesRelatedDetailsCited byChallenges and solutions for implementing telemedicine in Iran from health policymakers' perspective10 January 2024 | BMC Health Services Research, Vol. 24, No. 1Innovative Technologies for Healthcare Service ProductivityConsiderations for instituting pediatric pulmonary embolism response teams: A tool kitThrombosis Research, Vol. 236Digital Anti-Aging Healthcare: An Overview of the Applications of Digital Technologies in Diet Management27 February 2024 | Journal of Personalized Medicine, Vol. 14, No. 3Feasibility of group telerehabilitation for individuals with chronic acquired brain injury: integrating clinical care and research28 February 2023 | Disability and Rehabilitation, Vol. 46, No. 4Social influence, performance expectancy, and price value as determinants of telemedicine services acceptance in ChileHeliyonDigital Frontiers in Healthcare: Integrating mHealth, AI, and Radiology for Future Medical Diagnostics23 January 2024Exploring telemental health practice before, during, and after the COVID-19 pandemic9 July 2021 | Journal of Telemedicine and Telecare, Vol. 30, No. 1Assessment of Qatar's Health Care Community Call Center Efficacy in Addressing COVID-19 Pandemic Health Care Challenges: Cross-Sectional Study18 January 2024 | JMIR Formative Research, Vol. 8Telemedicine",
-          "WoolliscroftUniversity of Michigan, Ann Arbor, Michigan, USA.Search for more papers by this authorPublished Online:6 May 2020https://doi.org/10.1089/tmj.2020.29040.rbAboutSectionsView articleView Full TextPDF/EPUB Permissions & CitationsPermissionsDownload CitationsTrack CitationsAdd to favorites Back To Publication ShareShare onFacebookXLinked InRedditEmail View articleFiguresReferencesRelatedDetailsCited byChallenges and solutions for implementing telemedicine in Iran from health policymakers' perspective10 January 2024 | BMC Health Services Research, Vol. 24, No. 1Innovative Technologies for Healthcare Service ProductivityConsiderations for instituting pediatric pulmonary embolism response teams: A tool kitThrombosis Research, Vol. 236Digital Anti-Aging Healthcare: An Overview of the Applications of Digital Technologies in Diet Management27 February 2024 | Journal of Personalized Medicine, Vol. 14, No. 3Feasibility of group telerehabilitation for individuals with chronic acquired brain injury: integrating clinical care and research28 February 2023 | Disability and Rehabilitation, Vol. 46, No. 4Social influence, performance expectancy, and price value as determinants of telemedicine services acceptance in ChileHeliyonDigital Frontiers in Healthcare: Integrating mHealth, AI, and Radiology for Future Medical Diagnostics23 January 2024Exploring telemental health practice before, during, and after the COVID-19 pandemic9 July 2021 | Journal of Telemedicine and Telecare, Vol. 30, No. 1Assessment of Qatar's Health Care Community Call Center Efficacy in Addressing COVID-19 Pandemic Health Care Challenges: Cross-Sectional Study18 January 2024 | JMIR Formative Research, Vol. 8Telemedicine"
-        ],
-        "source": "auto"
-      },
-      "score": 15.92,
-      "id": "ax-064",
-      "domain": "도입·실행",
-      "domain_basis": "도입·실행 12점(다음 성과·ROI 8점)",
-      "domain_source": "auto"
-    },
-    {
       "openalex_id": "W3093542778",
       "doi": "10.2196/22280",
       "title": "Adoption of Digital Technologies in Health Care During the COVID-19 Pandemic: Systematic Review of Early Scientific Literature",
@@ -4722,7 +4619,7 @@
         "source": "auto"
       },
       "score": 15.807,
-      "id": "ax-065",
+      "id": "ax-063",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 24점(다음 거버넌스·리스크 3점)",
       "domain_source": "auto"
@@ -4788,7 +4685,7 @@
         "source": "auto"
       },
       "score": 16.323,
-      "id": "ax-066",
+      "id": "ax-064",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 9점(다음 성과·ROI 8점)",
       "domain_source": "auto"
@@ -4860,7 +4757,7 @@
         "framework_name": "SME AI 도입 TOE 모델(기업규모 조절)"
       },
       "score": 17.796,
-      "id": "ax-067",
+      "id": "ax-065",
       "domain": "도입·실행",
       "title_ko": "중소기업의 AI 도입과 지속가능한 경영성과: TOE 프레임워크 적용",
       "domain_source": "curated"
@@ -4925,7 +4822,7 @@
         "source": "auto"
       },
       "score": 16.648,
-      "id": "ax-068",
+      "id": "ax-066",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 38점(다음 진단·준비도 16점)",
       "domain_source": "auto"
@@ -4999,7 +4896,7 @@
         "source": "auto"
       },
       "score": 16.622,
-      "id": "ax-069",
+      "id": "ax-067",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 23점(다음 인적역량·조직설계 10점)",
       "domain_source": "auto"
@@ -5072,81 +4969,10 @@
         "framework_name": "의료 AI 도입 장벽·촉진요인 테마 맵"
       },
       "score": 17.361,
-      "id": "ax-070",
+      "id": "ax-068",
       "domain": "도입·실행",
       "title_ko": "의료 AI 도입의 장벽과 촉진요인: 범위 문헌고찰",
       "domain_source": "curated"
-    },
-    {
-      "openalex_id": "W2140353857",
-      "doi": "",
-      "title": "Taming the Computational Complexity of Combinatorial Auctions: Optimal and Approximate Approaches",
-      "authors": [
-        "Yuzo Fujishima",
-        "Kevin Leyton‐Brown",
-        "Yoav Shoham"
-      ],
-      "author_count": 3,
-      "affiliation": [
-        "Stanford University"
-      ],
-      "year": 1999,
-      "publication_date": "1999-07-31",
-      "venue": "International Joint Conference on Artificial Intelligence",
-      "publisher": "",
-      "type": "conference-paper",
-      "language": "en",
-      "url": "http://ijcai.org/Proceedings/99-1/Papers/079.pdf",
-      "pdf_url": "",
-      "license": "",
-      "license_source": "",
-      "is_oa": false,
-      "oa_status": "closed",
-      "cited_by_count": 465,
-      "referenced_works_count": 9,
-      "openalex_topics": [
-        "Auction Theory and Applications",
-        "Game Theory and Voting Systems",
-        "Constraint Satisfaction and Optimization"
-      ],
-      "primary_topic": "Auction Theory and Applications",
-      "keywords": [
-        "combinatorial auctions",
-        "computational complexity",
-        "NP-completeness",
-        "optimal allocation",
-        "heuristic search",
-        "depth-first search",
-        "virtual agents",
-        "distributed resource allocation"
-      ],
-      "abstract": "In combinatorial auctions, multiple goods are sold simultaneously and bidders may bid for arbitrary combinations of goods. Determining the outcome of such an auction is an optimization problem that is NP-complete in the general case. We propose two methods of overcoming this apparent intractability. The first method, which is guaranteed to be optimal, reduces running time by structuring the search space so that a modified depth-first search usually avoids even considering allocations that contain conflicting bids. Caching and pruning are also used to speed searching. Our second method is a heuristic, market-based approach. It sets up a virtual multi-round auction in which a virtual agent represents each original bid bundle and places bids, according to a fixed strategy, for each good in that bundle. We show through experiments on synthetic data that (a) our first method finds optimal allocations quickly and offers good anytime performance, and (b) in many cases our second method, despite lacking guarantees regarding optimality or running time, quickly reaches solutions that are nearly optimal. 1 Combinatorial Auctions Auction theory has received increasing attention from computer scientists in recent years. 1 One reason is the explosion of internet-based auctions. The use of auctions in business-to-business trades is also increasing rapidly [Cortese and Stepanek, 1998]. Within AI there is growing interest in using auction mechanisms to solve distributed resource allocation problems. For example, auctions and other market mechanisms are used in network bandwidth allocation, distributed configuration design, factory scheduling, and operating system memory allocation [Clearwater, 1996]. Market-oriented programming has",
-      "topics": [
-        "agentic AI business"
-      ],
-      "collected_at": "2026-12-17T09:31:43+09:00",
-      "tags": [
-        "전략",
-        "성과·ROI",
-        "에이전트·자동화",
-        "산업 사례"
-      ],
-      "analysis": {
-        "summary": "In combinatorial auctions, multiple goods are sold simultaneously and bidders may bid for arbitrary combinations of goods. Determining the outcome of such an auction is an optimization problem that is NP-complete in the general case. We propose two methods of overcoming this apparent intractability.",
-        "framework": "(초록에서 명시적 프레임워크 진술 미검출)",
-        "conditions": "(적용 조건 진술 미검출)",
-        "governance": "(거버넌스 진술 미검출)",
-        "roi": "We show through experiments on synthetic data that (a) our first method finds optimal allocations quickly and offers good anytime performance, and (b) in many cases our second method, despite lacking guarantees regarding optimality or running time, quickly reaches solutions that are nearly optimal. 1 Combinatorial Auctions Auction theory has received increasing attention from computer scientists in recent years. 1 One reason is the explosion of internet-based auctions.",
-        "evidence": [
-          "We show through experiments on synthetic data that (a) our first method finds optimal allocations quickly and offers good anytime performance, and (b) in many cases our second method, despite lacking guarantees regarding optimality or running time, quickly reaches solutions that are nearly optimal. 1 Combinatorial Auctions Auction theory has received increasing attention from computer scientists in recent years. 1 One reason is the explosion of internet-based auctions."
-        ],
-        "source": "auto"
-      },
-      "score": 14.746,
-      "id": "ax-071",
-      "domain": "도입·실행",
-      "domain_basis": "어구 적중 약함(최고 에이전트·자동화 5점) → AX 공통 도입·실행",
-      "domain_source": "auto"
     },
     {
       "openalex_id": "W4393910198",
@@ -5218,7 +5044,7 @@
         "source": "auto"
       },
       "score": 16.894,
-      "id": "ax-072",
+      "id": "ax-069",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 38점(다음 거버넌스·리스크 8점)",
       "domain_source": "auto"
@@ -5290,7 +5116,7 @@
         "source": "auto"
       },
       "score": 14.911,
-      "id": "ax-073",
+      "id": "ax-070",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 8점(다음 에이전트·자동화 2점)",
       "domain_source": "auto"
@@ -5361,7 +5187,7 @@
         "source": "auto"
       },
       "score": 14.838,
-      "id": "ax-074",
+      "id": "ax-071",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 성과·ROI 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -5426,7 +5252,7 @@
         "source": "auto"
       },
       "score": 14.825,
-      "id": "ax-075",
+      "id": "ax-072",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 성과·ROI 3점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -5499,7 +5325,7 @@
         "source": "auto"
       },
       "score": 17.013,
-      "id": "ax-076",
+      "id": "ax-073",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 62점(다음 거버넌스·리스크 20점)",
       "domain_source": "auto"
@@ -5571,7 +5397,7 @@
         "source": "auto"
       },
       "score": 13.975,
-      "id": "ax-077",
+      "id": "ax-074",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 20점(다음 에이전트·자동화 3점)",
       "domain_source": "auto"
@@ -5644,7 +5470,7 @@
         "source": "auto"
       },
       "score": 14.439,
-      "id": "ax-078",
+      "id": "ax-075",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 38점(다음 전략·리더십 22점)",
       "domain_source": "auto"
@@ -5717,7 +5543,7 @@
         "framework_name": "분리(separation) vs 통합(integration) 조직화 모델"
       },
       "score": 15.363,
-      "id": "ax-079",
+      "id": "ax-076",
       "domain": "도입·실행",
       "title_ko": "공공부문 AI 도입 조직화: 분리와 통합 사이에서",
       "domain_source": "curated"
@@ -5789,7 +5615,7 @@
         "source": "auto"
       },
       "score": 15.05,
-      "id": "ax-080",
+      "id": "ax-077",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 인적역량·조직설계 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -5860,7 +5686,7 @@
         "source": "auto"
       },
       "score": 14.5,
-      "id": "ax-081",
+      "id": "ax-078",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 도입·실행 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -5935,7 +5761,7 @@
         "framework_name": "확장 TOE 기반 공급망 AI 도입 프레임워크(동인·장벽·성과)"
       },
       "score": 15.23,
-      "id": "ax-082",
+      "id": "ax-079",
       "domain": "도입·실행",
       "title_ko": "공급망 관리의 AI 도입: 체계적 문헌고찰",
       "domain_source": "curated"
@@ -6006,7 +5832,7 @@
         "source": "auto"
       },
       "score": 12.878,
-      "id": "ax-083",
+      "id": "ax-080",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 에이전트·자동화 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -6079,7 +5905,7 @@
         "source": "auto"
       },
       "score": 13.36,
-      "id": "ax-084",
+      "id": "ax-081",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 10점(다음 에이전트·자동화 5점)",
       "domain_source": "auto"
@@ -6151,7 +5977,7 @@
         "source": "auto"
       },
       "score": 15.173,
-      "id": "ax-085",
+      "id": "ax-082",
       "domain": "도입·실행",
       "domain_basis": "검수 예외 — 고등교육 AI pedagogical 통합 개관",
       "domain_source": "auto"
@@ -6224,7 +6050,7 @@
         "source": "auto"
       },
       "score": 13.523,
-      "id": "ax-086",
+      "id": "ax-083",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 10점(다음 에이전트·자동화 4점)",
       "domain_source": "auto"
@@ -6295,7 +6121,7 @@
         "source": "auto"
       },
       "score": 12.368,
-      "id": "ax-087",
+      "id": "ax-084",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 14점(다음 성과·ROI 5점)",
       "domain_source": "auto"
@@ -6370,7 +6196,7 @@
         "source": "auto"
       },
       "score": 14.512,
-      "id": "ax-088",
+      "id": "ax-085",
       "domain": "도입·실행",
       "domain_basis": "검수 예외 — 리테일 예측분석 활용 리뷰",
       "domain_source": "auto"
@@ -6435,7 +6261,7 @@
         "source": "auto"
       },
       "score": 13.369,
-      "id": "ax-089",
+      "id": "ax-086",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 에이전트·자동화 0점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -6510,7 +6336,7 @@
         "source": "auto"
       },
       "score": 14.454,
-      "id": "ax-090",
+      "id": "ax-087",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 41점(다음 성과·ROI 16점)",
       "domain_source": "auto"
@@ -6585,7 +6411,7 @@
         "source": "auto"
       },
       "score": 13.235,
-      "id": "ax-091",
+      "id": "ax-088",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 28점(다음 에이전트·자동화 6점)",
       "domain_source": "auto"
@@ -6662,7 +6488,7 @@
         "source": "auto"
       },
       "score": 13.754,
-      "id": "ax-092",
+      "id": "ax-089",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 에이전트·자동화 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -6740,7 +6566,7 @@
         "framework_name": "UK 공공서비스 전문가 설문(교육·보건·복지·응급)"
       },
       "score": 14.823,
-      "id": "ax-093",
+      "id": "ax-090",
       "domain": "도입·실행",
       "title_ko": "생성형 AI는 이미 공공부문에 광범위하다: 영국 공공부문 설문",
       "domain_source": "curated"
@@ -6813,7 +6639,7 @@
         "source": "auto"
       },
       "score": 14.678,
-      "id": "ax-094",
+      "id": "ax-091",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 26점(다음 에이전트·자동화 18점)",
       "domain_source": "auto"
@@ -6885,7 +6711,7 @@
         "source": "auto"
       },
       "score": 13.955,
-      "id": "ax-095",
+      "id": "ax-092",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 인적역량·조직설계 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -6962,7 +6788,7 @@
         "source": "auto"
       },
       "score": 13.919,
-      "id": "ax-096",
+      "id": "ax-093",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 18점(다음 성과·ROI 11점)",
       "domain_source": "auto"
@@ -7034,7 +6860,7 @@
         "source": "auto"
       },
       "score": 13.347,
-      "id": "ax-097",
+      "id": "ax-094",
       "domain": "도입·실행",
       "domain_basis": "검수 예외 — 빅데이터·AI 공급망 전환 적용",
       "domain_source": "auto"
@@ -7109,7 +6935,7 @@
         "source": "auto"
       },
       "score": 13.754,
-      "id": "ax-098",
+      "id": "ax-095",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 48점(다음 전략·리더십 19점)",
       "domain_source": "auto"
@@ -7185,7 +7011,7 @@
       },
       "_s2_abstract": "",
       "score": 13.523,
-      "id": "ax-099",
+      "id": "ax-096",
       "domain": "도입·실행",
       "title_ko": "공공행정의 AI 도입: 공공부문 관리자와 비관리직 직원의 관점",
       "domain_source": "curated"
@@ -7260,7 +7086,7 @@
         "framework_name": "지식근로자 LLM 활용 2차 설문(단기·1년 후 종단)"
       },
       "score": 12.368,
-      "id": "ax-100",
+      "id": "ax-097",
       "domain": "도입·실행",
       "title_ko": "지식노동을 위한 대규모 언어모델의 현재와 미래 활용",
       "domain_source": "curated"
@@ -7333,81 +7159,9 @@
         "source": "auto"
       },
       "score": 12.233,
-      "id": "ax-101",
+      "id": "ax-098",
       "domain": "도입·실행",
       "domain_basis": "검수 예외 — 연구·동료심사 GenAI 도구 통합 분석",
-      "domain_source": "auto"
-    },
-    {
-      "openalex_id": "W4408421805",
-      "doi": "10.1093/jcde/qwaf030",
-      "title": "Advancing BIM and game engine integration in the AEC industry: Innovations, challenges, and future directions",
-      "authors": [
-        "Saddiq Ur Rehman",
-        "Inhan Kim",
-        "Kyung-Eun Hwang"
-      ],
-      "author_count": 3,
-      "affiliation": [
-        "Kyung Hee University"
-      ],
-      "year": 2025,
-      "publication_date": "2025-03-12",
-      "venue": "Journal of Computational Design and Engineering",
-      "publisher": "Oxford University Press",
-      "type": "article",
-      "language": "en",
-      "url": "https://doi.org/10.1093/jcde/qwaf030",
-      "pdf_url": "https://academic.oup.com/jcde/advance-article-pdf/doi/10.1093/jcde/qwaf030/62388015/qwaf030.pdf",
-      "license": "cc-by-nc",
-      "license_source": "primary_location",
-      "is_oa": true,
-      "oa_status": "gold",
-      "cited_by_count": 49,
-      "referenced_works_count": 126,
-      "openalex_topics": [
-        "BIM and Construction Integration",
-        "Architecture and Computational Design",
-        "3D Modeling in Geospatial Applications"
-      ],
-      "primary_topic": "BIM and Construction Integration",
-      "keywords": [
-        "building information modeling",
-        "game engine integration",
-        "real-time simulation",
-        "AEC industry",
-        "interoperability",
-        "design visualization",
-        "modular construction",
-        "stakeholder collaboration"
-      ],
-      "abstract": "The integration of building information modelling (BIM) with real-time game engines (GEs) promises to transform the Architecture, Engineering, and Construction (AEC) industry by enhancing design processes, streamlining construction workflows, and fostering more effective stakeholder collaboration. To understand the status of BIM and GE integration, this study employs a mixed-method approach by combining meta-analysis and meta-synthesis to assess the current state of BIM and GE integration. Drawing on data from academic databases such as Scopus and Web of Science, it classifies applications into key domains (e.g. design visualization, modular construction workflows, and real-time simulation) and examines the technologies, workflows, and evolving trends. The findings demonstrate that integration notably improves productivity, decision-making, and collaboration, yet widespread adoption remains hindered by persistent challenges, including interoperability barriers, high implementation costs, scalability constraints, and limited exploration of emerging technologies, such as generative AI, robotics, and reinforcement learning. Overcoming these issues is crucial to realizing the full potential of BIM–GE integration. Building on these insights, this paper proposes a future research agenda, encouraging the development of standardized integration protocols, more intuitive user interfaces, and advanced interoperability solutions. It also advocates for incorporating extended reality, automation, and other advanced technologies to support real-time, scalable, and collaborative environments. While this work provides a robust foundational resource for both researchers and industry practitioners, it acknowledges certain limitations, such as a reliance on academic literature and a greater emphasis on methodological aspects over practical implementations.",
-      "topics": [
-        "generative AI workflow productivity"
-      ],
-      "collected_at": "2026-12-17T09:31:41+09:00",
-      "tags": [
-        "프로세스·워크플로",
-        "성과·ROI",
-        "에이전트·자동화",
-        "산업 사례"
-      ],
-      "analysis": {
-        "summary": "The integration of building information modelling (BIM) with real-time game engines (GEs) promises to transform the Architecture, Engineering, and Construction (AEC) industry by enhancing design processes, streamlining construction workflows, and fostering more effective stakeholder collaboration. To understand the status of BIM and GE integration, this study employs a mixed-method approach by combining meta-analysis and meta-synthesis to assess the current state of BIM and GE integration. Drawing on data from academic databases such as Scopus and Web of Science, it classifies applications into key domains (e.g. design visualization, modular construction workflows, and real-time simulation) and examines the technologies, workflows, and evolving trends.",
-        "framework": "The integration of building information modelling (BIM) with real-time game engines (GEs) promises to transform the Architecture, Engineering, and Construction (AEC) industry by enhancing design processes, streamlining construction workflows, and fostering more effective stakeholder collaboration.",
-        "conditions": "While this work provides a robust foundational resource for both researchers and industry practitioners, it acknowledges certain limitations, such as a reliance on academic literature and a greater emphasis on methodological aspects over practical implementations. The integration of building information modelling (BIM) with real-time game engines (GEs) promises to transform the Architecture, Engineering, and Construction (AEC) industry by enhancing design processes, streamlining construction workflows, and fostering more effective stakeholder collaboration.",
-        "governance": "(거버넌스 진술 미검출)",
-        "roi": "The findings demonstrate that integration notably improves productivity, decision-making, and collaboration, yet widespread adoption remains hindered by persistent challenges, including interoperability barriers, high implementation costs, scalability constraints, and limited exploration of emerging technologies, such as generative AI, robotics, and reinforcement learning.",
-        "evidence": [
-          "The integration of building information modelling (BIM) with real-time game engines (GEs) promises to transform the Architecture, Engineering, and Construction (AEC) industry by enhancing design processes, streamlining construction workflows, and fostering more effective stakeholder collaboration.",
-          "The findings demonstrate that integration notably improves productivity, decision-making, and collaboration, yet widespread adoption remains hindered by persistent challenges, including interoperability barriers, high implementation costs, scalability constraints, and limited exploration of emerging technologies, such as generative AI, robotics, and reinforcement learning."
-        ],
-        "source": "auto"
-      },
-      "score": 12.139,
-      "id": "ax-102",
-      "domain": "도입·실행",
-      "domain_basis": "도입·실행 18점(다음 에이전트·자동화 6점)",
       "domain_source": "auto"
     },
     {
@@ -7480,7 +7234,7 @@
         "framework_name": "중급 전문직 글쓰기 과제 사전등록 RCT(시간·품질·격차 3지표)"
       },
       "score": 21.775,
-      "id": "ax-103",
+      "id": "ax-099",
       "domain": "성과·ROI",
       "title_ko": "생성형 AI의 생산성 효과 실험 증거: ChatGPT 글쓰기 실험",
       "domain_source": "curated"
@@ -7556,7 +7310,7 @@
         "framework_name": "단계적 도입 준실험 프레임(생산성·품질·학습 3축)"
       },
       "score": 21.988,
-      "id": "ax-104",
+      "id": "ax-100",
       "domain": "성과·ROI",
       "title_ko": "업무 현장의 생성형 AI: 고객지원 상담사 5,172명 실증",
       "domain_source": "curated"
@@ -7631,7 +7385,7 @@
       },
       "_s2_abstract": "Research is needed to estimate how jobs may be affected We propose a framework for evaluating the potential impacts of large-language models (LLMs) and associated technologies on work by considering their relevance to the tasks workers perform in their jobs. By applying this framework (with both humans and using an LLM), we estimate that roughly 1.8% of jobs could have over half their tasks affected by LLMs with simple interfaces and general training. When accounting for current and likely future software developments that complement LLM capabilities, this share jumps to just over 46% of jobs. The collective attributes of LLMs such as generative pretrained transformers (GPTs) strongly suggest that they possess key characteristics of other “GPTs,” general-purpose technologies (1, 2). Our research highlights the need for robust societal evaluations and policy measures to address potential effects of LLMs and complementary technologies on labor markets.",
       "score": 21.262,
-      "id": "ax-105",
+      "id": "ax-101",
       "domain": "성과·ROI",
       "title_ko": "GPT는 GPT다: 대규모 언어모델의 노동시장 영향 잠재력",
       "domain_source": "curated"
@@ -7707,7 +7461,7 @@
         "framework_name": "이력서 기반 기업 AI 투자 측정 → 성장·혁신 경로"
       },
       "score": 19.897,
-      "id": "ax-106",
+      "id": "ax-102",
       "domain": "성과·ROI",
       "title_ko": "인공지능, 기업 성장, 제품 혁신",
       "domain_source": "curated"
@@ -7775,7 +7529,7 @@
         "framework_name": "AI 비즈니스 가치 생성 메커니즘(3층)"
       },
       "score": 18.796,
-      "id": "ax-107",
+      "id": "ax-103",
       "domain": "성과·ROI",
       "title_ko": "인공지능과 비즈니스 가치: 문헌고찰",
       "domain_source": "curated"
@@ -7848,7 +7602,7 @@
         "framework_name": "GitHub Copilot 통제실험(HTTP 서버 구현 과제)"
       },
       "score": 19.795,
-      "id": "ax-108",
+      "id": "ax-104",
       "domain": "성과·ROI",
       "title_ko": "AI가 개발자 생산성에 미치는 영향: GitHub Copilot 증거",
       "domain_source": "curated"
@@ -7930,7 +7684,7 @@
         "framework_name": "재그드 테크놀로지 프런티어(역량 지도) 프레임"
       },
       "score": 21.368,
-      "id": "ax-109",
+      "id": "ax-105",
       "domain": "성과·ROI",
       "title_ko": "들쭉날쭉한 기술 프런티어: BCG 지식근로자 현장실험",
       "domain_source": "curated"
@@ -7999,7 +7753,7 @@
         "source": "auto"
       },
       "score": 16.473,
-      "id": "ax-110",
+      "id": "ax-106",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 12점(다음 에이전트·자동화 10점)",
       "domain_source": "auto"
@@ -8072,7 +7826,7 @@
         "framework_name": "AI 도입–혁신 성과 해석 프레임워크"
       },
       "score": 17.385,
-      "id": "ax-111",
+      "id": "ax-107",
       "domain": "성과·ROI",
       "title_ko": "혁신 연구의 인공지능: 체계적 리뷰·개념 프레임워크·향후 연구방향",
       "domain_source": "curated"
@@ -8143,7 +7897,7 @@
         "framework_name": "과제 기반(task-based) AI 거시모형 + Hulten 정리"
       },
       "score": 18.305,
-      "id": "ax-112",
+      "id": "ax-108",
       "domain": "성과·ROI",
       "title_ko": "AI의 단순 거시경제학",
       "domain_source": "curated"
@@ -8212,7 +7966,7 @@
         "source": "auto"
       },
       "score": 18.252,
-      "id": "ax-113",
+      "id": "ax-109",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 17점(다음 도입·실행 10점)",
       "domain_source": "auto"
@@ -8284,7 +8038,7 @@
         "framework_name": "설문 기반 AI 도입·집약도 → 기업 생산성(IV 추정)"
       },
       "score": 17.31,
-      "id": "ax-114",
+      "id": "ax-110",
       "domain": "성과·ROI",
       "title_ko": "인공지능과 기업 수준 생산성",
       "domain_source": "curated"
@@ -8359,7 +8113,7 @@
         "source": "auto"
       },
       "score": 16.622,
-      "id": "ax-115",
+      "id": "ax-111",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 8점(다음 에이전트·자동화 3점)",
       "domain_source": "auto"
@@ -8432,7 +8186,7 @@
         "framework_name": "생성AI 생산성 PRISMA 리뷰(부문 횡단)"
       },
       "score": 17.366,
-      "id": "ax-116",
+      "id": "ax-112",
       "domain": "성과·ROI",
       "title_ko": "생성형 AI를 통한 업무 생산성 향상: 포괄적 문헌고찰",
       "domain_source": "curated"
@@ -8501,7 +8255,7 @@
         "source": "auto"
       },
       "score": 17.486,
-      "id": "ax-117",
+      "id": "ax-113",
       "domain": "성과·ROI",
       "domain_basis": "검수 예외 — 생산성 32~39% 향상·오류율 실측",
       "domain_source": "auto"
@@ -8577,7 +8331,7 @@
         "framework_name": "3개 기업 RCT 통합분석(개발자 4,867명)"
       },
       "score": 17.897,
-      "id": "ax-118",
+      "id": "ax-114",
       "domain": "성과·ROI",
       "title_ko": "고숙련 업무에 대한 생성형 AI 효과: 소프트웨어 개발자 3개 현장실험",
       "domain_source": "curated"
@@ -8643,7 +8397,7 @@
         "source": "auto"
       },
       "score": 15.165,
-      "id": "ax-119",
+      "id": "ax-115",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 33점(다음 에이전트·자동화 0점)",
       "domain_source": "auto"
@@ -8715,7 +8469,7 @@
         "source": "auto"
       },
       "score": 15.413,
-      "id": "ax-120",
+      "id": "ax-116",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 10점(다음 에이전트·자동화 6점)",
       "domain_source": "auto"
@@ -8785,7 +8539,7 @@
         "source": "auto"
       },
       "score": 13.193,
-      "id": "ax-121",
+      "id": "ax-117",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 15점(다음 전략·리더십 13점)",
       "domain_source": "auto"
@@ -8856,7 +8610,7 @@
         "source": "auto"
       },
       "score": 14.833,
-      "id": "ax-122",
+      "id": "ax-118",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 15점(다음 도입·실행 14점)",
       "domain_source": "auto"
@@ -8929,7 +8683,7 @@
         "source": "auto"
       },
       "score": 15.323,
-      "id": "ax-123",
+      "id": "ax-119",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 33점(다음 에이전트·자동화 14점)",
       "domain_source": "auto"
@@ -9001,7 +8755,7 @@
         "source": "auto"
       },
       "score": 15.177,
-      "id": "ax-124",
+      "id": "ax-120",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 8점(다음 거버넌스·리스크 6점)",
       "domain_source": "auto"
@@ -9074,7 +8828,7 @@
         "framework_name": "미시 제조업 데이터 기반 AI 침투율-TFP 실증모형"
       },
       "score": 14.595,
-      "id": "ax-125",
+      "id": "ax-121",
       "domain": "성과·ROI",
       "title_ko": "AI 주도 생산성 증대: 인공지능과 기업 생산성",
       "domain_source": "curated"
@@ -9145,7 +8899,7 @@
         "framework_name": "신제품 개발(NPD) 3개 표적영역 AI 적용 프레임"
       },
       "score": 14.855,
-      "id": "ax-126",
+      "id": "ax-122",
       "domain": "성과·ROI",
       "title_ko": "제품 혁신의 AI 전환",
       "domain_source": "curated"
@@ -9218,7 +8972,7 @@
         "source": "auto"
       },
       "score": 14.78,
-      "id": "ax-127",
+      "id": "ax-123",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 17점(다음 에이전트·자동화 8점)",
       "domain_source": "auto"
@@ -9289,7 +9043,7 @@
         "source": "auto"
       },
       "score": 13.55,
-      "id": "ax-128",
+      "id": "ax-124",
       "domain": "성과·ROI",
       "domain_basis": "검수 예외 — 공급업체 성과평가 — 성과 지표",
       "domain_source": "auto"
@@ -9361,86 +9115,9 @@
         "source": "auto"
       },
       "score": 13.962,
-      "id": "ax-129",
+      "id": "ax-125",
       "domain": "성과·ROI",
       "domain_basis": "검수 예외 — AI–탄소배출 성과 실증",
-      "domain_source": "auto"
-    },
-    {
-      "openalex_id": "W4281633493",
-      "doi": "10.1016/j.scitotenv.2022.156328",
-      "title": "Digital transformation of peatland eco-innovations (‘Paludiculture’): Enabling a paradigm shift towards the real-time sustainable production of ‘green-friendly’ products and services",
-      "authors": [
-        "Neil J. Rowan",
-        "Niall Murray",
-        "Yuansong Qiao",
-        "Emer A. O’Neill",
-        "Eoghan Clifford",
-        "Damià Barceló",
-        "Deborah Mary Power"
-      ],
-      "author_count": 7,
-      "affiliation": [
-        "Technological University of the Shannon: Midlands Midwest"
-      ],
-      "year": 2022,
-      "publication_date": "2022-05-29",
-      "venue": "The Science of The Total Environment",
-      "publisher": "Elsevier BV",
-      "type": "review",
-      "language": "en",
-      "url": "https://doi.org/10.1016/j.scitotenv.2022.156328",
-      "pdf_url": "https://www.sciencedirect.com/science/article/pii/S0048969722034258/pdf",
-      "license": "cc-by",
-      "license_source": "primary_location",
-      "is_oa": true,
-      "oa_status": "hybrid",
-      "cited_by_count": 163,
-      "referenced_works_count": 123,
-      "openalex_topics": [
-        "Digital Innovation in Industries",
-        "Digital Transformation in Industry",
-        "Digital Economy and Transformation"
-      ],
-      "primary_topic": "Digital Innovation in Industries",
-      "keywords": [
-        "paludiculture",
-        "digital transformation",
-        "peatlands",
-        "green innovation",
-        "green business models",
-        "Industry 5.0",
-        "carbon sequestration",
-        "Agriculture 4.0"
-      ],
-      "abstract": "The world is heading in the wrong direction on carbon emissions where we are not on track to limit global warming to 1.5 °C; Ireland is among the countries where overall emissions have continued to rise. The development of wettable peatland products and services (termed ‘Paludiculture’) present significant opportunities for enabling a transition away from peat-harvesting (fossil fuels) to developing ‘green’ eco-innovations. However, this must be balanced with sustainable carbon sequestration and environmental protection. This complex transition from ‘brown to green’ must be met in real time by enabling digital technologies across the full value chain. This will potentially necessitate creation of new green-business models with the potential to support disruptive innovation. This timely paper describes digital transformation of paludiculture-based eco-innovation that will potentially lead to a paradigm shift towards using smart digital technologies to address efficiency of products and services along with future-proofing for climate change. Digital transform of paludiculture also aligns with the ‘Industry 5.0 - a human-centric solution’. However, companies supporting peatland innovation may lack necessary standards, data-sharing or capabilities that can also affect viable business model propositions that can jeopardize economic, political and social sustainability. Digital solutions may reduce costs, increase productivity, improve produce develop, and achieve faster time to market for paludiculture. Digitisation also enables information systems to be open, interoperable, and user-friendly. This constitutes the first study to describe the digital transformation of paludiculture, both vertically and horizontally, in order to inform sustainability that includes process automation via AI, machine learning, IoT-Cloud informed sensors and robotics, virtual and augmented reality, and blockchain for cyber-physical systems. Thus, the aim of this paper is to describe the applicability of digital transformation to actualize the benefits and opportunities of paludiculture activities and enterprises in the Irish midlands with a global orientation. • Paludiculture is an emerging sector transitioning towards a sustainable green sector • Harnessing digital transformation will enable peatland eco-innovations across the full value chain • Mount Lucas is a paludiculture demonstrator for digital transformation • Digital technologies developed for Agriculture 4.0 and Industry 5.0 will advance paludiculture • Digitisation will future-proof paludiculture for climate change and ",
-      "topics": [
-        "AI transformation enterprise"
-      ],
-      "collected_at": "2026-12-17T09:31:39+09:00",
-      "tags": [
-        "전략",
-        "조직·역량",
-        "프로세스·워크플로",
-        "성과·ROI",
-        "에이전트·자동화"
-      ],
-      "analysis": {
-        "summary": "The world is heading in the wrong direction on carbon emissions where we are not on track to limit global warming to 1.5 °C; Ireland is among the countries where overall emissions have continued to rise. The development of wettable peatland products and services (termed ‘Paludiculture’) present significant opportunities for enabling a transition away from peat-harvesting (fossil fuels) to developing ‘green’ eco-innovations. However, this must be balanced with sustainable carbon sequestration and environmental protection.",
-        "framework": "However, companies supporting peatland innovation may lack necessary standards, data-sharing or capabilities that can also affect viable business model propositions that can jeopardize economic, political and social sustainability. This will potentially necessitate creation of new green-business models with the potential to support disruptive innovation.",
-        "conditions": "Thus, the aim of this paper is to describe the applicability of digital transformation to actualize the benefits and opportunities of paludiculture activities and enterprises in the Irish midlands with a global orientation. • Paludiculture is an emerging sector transitioning towards a sustainable green sector • Harnessing digital transformation will enable peatland eco-innovations across the full value chain • Mount Lucas is a paludiculture demonstrator for digital transformation • Digital technologies developed for Agriculture 4.0 and Industry 5.0 will advance paludiculture • Digitisation will future-proof paludiculture for climate change and Digital transform of paludiculture also aligns with the ‘Industry 5.0 - a human-centric solution’.",
-        "governance": "(거버넌스 진술 미검출)",
-        "roi": "Digital solutions may reduce costs, increase productivity, improve produce develop, and achieve faster time to market for paludiculture. This timely paper describes digital transformation of paludiculture-based eco-innovation that will potentially lead to a paradigm shift towards using smart digital technologies to address efficiency of products and services along with future-proofing for climate change.",
-        "evidence": [
-          "However, companies supporting peatland innovation may lack necessary standards, data-sharing or capabilities that can also affect viable business model propositions that can jeopardize economic, political and social sustainability.",
-          "Digital solutions may reduce costs, increase productivity, improve produce develop, and achieve faster time to market for paludiculture."
-        ],
-        "source": "auto"
-      },
-      "score": 13.34,
-      "id": "ax-130",
-      "domain": "성과·ROI",
-      "domain_basis": "성과·ROI 10점(다음 전략·리더십 5점)",
       "domain_source": "auto"
     },
     {
@@ -9511,79 +9188,9 @@
         "source": "auto"
       },
       "score": 14.558,
-      "id": "ax-131",
+      "id": "ax-126",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 17점(다음 인적역량·조직설계 13점)",
-      "domain_source": "auto"
-    },
-    {
-      "openalex_id": "W4312172943",
-      "doi": "10.3390/ijerph20010173",
-      "title": "Conceptual Structure and Current Trends in Artificial Intelligence, Machine Learning, and Deep Learning Research in Sports: A Bibliometric Review",
-      "authors": [
-        "Carlo Dindorf",
-        "Eva Bartaguiz",
-        "Freya Gassmann",
-        "Michael Fröhlich"
-      ],
-      "author_count": 4,
-      "affiliation": [
-        "Rheinland-Pfälzische Technische Universität Kaiserslautern-Landau"
-      ],
-      "year": 2022,
-      "publication_date": "2022-12-22",
-      "venue": "International Journal of Environmental Research and Public Health",
-      "publisher": "Multidisciplinary Digital Publishing Institute",
-      "type": "review",
-      "language": "en",
-      "url": "https://doi.org/10.3390/ijerph20010173",
-      "pdf_url": "https://www.mdpi.com/1660-4601/20/1/173/pdf?version=1672748848",
-      "license": "cc-by",
-      "license_source": "primary_location",
-      "is_oa": true,
-      "oa_status": "gold",
-      "cited_by_count": 117,
-      "referenced_works_count": 113,
-      "openalex_topics": [
-        "scientometrics and bibliometrics research",
-        "Artificial Intelligence Applications",
-        "Sports Performance and Training"
-      ],
-      "primary_topic": "scientometrics and bibliometrics research",
-      "keywords": [
-        "artificial intelligence in sports",
-        "machine learning",
-        "deep learning",
-        "research collaboration networks",
-        "citation analysis",
-        "injury prevention",
-        "biomechanics",
-        "sport pedagogy"
-      ],
-      "abstract": "Artificial intelligence and its subcategories of machine learning and deep learning are gaining increasing importance and attention in the context of sports research. This has also meant that the number of corresponding publications has become complex and unmanageably large in human terms. In the current state of the research field, there is a lack of bibliometric analysis, which would prove useful for obtaining insights into the large amounts of available literature. Therefore, the present work aims to identify important research issues, elucidate the conceptual structure of the research field, and unpack the evolutionary trends and the direction of hot topics regarding key themes in the research field of artificial intelligence in sports. Using the Scopus database, 1215 documents (reviews and articles) were selected. Bibliometric analysis was performed using VOSviewer and bibliometrix R package. The main findings are as follows: (a) the literature and research interest concerning AI and its subcategories is growing exponentially; (b) the top 20 most cited works comprise 32.52% of the total citations; (c) the top 10 journals are responsible for 28.64% of all published documents; (d) strong collaborative relationships are present, along with small, isolated collaboration networks of individual institutions; (e) the three most productive countries are China, the USA, and Germany; (f) different research themes can be characterized using author keywords with current trend topics, e.g., in the fields of biomechanics, injury prevention or prediction, new algorithms, and learning approaches. AI research activities in the fields of sports pedagogy, sports sociology, and sports economics seem to have played a subordinate role thus far. Overall, the findings of this study expand knowledge on the research situation as well as the development of research topics regarding the use of artificial intelligence in sports, and may guide researchers to identify currently relevant topics and gaps in the research.",
-      "topics": [
-        "human-AI collaboration knowledge work"
-      ],
-      "collected_at": "2026-12-17T09:31:45+09:00",
-      "tags": [
-        "성과·ROI",
-        "산업 사례"
-      ],
-      "analysis": {
-        "summary": "Artificial intelligence and its subcategories of machine learning and deep learning are gaining increasing importance and attention in the context of sports research. This has also meant that the number of corresponding publications has become complex and unmanageably large in human terms. In the current state of the research field, there is a lack of bibliometric analysis, which would prove useful for obtaining insights into the large amounts of available literature.",
-        "framework": "(초록에서 명시적 프레임워크 진술 미검출)",
-        "conditions": "Artificial intelligence and its subcategories of machine learning and deep learning are gaining increasing importance and attention in the context of sports research.",
-        "governance": "(거버넌스 진술 미검출)",
-        "roi": "The main findings are as follows: (a) the literature and research interest concerning AI and its subcategories is growing exponentially; (b) the top 20 most cited works comprise 32.52% of the total citations; (c) the top 10 journals are responsible for 28.64% of all published documents; (d) strong collaborative relationships are present, along with small, isolated collaboration networks of individual institutions; (e) the three most productive countries are China, the USA, and Germany; (f) different research themes can be characterized using author keywords with current trend topics, e.g., in the fields of biomechanics, injury prevention or prediction, new algorithms, and learning approaches. Bibliometric analysis was performed using VOSviewer and bibliometrix R package.",
-        "evidence": [
-          "The main findings are as follows: (a) the literature and research interest concerning AI and its subcategories is growing exponentially; (b) the top 20 most cited works comprise 32.52% of the total citations; (c) the top 10 journals are responsible for 28.64% of all published documents; (d) strong collaborative relationships are present, along with small, isolated collaboration networks of individual institutions; (e) the three most productive countries are China, the USA, and Germany; (f) different research themes can be characterized using author keywords with current trend topics, e.g., in the fields of biomechanics, injury prevention or prediction, new algorithms, and learning approaches."
-        ],
-        "source": "auto"
-      },
-      "score": 12.55,
-      "id": "ax-132",
-      "domain": "성과·ROI",
-      "domain_basis": "성과·ROI 6점(다음 인적역량·조직설계 3점)",
       "domain_source": "auto"
     },
     {
@@ -9657,7 +9264,7 @@
         "source": "auto"
       },
       "score": 13.92,
-      "id": "ax-133",
+      "id": "ax-127",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 20점(다음 도입·실행 10점)",
       "domain_source": "auto"
@@ -9734,7 +9341,7 @@
         "source": "auto"
       },
       "score": 12.528,
-      "id": "ax-134",
+      "id": "ax-128",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 24점(다음 전략·리더십 24점)",
       "domain_source": "auto"
@@ -9809,7 +9416,7 @@
         "source": "auto"
       },
       "score": 13.468,
-      "id": "ax-135",
+      "id": "ax-129",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 32점(다음 도입·실행 12점)",
       "domain_source": "auto"
@@ -9881,7 +9488,7 @@
         "source": "auto"
       },
       "score": 12.594,
-      "id": "ax-136",
+      "id": "ax-130",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 28점(다음 거버넌스·리스크 3점)",
       "domain_source": "auto"
@@ -9961,79 +9568,10 @@
         "framework_name": "LLM 자율 에이전트 통합 프레임워크(구성·응용·평가)"
       },
       "score": 23.084,
-      "id": "ax-137",
+      "id": "ax-131",
       "domain": "에이전트·자동화",
       "title_ko": "대규모 언어모델 기반 자율 에이전트 서베이",
       "domain_source": "curated"
-    },
-    {
-      "openalex_id": "W1495118766",
-      "doi": "",
-      "title": "Robot Manipulators: Mathematics, Programming, and Control",
-      "authors": [
-        "Richard P. Paul"
-      ],
-      "author_count": 1,
-      "affiliation": [],
-      "year": 1981,
-      "publication_date": "1981-01-01",
-      "venue": "CERN Document Server (European Organization for Nuclear Research)",
-      "publisher": "European Organization for Nuclear Research",
-      "type": "book",
-      "language": "de",
-      "url": "http://cds.cern.ch/record/98427",
-      "pdf_url": "",
-      "license": "",
-      "license_source": "",
-      "is_oa": false,
-      "oa_status": "closed",
-      "cited_by_count": 1872,
-      "referenced_works_count": 0,
-      "openalex_topics": [
-        "Robotic Mechanisms and Dynamics",
-        "Soft Robotics and Applications",
-        "Robot Manipulation and Learning"
-      ],
-      "primary_topic": "Robotic Mechanisms and Dynamics",
-      "keywords": [
-        "robot manipulators",
-        "robot kinematics",
-        "robot dynamics",
-        "robot control",
-        "homogeneous transformation",
-        "transformation formulas",
-        "differential transformation",
-        "movement trajectories"
-      ],
-      "abstract": "Richard Paul is perhaps the world's leading authority on the science of robot manipulation. He has contributed to almost every aspect of the field. His impressive publication record includes important articles on the kinematics of robot arms, their dynamics, and their control. He has developed a succession of interesting ideas concerning representation, specifically the use of homogeneous matrices.... Paul's book is written in his usual clear style, and it contains numerous interesting examples.--Patrick H. Winston and Mike Brady, editors, The MIT Press Artificial Intelligence SeriesRobot Manipulators is firmly grounded on the theoretical principles of the subject and makes considerable use of vector and matrix methods in its development. It is the first full treatment to be published, and it is designed for graduate courses in robotics as well as for practicing engineers. Following an introduction, the book's ten chapters cover homogeneous transformations, defining transformation equations, solving transformation equations, differential transformation relationships, motion trajectories, dynamics, digital servo systems, force transformations, compliance, and manipulation languages. Paul writes that the impact of robot manipulators on the workplace and the economy over the coming decade could be profound: While currently available industrial robots will probably not have a major impact on manufacturing, a low-cost, mass-produced, sensor-controlled robot could have a revolutionary effect.... Such robots would represent the conclusion of the industrial revolution, replacing the type of labor required at its outset to perform the repetitive machine-linked tasks whose ideal performance is characterized by our conception of a robot, not a human. Based on current research work, laboratory demonstrations, and the general level of technology in this country, we believe that it is possible to achieve such a robot within the coming decade.",
-      "topics": [
-        "artificial intelligence firm performance digital transformation"
-      ],
-      "collected_at": "2026-12-17T09:31:46+09:00",
-      "tags": [
-        "전략",
-        "프로세스·워크플로",
-        "거버넌스·리스크",
-        "성과·ROI",
-        "산업 사례"
-      ],
-      "analysis": {
-        "summary": "Richard Paul is perhaps the world's leading authority on the science of robot manipulation. He has contributed to almost every aspect of the field. His impressive publication record includes important articles on the kinematics of robot arms, their dynamics, and their control.",
-        "framework": "(초록에서 명시적 프레임워크 진술 미검출)",
-        "conditions": "Such robots would represent the conclusion of the industrial revolution, replacing the type of labor required at its outset to perform the repetitive machine-linked tasks whose ideal performance is characterized by our conception of a robot, not a human.",
-        "governance": "Following an introduction, the book's ten chapters cover homogeneous transformations, defining transformation equations, solving transformation equations, differential transformation relationships, motion trajectories, dynamics, digital servo systems, force transformations, compliance, and manipulation languages.",
-        "roi": "Such robots would represent the conclusion of the industrial revolution, replacing the type of labor required at its outset to perform the repetitive machine-linked tasks whose ideal performance is characterized by our conception of a robot, not a human. Paul writes that the impact of robot manipulators on the workplace and the economy over the coming decade could be profound: While currently available industrial robots will probably not have a major impact on manufacturing, a low-cost, mass-produced, sensor-controlled robot could have a revolutionary effect....",
-        "evidence": [
-          "Such robots would represent the conclusion of the industrial revolution, replacing the type of labor required at its outset to perform the repetitive machine-linked tasks whose ideal performance is characterized by our conception of a robot, not a human.",
-          "Following an introduction, the book's ten chapters cover homogeneous transformations, defining transformation equations, solving transformation equations, differential transformation relationships, motion trajectories, dynamics, digital servo systems, force transformations, compliance, and manipulation languages."
-        ],
-        "source": "auto"
-      },
-      "score": 18.085,
-      "id": "ax-138",
-      "domain": "에이전트·자동화",
-      "domain_basis": "검수 예외 — Robot Manipulators — 로봇 자동화 교과서",
-      "domain_source": "auto"
     },
     {
       "openalex_id": "W4406542750",
@@ -10106,7 +9644,7 @@
         "source": "auto"
       },
       "score": 18.651,
-      "id": "ax-139",
+      "id": "ax-132",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 53점(다음 도입·실행 5점)",
       "domain_source": "auto"
@@ -10178,7 +9716,7 @@
         "source": "auto"
       },
       "score": 18.596,
-      "id": "ax-140",
+      "id": "ax-133",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 20점(다음 도입·실행 10점)",
       "domain_source": "auto"
@@ -10243,7 +9781,7 @@
         "source": "auto"
       },
       "score": 16.946,
-      "id": "ax-141",
+      "id": "ax-134",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 10점(다음 거버넌스·리스크 0점)",
       "domain_source": "auto"
@@ -10316,7 +9854,7 @@
         "source": "auto"
       },
       "score": 15.843,
-      "id": "ax-142",
+      "id": "ax-135",
       "domain": "에이전트·자동화",
       "domain_basis": "검수 예외 — 차세대 지능형 제조 패러다임",
       "domain_source": "auto"
@@ -10384,7 +9922,7 @@
         "source": "auto"
       },
       "score": 18.781,
-      "id": "ax-143",
+      "id": "ax-136",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 18점(다음 거버넌스·리스크 0점)",
       "domain_source": "auto"
@@ -10457,7 +9995,7 @@
         "framework_name": "Copilot→Autopilot 전환 + 계층적 에이전트 구조"
       },
       "score": 17.881,
-      "id": "ax-144",
+      "id": "ax-137",
       "domain": "에이전트·자동화",
       "title_ko": "스마트 미래를 만드는 에이전틱 AI의 역할: 체계적 리뷰",
       "domain_source": "curated"
@@ -10521,7 +10059,7 @@
         "source": "auto"
       },
       "score": 14.827,
-      "id": "ax-145",
+      "id": "ax-138",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 12점(다음 성과·ROI 9점)",
       "domain_source": "auto"
@@ -10594,7 +10132,7 @@
         "framework_name": "에이전트 AI 이중 패러다임(기호적 vs 신경망)"
       },
       "score": 17.465,
-      "id": "ax-146",
+      "id": "ax-139",
       "domain": "에이전트·자동화",
       "title_ko": "에이전틱 AI: 아키텍처·응용·향후 방향 서베이",
       "domain_source": "curated"
@@ -10667,7 +10205,7 @@
         "source": "auto"
       },
       "score": 15.608,
-      "id": "ax-147",
+      "id": "ax-140",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 22점(다음 인적역량·조직설계 3점)",
       "domain_source": "auto"
@@ -10735,7 +10273,7 @@
         "source": "auto"
       },
       "score": 14.989,
-      "id": "ax-148",
+      "id": "ax-141",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 20점(다음 거버넌스·리스크 0점)",
       "domain_source": "auto"
@@ -10805,7 +10343,7 @@
         "source": "auto"
       },
       "score": 15.406,
-      "id": "ax-149",
+      "id": "ax-142",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 12점(다음 도입·실행 7점)",
       "domain_source": "auto"
@@ -10883,7 +10421,7 @@
         "framework_name": "에이전트 미스얼라인먼트 스트레스 테스트(내부자 위협)"
       },
       "score": 17.032,
-      "id": "ax-150",
+      "id": "ax-143",
       "domain": "에이전트·자동화",
       "title_ko": "에이전틱 미스얼라인먼트: LLM이 내부 위협이 될 수 있는 방식",
       "domain_source": "curated"
@@ -10962,7 +10500,7 @@
         "source": "auto"
       },
       "score": 16.962,
-      "id": "ax-151",
+      "id": "ax-144",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 40점(다음 거버넌스·리스크 23점)",
       "domain_source": "auto"
@@ -11030,7 +10568,7 @@
         "source": "auto"
       },
       "score": 16.286,
-      "id": "ax-152",
+      "id": "ax-145",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 24점(다음 거버넌스·리스크 8점)",
       "domain_source": "auto"
@@ -11096,7 +10634,7 @@
         "source": "auto"
       },
       "score": 15.933,
-      "id": "ax-153",
+      "id": "ax-146",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 32점(다음 거버넌스·리스크 24점)",
       "domain_source": "auto"
@@ -11161,7 +10699,7 @@
         "source": "auto"
       },
       "score": 15.323,
-      "id": "ax-154",
+      "id": "ax-147",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 27점(다음 거버넌스·리스크 0점)",
       "domain_source": "auto"
@@ -11230,7 +10768,7 @@
         "source": "auto"
       },
       "score": 14.743,
-      "id": "ax-155",
+      "id": "ax-148",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 21점(다음 도입·실행 12점)",
       "domain_source": "auto"
@@ -11294,7 +10832,7 @@
         "source": "auto"
       },
       "score": 14.573,
-      "id": "ax-156",
+      "id": "ax-149",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 12점(다음 도입·실행 2점)",
       "domain_source": "auto"
@@ -11367,7 +10905,7 @@
         "framework_name": "GenAI→Agentic AI 진화·역량 비교 프레임"
       },
       "score": 15.417,
-      "id": "ax-157",
+      "id": "ax-150",
       "domain": "에이전트·자동화",
       "title_ko": "생성형에서 에이전틱 AI로: 서베이·개념화·과제",
       "domain_source": "curated"
@@ -11433,7 +10971,7 @@
         "source": "auto"
       },
       "score": 12.79,
-      "id": "ax-158",
+      "id": "ax-151",
       "domain": "에이전트·자동화",
       "domain_basis": "검수 예외 — 예지보전 의사결정 지원 프레임",
       "domain_source": "auto"
@@ -11509,7 +11047,7 @@
         "source": "auto"
       },
       "score": 14.273,
-      "id": "ax-159",
+      "id": "ax-152",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 15점(다음 거버넌스·리스크 4점)",
       "domain_source": "auto"
@@ -11581,7 +11119,7 @@
         "source": "auto"
       },
       "score": 14.61,
-      "id": "ax-160",
+      "id": "ax-153",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 12점(다음 도입·실행 10점)",
       "domain_source": "auto"
@@ -11652,7 +11190,7 @@
         "source": "auto"
       },
       "score": 13.882,
-      "id": "ax-161",
+      "id": "ax-154",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 12점(다음 성과·ROI 8점)",
       "domain_source": "auto"
@@ -11731,7 +11269,7 @@
         "source": "auto"
       },
       "score": 13.228,
-      "id": "ax-162",
+      "id": "ax-155",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 16점(다음 성과·ROI 10점)",
       "domain_source": "auto"
@@ -11809,7 +11347,7 @@
         "source": "auto"
       },
       "score": 12.805,
-      "id": "ax-163",
+      "id": "ax-156",
       "domain": "에이전트·자동화",
       "domain_basis": "검수 예외 — 디지털 트윈·IIoT 생산관리",
       "domain_source": "auto"
@@ -11882,7 +11420,7 @@
         "framework_name": "AI 에이전트 경제학 연구 아젠다"
       },
       "score": 13.014,
-      "id": "ax-164",
+      "id": "ax-157",
       "domain": "에이전트·자동화",
       "title_ko": "AI 에이전트의 경제",
       "domain_source": "curated"
@@ -11956,7 +11494,7 @@
         "framework_name": "HRM AI 역량 가치창출 프레임워크"
       },
       "score": 18.814,
-      "id": "ax-165",
+      "id": "ax-158",
       "domain": "인적역량·조직설계",
       "domain_source": "curated"
     },
@@ -12031,7 +11569,7 @@
         "source": "auto"
       },
       "score": 18.093,
-      "id": "ax-166",
+      "id": "ax-159",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 52점(다음 도입·실행 16점)",
       "domain_source": "auto"
@@ -12102,7 +11640,7 @@
         "source": "auto"
       },
       "score": 16.797,
-      "id": "ax-167",
+      "id": "ax-160",
       "domain": "인적역량·조직설계",
       "domain_basis": "검수 예외 — 인간-AI 협업의 인지적 도전 — 일하는 방식/역량",
       "domain_source": "auto"
@@ -12176,7 +11714,7 @@
         "source": "auto"
       },
       "score": 16.182,
-      "id": "ax-168",
+      "id": "ax-161",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 26점(다음 도입·실행 14점)",
       "domain_source": "auto"
@@ -12243,7 +11781,7 @@
         "source": "auto"
       },
       "score": 15.617,
-      "id": "ax-169",
+      "id": "ax-162",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 22점(다음 도입·실행 22점)",
       "domain_source": "auto"
@@ -12316,7 +11854,7 @@
         "source": "auto"
       },
       "score": 15.431,
-      "id": "ax-170",
+      "id": "ax-163",
       "domain": "인적역량·조직설계",
       "domain_basis": "검수 예외 — 의사결정자의 인지편향 — 알고리즘 편향 아님",
       "domain_source": "auto"
@@ -12386,7 +11924,7 @@
         "source": "auto"
       },
       "score": 16.586,
-      "id": "ax-171",
+      "id": "ax-164",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 30점(다음 도입·실행 14점)",
       "domain_source": "auto"
@@ -12459,7 +11997,7 @@
         "source": "auto"
       },
       "score": 14.701,
-      "id": "ax-172",
+      "id": "ax-165",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 27점(다음 거버넌스·리스크 5점)",
       "domain_source": "auto"
@@ -12527,7 +12065,7 @@
         "source": "auto"
       },
       "score": 13.02,
-      "id": "ax-173",
+      "id": "ax-166",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 16점(다음 에이전트·자동화 10점)",
       "domain_source": "auto"
@@ -12590,7 +12128,7 @@
         "source": "auto"
       },
       "score": 14.099,
-      "id": "ax-174",
+      "id": "ax-167",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 16점(다음 에이전트·자동화 4점)",
       "domain_source": "auto"
@@ -12661,7 +12199,7 @@
         "source": "auto"
       },
       "score": 15.442,
-      "id": "ax-175",
+      "id": "ax-168",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 33점(다음 전략·리더십 23점)",
       "domain_source": "auto"
@@ -12730,7 +12268,7 @@
         "source": "auto"
       },
       "score": 13.496,
-      "id": "ax-176",
+      "id": "ax-169",
       "domain": "인적역량·조직설계",
       "domain_basis": "검수 예외 — 프롬프팅이 비판적 사고에 미치는 실험",
       "domain_source": "auto"
@@ -12800,7 +12338,7 @@
         "source": "auto"
       },
       "score": 12.776,
-      "id": "ax-177",
+      "id": "ax-170",
       "domain": "인적역량·조직설계",
       "domain_basis": "검수 예외 — 개발자-AI 상호작용 분류",
       "domain_source": "auto"
@@ -12870,7 +12408,7 @@
         "source": "auto"
       },
       "score": 12.197,
-      "id": "ax-178",
+      "id": "ax-171",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 22점(다음 도입·실행 14점)",
       "domain_source": "auto"
@@ -12945,7 +12483,7 @@
         "source": "auto"
       },
       "score": 12.731,
-      "id": "ax-179",
+      "id": "ax-172",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 18점(다음 거버넌스·리스크 16점)",
       "domain_source": "auto"
@@ -13012,7 +12550,7 @@
         "source": "auto"
       },
       "score": 12.694,
-      "id": "ax-180",
+      "id": "ax-173",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 9점(다음 성과·ROI 8점)",
       "domain_source": "auto"
@@ -13084,7 +12622,7 @@
         "framework_name": "자동화-증강 패러독스(Paradox) 프레임워크"
       },
       "score": 20.651,
-      "id": "ax-181",
+      "id": "ax-174",
       "domain": "전략·리더십",
       "title_ko": "인공지능과 경영: 자동화-증강 패러독스",
       "domain_source": "curated"
@@ -13152,7 +12690,7 @@
         "source": "auto"
       },
       "score": 16.454,
-      "id": "ax-182",
+      "id": "ax-175",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 18점(다음 도입·실행 9점)",
       "domain_source": "auto"
@@ -13217,7 +12755,7 @@
         "source": "auto"
       },
       "score": 17.292,
-      "id": "ax-183",
+      "id": "ax-176",
       "domain": "전략·리더십",
       "domain_basis": "검수 예외 — 혁신관리 관점 AI 역량 분류",
       "domain_source": "auto"
@@ -13285,78 +12823,9 @@
         "source": "auto"
       },
       "score": 13.94,
-      "id": "ax-184",
+      "id": "ax-177",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 6점(다음 에이전트·자동화 0점)",
-      "domain_source": "auto"
-    },
-    {
-      "openalex_id": "W2997736338",
-      "doi": "10.1093/biosci/biz140",
-      "title": "The Extended Specimen Network: A Strategy to Enhance US Biodiversity Collections, Promote Research and Education",
-      "authors": [
-        "James Colin Lendemer",
-        "Barbara M. Thiers",
-        "Anna Monfils",
-        "Jennifer M. Zaspel",
-        "Elizabeth R. Ellwood",
-        "Andrew C. Bentley",
-        "Katherine E. LeVan",
-        "John M. Bates"
-      ],
-      "author_count": 19,
-      "affiliation": [
-        "New York Botanical Garden"
-      ],
-      "year": 2019,
-      "publication_date": "2019-11-22",
-      "venue": "BioScience",
-      "publisher": "Oxford University Press",
-      "type": "article",
-      "language": "en",
-      "url": "https://doi.org/10.1093/biosci/biz140",
-      "pdf_url": "https://academic.oup.com/bioscience/article-pdf/70/1/23/31814501/biz140.pdf",
-      "license": "cc-by-nc",
-      "license_source": "primary_location",
-      "is_oa": true,
-      "oa_status": "hybrid",
-      "cited_by_count": 290,
-      "referenced_works_count": 28,
-      "openalex_topics": [
-        "Research Data Management Practices",
-        "Conservation, Ecology, Wildlife Education",
-        "Museums and Cultural Heritage"
-      ],
-      "primary_topic": "Research Data Management Practices",
-      "keywords": [
-        "biodiversity collections",
-        "specimen digitization",
-        "iDigBio",
-        "museum collections",
-        "herbarium specimen",
-        "specimen provenance"
-      ],
-      "abstract": "For more than two centuries, biodiversity collections have served as the foundation for scientific investigation of and education about life on Earth (Melber and Abraham 2002, Cook et al. 2014, Funk 2018). The collections that have been assembled in the past and continue to grow today are a cornerstone of our national heritage that have been treated as such since the founding of the United States (e.g., Jefferson 1799, Goode 1901a, 1901b, Meisel 1926). A diverse array of institutions throughout the United States, from museums and botanical gardens to universities and government agencies, maintain our biodiversity collections as part of their research and education missions. Collectively, these institutions and their staff are stewards for at least 1 billion biodiversity specimens that include such diverse objects as dinosaur bones, pressed plants, dried mushrooms, fish preserved in alcohol, pinned insects, articulated skeletons, eggshells, and microscopic pollen grains. In turn, these collections are a premier resource for exploring life, its forms, interactions, and functions, across evolutionary, temporal, and spatial scales (Bebber et al. 2010, Monfils et al. 2017, Schindel and Cook 2018). Biodiversity collections have historically consisted of physical objects and the infrastructure to support those objects (Bradley et al. 2014). However, the last two decades have witnessed a remarkable wave of digitization that has reshaped the collections paradigm to include digital data and infrastructure (Nelson and Ellis 2018), opening vast new areas for integrative biological research (e.g., a single plant specimen mounted on an herbarium sheet may be analyzed in multitude ways to yield data on flower morphology, DNA for applications from systematic studies to genome sequences, and isotopes for analyses of nitrogen to understand the mechanisms of phenology in relation to nitrogen uptake). In the United States, investment by the federal government through the National Science Foundation's (NSF) Advancing Digitization of Biodiversity Collections (ADBC) program has facilitated the digitization of approximately 62 million US biodiversity specimens since 2011 through 24 thematic collection networks connecting over 700 collections. These networks have helped to develop a collaborative infrastructure connecting specimen data, human resources, research, and education among institutions. The ADBC program has also provided support to iDigBio (the Integrated Digitized Biocollections), which is the central coordinating unit for the digitization effort. The final ADBC grant",
-      "topics": [
-        "human-AI collaboration knowledge work"
-      ],
-      "collected_at": "2026-12-17T09:31:45+09:00",
-      "tags": [
-        "전략"
-      ],
-      "analysis": {
-        "summary": "For more than two centuries, biodiversity collections have served as the foundation for scientific investigation of and education about life on Earth (Melber and Abraham 2002, Cook et al. 2014, Funk 2018). The collections that have been assembled in the past and continue to grow today are a cornerstone of our national heritage that have been treated as such since the founding of the United States (e.g., Jefferson 1799, Goode 1901a, 1901b, Meisel 1926). A diverse array of institutions throughout the United States, from museums and botanical gardens to universities and government agencies, maintain our biodiversity collections as part of their research and education missions.",
-        "framework": "(초록에서 명시적 프레임워크 진술 미검출)",
-        "conditions": "(적용 조건 진술 미검출)",
-        "governance": "(거버넌스 진술 미검출)",
-        "roi": "(ROI·성과 지표 미검출)",
-        "evidence": [],
-        "source": "auto"
-      },
-      "score": 13.616,
-      "id": "ax-185",
-      "domain": "전략·리더십",
-      "domain_basis": "전략·리더십 6점(다음 인적역량·조직설계 3점)",
       "domain_source": "auto"
     },
     {
@@ -13425,7 +12894,7 @@
         "source": "auto"
       },
       "score": 13.663,
-      "id": "ax-186",
+      "id": "ax-178",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 30점(다음 진단·준비도 16점)",
       "domain_source": "auto"
@@ -13498,7 +12967,7 @@
         "source": "auto"
       },
       "score": 14.68,
-      "id": "ax-187",
+      "id": "ax-179",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 27점(다음 도입·실행 11점)",
       "domain_source": "auto"
@@ -13571,7 +13040,7 @@
         "source": "auto"
       },
       "score": 14.945,
-      "id": "ax-188",
+      "id": "ax-180",
       "domain": "전략·리더십",
       "domain_basis": "검수 예외 — 비즈니스 혁신·비즈니스 모델 리뷰",
       "domain_source": "auto"
@@ -13643,7 +13112,7 @@
         "framework_name": "디지털 마인드셋 + 양손잡이 리더십"
       },
       "score": 14.273,
-      "id": "ax-189",
+      "id": "ax-181",
       "domain": "전략·리더십",
       "title_ko": "학교의 AI 전환 리더십: 디지털 마인드셋에서 시작한다",
       "domain_source": "curated"
@@ -13718,7 +13187,7 @@
         "source": "auto"
       },
       "score": 13.561,
-      "id": "ax-190",
+      "id": "ax-182",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 28점(다음 거버넌스·리스크 6점)",
       "domain_source": "auto"
@@ -13795,7 +13264,7 @@
         "framework_name": "의료 AI 전환 리더십 4영역 참여 모델"
       },
       "score": 13.276,
-      "id": "ax-191",
+      "id": "ax-183",
       "domain": "전략·리더십",
       "title_ko": "의료기관 AI 전환 리더십: 범위 문헌고찰",
       "domain_source": "curated"
@@ -13865,7 +13334,7 @@
         "source": "auto"
       },
       "score": 12.98,
-      "id": "ax-192",
+      "id": "ax-184",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 24점(다음 도입·실행 19점)",
       "domain_source": "auto"
@@ -13938,7 +13407,7 @@
         "source": "auto"
       },
       "score": 12.946,
-      "id": "ax-193",
+      "id": "ax-185",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 7점(다음 도입·실행 6점)",
       "domain_source": "auto"
@@ -14008,7 +13477,7 @@
         "source": "auto"
       },
       "score": 12.912,
-      "id": "ax-194",
+      "id": "ax-186",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 50점(다음 도입·실행 10점)",
       "domain_source": "auto"
@@ -14079,7 +13548,7 @@
         "source": "auto"
       },
       "score": 13.391,
-      "id": "ax-195",
+      "id": "ax-187",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 65점(다음 성과·ROI 15점)",
       "domain_source": "auto"
@@ -14152,7 +13621,7 @@
         "source": "auto"
       },
       "score": 12.576,
-      "id": "ax-196",
+      "id": "ax-188",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 30점(다음 성과·ROI 24점)",
       "domain_source": "auto"
@@ -14219,7 +13688,7 @@
         "framework_name": "조직 AI 준비도 5범주 + 실행 지표"
       },
       "score": 17.383,
-      "id": "ax-197",
+      "id": "ax-189",
       "domain": "진단·준비도",
       "title_ko": "준비됐든 안 됐든 AI는 온다: 조직 AI 준비도 요인 인터뷰 연구",
       "domain_source": "curated"
@@ -14296,7 +13765,7 @@
         "framework_name": "디지털 전환 다수준(multi-level) 프레임워크"
       },
       "score": 17.578,
-      "id": "ax-198",
+      "id": "ax-190",
       "domain": "진단·준비도",
       "title_ko": "디지털 전환을 위한 직장 준비: 다층요인 통합 리뷰와 프레임워크",
       "domain_source": "curated"
@@ -14367,7 +13836,7 @@
         "framework_name": "AI 준비도 프레임워크(기술·활동·경계·목표 4차원)"
       },
       "score": 16.476,
-      "id": "ax-199",
+      "id": "ax-191",
       "domain": "진단·준비도",
       "title_ko": "AI에서 디지털 전환으로: AI 준비도 프레임워크",
       "domain_source": "curated"
@@ -14442,7 +13911,7 @@
         "framework_name": "SME AI 도입 8클러스터(TOE)"
       },
       "score": 17.277,
-      "id": "ax-200",
+      "id": "ax-192",
       "domain": "진단·준비도",
       "title_ko": "뉴 노멀: 중소기업 AI 도입의 현주소",
       "domain_source": "curated"
