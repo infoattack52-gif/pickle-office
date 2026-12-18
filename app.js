@@ -1,5 +1,5 @@
 /* =========================================================
-   피클 합동 비서실 — app.js
+   A.X.I.S. 비서실 — app.js
    Firebase Realtime Database (REST + SSE) 연동
    · 오피스 맵: 구역 자동 이동 · 부드러운 걷기 · 활동 말풍선
    · 채팅: 사진/파일 업로드(압축) · 공유 파일함
@@ -1795,7 +1795,7 @@ function autoDriveTarget(){
   const pref = projects.find(p => p.key === 'office-materials') || projects[0];
   if (!pref){
     return { kind:'drive', value:'root', folderId: (state.drive && state.drive.rootId) || '1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk',
-      projectName: '피클 합동 비서실', project: '', date: '' };
+      projectName: 'A.X.I.S. 비서실', project: '', date: '' };
   }
   const today = todayKST();
   const d = driveDates(pref).find(x => x.name === today);

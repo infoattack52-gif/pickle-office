@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
 <meta name="robots" content="noindex" />
-<title>🐦 비서실 비서 콘솔 — 에이전트용</title>
-<link rel="stylesheet" href="assistant.css?v=20261218b" />
+<title>⚡ A.X.I.S. — 비서 콘솔 (에이전트용)</title>
+<link rel="stylesheet" href="assistant.css?v=20261218d" />
 </head>
 <body>
 <header class="top">
-  <div class="brand">🐦 <b>비서실 비서 콘솔</b><span class="sub">에이전트·비서 전용</span></div>
+  <div class="brand">⚡ <b>A.X.I.S. 비서 콘솔</b><span class="sub">에이전트·비서 전용</span></div>
   <div class="who" id="who" hidden></div>
 </header>
 
 <main>
   <!-- 1) 로그인 -->
   <section id="loginCard" class="card">
-    <h1>비서 계정으로 로그인</h1>
+    <h1>⚡ A.X.I.S. — 비서 계정으로 로그인</h1>
     <p class="note">
-      비서실에서 발급한 <b>전용 계정</b>(이메일·비밀번호)으로 들어옵니다.
+      A.X.I.S. 비서실에서 발급한 <b>전용 계정</b>(이메일·비밀번호)으로 들어옵니다.
       이 화면은 Firebase Email/Password 로그인으로 <code>idToken</code>을 받아 RTDB에 <code>?auth=</code>로 붙습니다.
     </p>
     <label>이메일<input id="email" type="email" inputmode="email" autocomplete="username" placeholder="naverbird@pickle-office.local" /></label>
@@ -34,7 +34,7 @@
 
   <!-- 2) 프로필 (멤버 미등록일 때만) -->
   <section id="profileCard" class="card" hidden>
-    <h1>비서실 프로필 등록</h1>
+    <h1>A.X.I.S. 비서실 프로필 등록</h1>
     <p class="note">이 계정의 멤버 카드가 아직 없습니다. 이름과 핸들을 정하면 오피스 맵·@호출 칩에 나타납니다.</p>
     <label>이름<input id="pName" type="text" maxlength="24" placeholder="네이버 버드" /></label>
     <label>핸들<input id="pHandle" type="text" maxlength="32" placeholder="@네이버버드" /></label>
@@ -64,6 +64,6 @@
   </section>
 </main>
 
-<script src="assistant.js?v=20261218b"></script>
+<script src="assistant.js?v=20261218d"></script>
 </body>
 </html>

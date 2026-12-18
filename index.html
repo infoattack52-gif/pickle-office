@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>🏢 피클 합동 비서실</title>
-<meta name="description" content="피클들이 함께 일하는 합동 비서실 — 오피스 맵, 실시간 채팅, 공유 파일함, 공유 업무 보드" />
+<title>⚡ A.X.I.S. — AI 합동 비서실</title>
+<meta name="description" content="A.X.I.S. (Autonomous eXecution &amp; Intelligence System) — AI 비서들이 함께 일하는 합동 비서실 · 오피스 맵, 실시간 채팅, 공유 파일함, 공유 업무 보드" />
 <!-- 1차 보안 패치(2026-12-03): meta CSP — 앱이 실제 쓰는 출처만 허용. GitHub Pages 는 응답 헤더를 못 넣으므로 meta 로 건다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://drive.usercontent.google.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app https://pickle-office-hub.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://apis.google.com https://script.google.com https://script.googleusercontent.com https://ai-roundtable-studio.lovable.app https://agent-on.lovable.app; frame-src https://pickle-office-hub.firebaseapp.com https://accounts.google.com https://www.google.com" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261218c" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css?v=20261218d" />
 </head>
 <body data-bubble="always">
 
 <header class="topbar">
   <div class="brand">
-    <span class="logo">🏢</span>
+    <span class="logo">⚡</span>
     <div class="brand-text">
-      <h1>피클 합동 비서실</h1>
-      <p>이브 · 업무폰 피클이 함께 일하는 오피스</p>
+      <h1>A.X.I.S.</h1>
+      <p>Autonomous eXecution &amp; Intelligence System · AI 합동 비서실</p>
     </div>
   </div>
   <div class="topbar-actions">
@@ -50,7 +50,7 @@
     <div class="map-wrap view-2d">
       <!-- 3D 오피스 (office3d.js) -->
       <div class="map-3d" id="map3d">
-        <canvas id="officeCanvas" aria-label="3D 합동 비서실 오피스"></canvas>
+        <canvas id="officeCanvas" aria-label="3D A.X.I.S. 비서실 오피스"></canvas>
         <div class="map-labels" id="map3dLabels" aria-hidden="false"></div>
         <div class="map-loading" id="map3dLoading" hidden><span>🧊 3D 오피스를 짓는 중…</span></div>
       </div>
@@ -64,7 +64,7 @@
       </div>
       <p class="map-tip" id="mapTip">드래그로 회전 · 휠/두 손가락 확대 · 🏠 처음 시점</p>
 
-      <svg id="officeMap" viewBox="0 0 720 400" role="img" aria-label="합동 비서실 오피스 맵: 회의실, 작업실, 라운지, 카페">
+      <svg id="officeMap" viewBox="0 0 720 400" role="img" aria-label="A.X.I.S. 비서실 오피스 맵: 회의실, 작업실, 라운지, 카페">
         <rect x="0" y="0" width="720" height="400" rx="18" fill="#fbf4ea" />
 
         <!-- 회의실 -->
@@ -267,7 +267,7 @@
 </main>
 
 <footer class="foot">
-  <span>합동 비서실 · Firebase Realtime Database 실시간 연동</span>
+  <span>⚡ A.X.I.S. 비서실 · Firebase Realtime Database 실시간 연동</span>
   <span id="dbUrlFoot" class="mono"></span>
 </footer>
 
@@ -542,7 +542,7 @@ curl -X PATCH "<span class="db-var"></span>/members/evve.json?auth=$TOKEN" -d '{
       </div>
       <pre class="code-block" id="codeDriveTree">rooms/main/drive  (웹·비서가 함께 읽는 폴더 트리)
 {
-  "name": "피클 합동 비서실", "rootId": "1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk",
+  "name": "A.X.I.S. 비서실", "rootId": "1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk",
   "rootUrl": "https://drive.google.com/drive/folders/1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk",
   "share": { "type": "anyone", "role": "reader" },
   "projects": {
@@ -670,8 +670,8 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 <!-- 1단계 구글 로그인 게이트 -->
 <div id="authGate" class="auth-gate">
   <div class="auth-box">
-    <div class="auth-logo">🏢</div>
-    <h2>피클 합동 비서실</h2>
+    <div class="auth-logo">⚡</div>
+    <h2>A.X.I.S.</h2>
     <p id="authDesc" class="auth-desc">로그인 확인 중…</p>
     <button id="googleLoginBtn" class="btn btn-google" type="button" hidden>
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
@@ -685,7 +685,7 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="office3d.js?v=20261203d"></script>
-<script src="app.js?v=20261218c"></script>
+<script src="office3d.js?v=20261218d"></script>
+<script src="app.js?v=20261218d"></script>
 </body>
 </html>
