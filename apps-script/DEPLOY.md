@@ -4,6 +4,38 @@
 브라우저는 Firebase 로그인 사용자의 **ID 토큰**만 보내고, 웹앱이 `infoattack52@gmail.com` 계정 권한으로
 드라이브 폴더 생성·업로드를 대신한다. → 로그인만 되어 있으면 재연결 팝업이 필요 없다.
 
+## 2026-12-18 — 버전 8: 텔레그램 실시간 알림 액션 추가 (telegram)
+
+같은 웹앱(주소 그대로)에 `action:'telegram'` 을 추가했다. 오피스맵·비서 콘솔이 방에 글을 저장한 직후
+이 액션을 부르면 봇(`@ykh_secretary_bot`)이 사장님 1:1 방(chat_id `9042698177`)으로 **1~1.5초** 안에 보낸다.
+Cloudflare Worker 대신 이 계정을 쓴 이유: 원격 브라우저가 이미 `infoattack52@gmail.com` 으로 로그인돼 있어
+**새 계정·새 로그인·2차 인증 없이** 배포할 수 있었다(Cloudflare 대시보드는 비밀번호가 금고에 없어 로그인 불가).
+
+| | |
+| --- | --- |
+| 배포 | 웹 앱 `제목 없음` **버전 8** (2026-12-18 08:58 KST) · 실행=나 · 액세스=모든 사용자 |
+| /exec | `https://script.google.com/macros/s/AKfycbwxgcXblLJFzLQ2Mon2hFKZe5eS2SJTzoQt5iQIN388XnGxqr8zZtnH4jRO7xVhYX7m/exec` |
+| 새 파일 | `Telegram.gs` (편집기에는 `Telegram.deploy.gs` 한 줄 빌드) — `tgRelay_` / `tgWho_` / `tgSend_` |
+| Code.gs 변경 | **한 줄만**: `if (String(req.action || '') === 'telegram') return out_(tgRelay_(req));` |
+| 설정 | 스크립트 속성 `TELEGRAM_BOT_TOKEN` (값은 금고 secret 을 화면에서 직접 입력 — 코드·로그에 없음) |
+| 롤백 | 배포 관리 → 수정 → 버전 7(2026-12-03) 선택 → 배포 |
+
+요청 형식 (오피스맵 `app.js` 의 `notifyTelegram()` 과 같다):
+
+```json
+POST <exec>
+Content-Type: text/plain;charset=utf-8   // 프리플라이트 회피(Apps Script 는 CORS 헤더를 돌려준다)
+{"action":"telegram","idToken":"<Firebase ID 토큰>","id":"<메시지 키>","room":"main|ax","from":"@이브","name":"이브","text":"..."}
+→ {"ok":true,"message_id":7,"chat_id":"9042698177","sent_chars":55}
+```
+
+- 요청자 검증: Firebase `accounts:lookup` 으로 ID 토큰을 확인하고 **허용 계정 12개**(사장님 + 비서 계정)만 통과.
+  드라이브 경로의 허용 계정(`ALLOWED_EMAIL`, 사장님 1명)은 **그대로** — 텔레그램 목록은 `Telegram.gs` 안에 따로 있다.
+- 방어: 빈 글 무시 · 4000자 제한 · 같은 `id` 는 10분간 1회만(`CacheService`) · 인증 실패는 `no_token`/`invalid_token`/`wrong_email`.
+- 실측(2026-12-18 08:58): 발송 `message_id: 7`, **1553ms**, 같은 id 재전송 → `{"ok":true,"skipped":"duplicate"}`,
+  비서 계정으로 드라이브 `ping` → 예전과 같이 `wrong_email`(권한 미확대 확인). 검증 스크립트: `test_live_telegram.py`.
+- ⚠️ 이 웹앱을 부를 때 **봇 토큰을 요청 본문에 넣지 않는다** — 토큰은 스크립트 속성에만 있고 웹앱이 꺼내 쓴다.
+
 ## 지금 상태 (2026-12-01 23:10 KST) — ✅ 배포·연결·검증 완료
 
 - **배포 완료**: 웹 앱 `v1 - 피클 비서실 드라이브 중계` / 실행 주체 나(infoattack52@gmail.com) / 액세스 모든 사용자

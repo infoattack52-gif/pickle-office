@@ -59,7 +59,23 @@ const DRIVE_THUMB_URL  = (id, w) => `https://drive.google.com/thumbnail?id=${id}
    웹앱이 그 토큰을 구글 서버에서 검증해 이메일이 일치할 때만 처리한다.
    → 로그인만 되어 있으면 팝업·재연결 없이 언제나 업로드 가능.
      중계 상한(DRIVE_PROXY_MAX)을 넘는 큰 파일만 기존 OAuth 경로로 보낸다. */
-const DRIVE_PROXY_URL  = 'https://script.google.com/macros/s/AKfycbwxgcXblLJFzLQ2Mon2hFKZe5eS2SJTzoQt5iQIN388XnGxqr8zZtnH4jRO7xVhYX7m/exec';  // Apps Script 웹앱 /exec 주소 (2026-12-01 배포)
+const DRIVE_PROXY_URL  = 'https://script.google.com/macros/s/AKfycbwxgcXblLJFzLQ2Mon2hFKZe5eS2SJTzoQt5iQIN388XnGxqr8zZtnH4jRO7xVhYX7m/exec';  // Apps Script 웹앱 /exec 주소 (2026-12-01 배포 · 2026-12-18 v8 에 telegram 액션 추가)
+/* 📲 텔레그램 실시간 알림 (2026-12-18) — 글을 저장한 직후 같은 중계 웹앱의 action:'telegram' 으로 넘긴다.
+   봇 토큰은 웹앱(Apps Script) 스크립트 속성에만 있고 이 공개 코드에는 없다(브라우저가 직접 부르면 CORS·토큰 노출).
+   응답은 기다리지 않는다(fire-and-forget) — 실패해도 채팅은 정상이고 5분 감시가 백업으로 알린다. */
+const TELEGRAM_HOOK = DRIVE_PROXY_URL;
+function notifyTelegram(msg){
+  if (!TELEGRAM_HOOK || !msg) return;
+  driveIdToken(false).then(token => {
+    if (!token) return;
+    return fetch(TELEGRAM_HOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   /* 프리플라이트 없는 단순 요청 */
+      body: JSON.stringify({ action: 'telegram', idToken: token, id: msg.id, room: msg.room, from: msg.from, name: msg.name, text: msg.text }),
+      redirect: 'follow',
+    });
+  }).catch(() => {});
+}
 const DRIVE_PROXY_MAX  = 25 * 1024 * 1024;   // 중계 업로드 상한(원본 바이트)
 let driveProxyState = 'unknown';             // unknown | ok | error
 let driveProxyError = '';
@@ -3002,6 +3018,8 @@ async function sendMessage(text){
         });
       }).catch(() => {});
     }
+    /* 📲 텔레그램 1:1 알림 — 글 저장 1회당 1번만(위 두 웹훅과 별개). 방 이름은 웹앱이 🏢/🧠 로 붙인다. */
+    notifyTelegram({ id, room, from: me.handle, name: me.name, text: body });
     const input = $('#chatInput'); if (input) input.value = '';
     staged = staged.filter(a => failedIds.includes(a.id));
     renderTray();

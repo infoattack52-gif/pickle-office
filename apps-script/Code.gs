@@ -18,6 +18,10 @@
  *   ensureFolder  : { parentId, name }        → { id, name, webViewLink } 폴더 확보/생성
  *   upload        : { folderId, fileName, mimeType, base64Data }
  *                                             → { id, name, size, webViewLink, downloadUrl, thumbnailLink }
+ *   telegram      : { id?, room, from, name, text }  → { ok, message_id }   ← 2026-12-18 추가
+ *                   텔레그램 봇(@ykh_secretary_bot) 1:1 방 알림. 검증·발송은 Telegram.gs 의
+ *                   tgRelay_ 가 맡고(허용 계정 목록도 그쪽), 여기서는 한 줄로 넘기기만 한다.
+ *                   봇 토큰은 스크립트 속성 TELEGRAM_BOT_TOKEN 에만 있고 코드에 없다.
  *
  * 배포 설정: 실행 주체 "나", 액세스 권한 "모든 사용자"(익명 포함) —
  *   브라우저 fetch 가 리다이렉트를 따라갈 수 있어야 하므로. 실제 접근 제어는
@@ -54,6 +58,10 @@ function doPost(e) {
     return jsonOut_({ ok: false, error: 'bad_json', message: '요청 본문이 JSON 이 아닙니다.' });
   }
   if (!req || typeof req !== 'object') req = {};
+
+  /* 2026-12-18: 텔레그램 알림은 Telegram.gs 가 전담한다(요청자 검증도 그쪽).
+     드라이브 경로의 권한(ALLOWED_EMAIL 한 명)은 그대로 두기 위해 분기를 먼저 둔다. */
+  if (String(req.action || '') === 'telegram') return jsonOut_(tgRelay_(req));
 
   var who = verifyCaller_(req.idToken);
   if (!who.ok) {

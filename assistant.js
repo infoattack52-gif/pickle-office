@@ -13,6 +13,18 @@ const IDENT   = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const SECURE  = 'https://securetoken.googleapis.com/v1/token';
 const LS_EMAIL = 'pickle.console.email';
 const SS_AUTH  = 'pickle.console.auth';
+/* 📲 텔레그램 1:1 실시간 알림 (2026-12-18) — 오피스맵과 같은 Apps Script 중계의 action:'telegram'.
+   봇 토큰은 중계 웹앱의 스크립트 속성에만 있고 여기에는 없다. 응답은 기다리지 않는다. */
+const TELEGRAM_HOOK = 'https://script.google.com/macros/s/AKfycbwxgcXblLJFzLQ2Mon2hFKZe5eS2SJTzoQt5iQIN388XnGxqr8zZtnH4jRO7xVhYX7m/exec';
+function notifyTelegram(msg){
+  if (!TELEGRAM_HOOK || !msg || !state.token) return;
+  fetch(TELEGRAM_HOOK, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },   /* 프리플라이트 없는 단순 요청 */
+    body: JSON.stringify({ action: 'telegram', idToken: state.token, id: msg.id, room: msg.room, from: msg.from, name: msg.name, text: msg.text }),
+    redirect: 'follow',
+  }).catch(() => {});
+}
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => (
@@ -249,9 +261,11 @@ async function send(){
   try{
     let text = t;
     if (state.room === 'ax' && !/@[가-힣A-Za-z0-9_]{1,20}/.test(text)) text = '@AX전문가 ' + text;
-    await api('POST', `rooms/${encodeURIComponent(state.room)}/messages`, {
+    const msgKey = await api('POST', `rooms/${encodeURIComponent(state.room)}/messages`, {
       from: state.handle, name: state.name, text, ts: Date.now(),
     });
+    /* 📲 텔레그램 1:1 실시간 알림 — 저장 직후 1회(fire-and-forget). 키를 id 로 보내 중복을 막는다. */
+    notifyTelegram({ id: typeof msgKey === 'string' ? msgKey : '', room: state.room, from: state.handle, name: state.name, text: text });
     $('text').value = '';
     state.lastSig = '';
     await ping();

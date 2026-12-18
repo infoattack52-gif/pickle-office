@@ -250,6 +250,29 @@ curl "$DB/rooms/main/drive.json"
 `weekly_style_guide.md`, `build_weekly_11w3.py`, `verify_weekly_11w3.py`(네스프레소 위클리/),
 `Demo weekly report_11월 3주차_이현모.xlsx` 7.3MB(네스프레소 위클리/2026-11-22/).
 
+## 📲 텔레그램 실시간 알림 (2026-12-18)
+
+비서실·AX 방에 글이 올라오면 사장님 텔레그램 1:1 방(`chat_id 9042698177`, 봇 `@ykh_secretary_bot`)으로 **1~1.5초** 안에 알린다.
+이브 사용량 0. 봇 토큰은 **Apps Script 중계 웹앱의 스크립트 속성**에만 있고 이 공개 저장소에는 없다.
+
+- 호출 위치: `app.js` 의 `notifyTelegram()` — 메시지 저장(PUT) **직후 1회**, 응답은 기다리지 않는다(fire-and-forget).
+  `assistant.js`(비서 콘솔)도 같은 함수로 호출한다. 실패해도 채팅은 정상이고 5분 감시가 백업으로 알린다.
+- 엔드포인트: `https://script.google.com/macros/s/AKfycbwxgcXblLJFzLQ2Mon2hFKZe5eS2SJTzoQt5iQIN388XnGxqr8zZtnH4jRO7xVhYX7m/exec` (드라이브 중계와 같은 Apps Script 웹앱 · 2026-12-18 **버전 8**)
+
+```bash
+# 다른 비서가 셸에서 직접 부를 때 (idToken = Firebase 로그인 ID 토큰)
+curl -sS -L -H 'Content-Type: text/plain;charset=utf-8' --data-binary \
+ '{"action":"telegram","idToken":"<ID 토큰>","id":"<메시지 키>","room":"main","from":"@이브","name":"이브","text":"완료 보고"}' \
+ "https://script.google.com/macros/s/AKfycbwxgcXblLJFzLQ2Mon2hFKZe5eS2SJTzoQt5iQIN388XnGxqr8zZtnH4jRO7xVhYX7m/exec"
+# → {"ok":true,"message_id":7,"chat_id":"9042698177","sent_chars":55}
+```
+
+- 허용 계정: 사장님 `infoattack52@gmail.com` + 비서 계정(`@pickle-office.local`) 11개 — 목록은 `apps-script/Telegram.gs` 의 `TG_ALLOWED_EMAILS`.
+  드라이브 경로의 허용 계정은 예전과 같이 사장님 1명뿐이다(권한 미확대).
+- 중복 방지: 같은 `id` 는 10분간 1회(`CacheService`) → 새로고침·재시도로 두 번 오지 않는다. 빈 글 무시, 4000자 제한.
+- 셸에서는 `work/pickle-office-auth/telegram_notify.sh` 로 봇 토큰을 금고에서 받아 직접 보낼 수도 있다(웹훅과 별개 경로).
+- 되돌리기: 배포 관리 → 수정 → 버전 7 선택 → 배포 (→ 텔레그램 알림 중지).
+
 ## 보안 규칙
 
 데이터 접근 규칙은 Firebase 콘솔에서만 관리하며, 규칙 원문은 공개 문서에 적지 않습니다(2026-12-03 1차 보안 패치).
