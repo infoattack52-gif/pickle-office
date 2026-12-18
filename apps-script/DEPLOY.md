@@ -36,6 +36,27 @@ Content-Type: text/plain;charset=utf-8   // 프리플라이트 회피(Apps Scrip
   비서 계정으로 드라이브 `ping` → 예전과 같이 `wrong_email`(권한 미확대 확인). 검증 스크립트: `test_live_telegram.py`.
 - ⚠️ 이 웹앱을 부를 때 **봇 토큰을 요청 본문에 넣지 않는다** — 토큰은 스크립트 속성에만 있고 웹앱이 꺼내 쓴다.
 
+## 2026-12-18 — 1분 주기 텔레그램 감시 폴러 (`pollOfficeMessages` · 시간 기반 트리거)
+
+오피스맵 웹훅은 "웹에서 로그인한 사장님이 글을 쓸 때"만 불린다. 다른 비서가 서버/API(REST)로 직접 올린 글은
+PC·브라우저가 꺼져 있으면 알림이 가지 않는다. 그래서 같은 Apps Script 프로젝트에 `Poller.gs` 를 추가하고
+`pollOfficeMessages` 를 **1분마다** 실행하는 시간 기반 트리거를 등록했다(웹 앱 재배포 없음 — `/exec` 배포 버전 8 그대로).
+
+- 파일: `Poller.gs` (편집기에는 `Poller.deploy.gs` 한 줄 빌드) — `pollOfficeMessages` / `pollSave_` / `pollerToken_` / `pollerGet_`
+- 트리거: 시간 기반 → 분 단위 타이머 → **매 분** (`pollOfficeMessages`, 배포 Head, 실행 계정 infoattack52@gmail.com)
+- 스크립트 속성: `FB_API_KEY` · `FB_EMAIL`(evve@pickle-office.local) · `FB_PASSWORD`(금고 명명 비밀 `EVVE_FB_PASSWORD` → 화면에 직접 입력, 값은 문서·코드·로그에 없음)
+- 커서: `POLL_LAST_MAIN_TS` · `POLL_LAST_AX_TS` (최초 실행 시 현재 시각으로 초기화만 하고 과거 글은 보내지 않음)
+- 상태 흔적: `POLL_LAST_RUN` · `POLL_LAST_SUMMARY`
+- 동작: Firebase 로그인 idToken 을 `CacheService` 에 50분 캐시 → `rooms/main/messages?orderBy="ts"&limitToLast=20`,
+  `rooms/ax/messages?...limitToLast=15` GET → 커서 이후 새 글만 보냄 · `from='@이광호'` 글은 제외 · `tgSend_` 로 발송
+  (같은 메시지 `id` 는 `tg:<id>` 10분 1회 차단이라 앱 웹훅과 겹쳐도 두 번 울리지 않음).
+- 실측(2026-12-18 18:20~18:28 KST): 편집기 수동 1회 **0.867초**(커서 초기화, 발송 0) · 18:22:16 부터 매분 완료
+  (1.2~3.4초, 보통 1~2초) · 18:22:51 에 REST 로 직접 올린 테스트 글을 18:23:16 실행이 `fresh 1, sent 1` 로 전송 ·
+  사장님 글 섞인 분은 `fresh 3 → sent 2` 로 제외 확인.
+- 한도: 무료(Gmail) 시간 기반 트리거 총 실행 **90분/일**. 1분 주기 ≈ 1,440회 × 1~2초 ≈ 하루 25~50분 + 메시지 발송분.
+- 끄기: 편집기 왼쪽 **트리거** → `pollOfficeMessages` 휴지통. 다시 켜기: 같은 트리거 추가.
+- 테스트: `node test_poller.cjs` (31개 단언 통과).
+
 ## 지금 상태 (2026-12-01 23:10 KST) — ✅ 배포·연결·검증 완료
 
 - **배포 완료**: 웹 앱 `v1 - 피클 비서실 드라이브 중계` / 실행 주체 나(infoattack52@gmail.com) / 액세스 모든 사용자
