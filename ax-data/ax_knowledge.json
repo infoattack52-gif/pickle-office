@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-17T10:59:31+09:00",
+  "generated_at": "2026-12-18T09:33:51+09:00",
   "source": {
     "api": "OpenAlex Works API",
     "endpoint": "https://api.openalex.org/works",
@@ -24,49 +24,49 @@
         "topic": "AI transformation enterprise",
         "returned": 25,
         "kept": 25,
-        "total_matching": 7506,
+        "total_matching": 7528,
         "cost_usd": 0.001
       },
       {
         "topic": "organizational AI adoption",
         "returned": 25,
         "kept": 25,
-        "total_matching": 19556,
+        "total_matching": 19617,
         "cost_usd": 0.001
       },
       {
         "topic": "generative AI workflow productivity",
         "returned": 25,
         "kept": 25,
-        "total_matching": 775,
+        "total_matching": 778,
         "cost_usd": 0.001
       },
       {
         "topic": "AI governance framework",
         "returned": 25,
         "kept": 24,
-        "total_matching": 59550,
+        "total_matching": 59755,
         "cost_usd": 0.001
       },
       {
         "topic": "agentic AI business",
         "returned": 25,
         "kept": 25,
-        "total_matching": 4936,
+        "total_matching": 4960,
         "cost_usd": 0.001
       },
       {
         "topic": "AI readiness maturity model organization",
         "returned": 25,
         "kept": 25,
-        "total_matching": 524,
+        "total_matching": 527,
         "cost_usd": 0.001
       },
       {
         "topic": "human-AI collaboration knowledge work",
         "returned": 25,
         "kept": 25,
-        "total_matching": 2011,
+        "total_matching": 2019,
         "cost_usd": 0.001
       },
       {
@@ -77,26 +77,30 @@
         "cost_usd": 0.001
       },
       {
-        "topic": "enterprise LLM deployment ROI",
-        "returned": 23,
-        "kept": 23,
-        "total_matching": 23,
+        "topic": "human-AI collaboration knowledge work",
+        "returned": 25,
+        "kept": 0,
+        "total_matching": 2019,
         "cost_usd": 0.001
       }
     ],
     "failed_queries": [],
     "overlay_applied": 55,
-    "domain_autotag": {
-      "method": "제목·키워드·초록 키워드 규칙(classify_domain) + 사람 검수 예외",
-      "reclassified": 0,
-      "auto_total": 137,
-      "curated_total": 55
-    },
     "exclusions_applied": [
       {
-        "key": "10.1162/qss_a_00021",
-        "title": "Microsoft Academic Graph: When experts are not enough",
-        "reason": "Microsoft Academic Graph(학술지식 그래프) 구축·운영 기술 논문 — 기업 AI 전환(AX)의 경영·조직 이슈와 무관한 학술 데이터셋 논문이므로 제외"
+        "key": "10.1016/j.scitotenv.2022.156328",
+        "title": "Digital transformation of peatland eco-innovations (‘Paludiculture’): Enabling a paradigm shift towards the real-time sustainable production of ‘green-friendly’ products and services",
+        "reason": "peatland(이탄지) 생태 혁신·팔루디컬처의 '디지털 전환' — 환경·농업 생태 논문으로 AX·경영·조직 주제와 무관하므로 제외"
+      },
+      {
+        "key": "10.48550/arxiv.2211.05100",
+        "title": "BLOOM: A 176B-Parameter Open-Access Multilingual Language Model",
+        "reason": "BLOOM 언어모델 자체 기술 보고서 — 조직의 AI 전환(AX) 주제가 아니라 기반모델 성능 논문이므로 제외"
+      },
+      {
+        "key": "10.2196/12106",
+        "title": "An Empathy-Driven, Conversational Artificial Intelligence Agent (Wysa) for Digital Mental Well-Being: Real-World Data Evaluation Mixed-Methods Study",
+        "reason": "Wysa 대화형 에이전트의 우울증 개입 RCT — 개별 임상 효과 연구로 조직 전환·도입·거버넌스 분석 대상에서 제외"
       },
       {
         "key": "10.1089/tmj.2020.29040.rb",
@@ -104,19 +108,24 @@
         "reason": "코로나19 시기 원격의료(telemedicine) 정책 고찰 — AI·기업 전환 주제와 무관한 의료 서비스 논평이므로 제외"
       },
       {
-        "key": "W2140353857",
-        "title": "Taming the Computational Complexity of Combinatorial Auctions: Optimal and Approximate Approaches",
-        "reason": "1999년 조합 경매(combinatorial auctions)의 계산복잡도 이론 — AI 전환·경영·조직과 무관한 이론전산학 논문이므로 제외"
-      },
-      {
         "key": "10.1093/jcde/qwaf030",
         "title": "Advancing BIM and game engine integration in the AEC industry: Innovations, challenges, and future directions",
         "reason": "AEC(건설) 산업의 BIM·게임엔진 통합 기술 리뷰 — 기업 AI 전환(AX)과 무관한 건설 그래픽·설계 소프트웨어 기술 논문이므로 제외"
       },
       {
-        "key": "10.1016/j.scitotenv.2022.156328",
-        "title": "Digital transformation of peatland eco-innovations (‘Paludiculture’): Enabling a paradigm shift towards the real-time sustainable production of ‘green-friendly’ products and services",
-        "reason": "peatland(이탄지) 생태 혁신·팔루디컬처의 '디지털 전환' — 환경·농업 생태 논문으로 AX·경영·조직 주제와 무관하므로 제외"
+        "key": "10.1162/qss_a_00021",
+        "title": "Microsoft Academic Graph: When experts are not enough",
+        "reason": "Microsoft Academic Graph(학술지식 그래프) 구축·운영 기술 논문 — 기업 AI 전환(AX)의 경영·조직 이슈와 무관한 학술 데이터셋 논문이므로 제외"
+      },
+      {
+        "key": "W2140353857",
+        "title": "Taming the Computational Complexity of Combinatorial Auctions: Optimal and Approximate Approaches",
+        "reason": "1999년 조합 경매(combinatorial auctions)의 계산복잡도 이론 — AI 전환·경영·조직과 무관한 이론전산학 논문이므로 제외"
+      },
+      {
+        "key": "10.1093/biosci/biz140",
+        "title": "The Extended Specimen Network: A Strategy to Enhance US Biodiversity Collections, Promote Research and Education",
+        "reason": "미국 생물다양성 표본(박물관 소장품) 네트워크 구축 전략 — 생물학·박물관 디지털화 논문으로 AX·경영·조직과 무관하므로 제외"
       },
       {
         "key": "10.3390/ijerph20010173",
@@ -127,68 +136,63 @@
         "key": "W1495118766",
         "title": "Robot Manipulators: Mathematics, Programming, and Control",
         "reason": "1981년 산업용 로봇 매니퓰레이터 교과서(기구학·동역학·제어) — 기업 AI 전환(AX)·경영·조직과 무관한 기계공학 전공서이므로 제외"
-      },
-      {
-        "key": "10.1093/biosci/biz140",
-        "title": "The Extended Specimen Network: A Strategy to Enhance US Biodiversity Collections, Promote Research and Education",
-        "reason": "미국 생물다양성 표본(박물관 소장품) 네트워크 구축 전략 — 생물학·박물관 디지털화 논문으로 AX·경영·조직과 무관하므로 제외"
       }
     ],
     "exclusions_file": "data/exclusions.json"
   },
   "stats": {
-    "total": 192,
+    "total": 200,
     "by_license": {
-      "cc-by": 98,
-      "cc-by-nc": 7,
-      "cc-by-nc-nd": 15,
+      "cc-by": 99,
+      "cc-by-nc": 9,
+      "cc-by-nc-nd": 17,
       "cc-by-nc-sa": 4,
       "cc-by-sa": 1,
       "other-oa": 5,
       "public-domain": 1,
-      "unknown": 61
+      "unknown": 64
     },
     "by_year": {
       "2011": 1,
       "2016": 1,
       "2017": 2,
       "2018": 6,
-      "2019": 4,
+      "2019": 5,
       "2020": 14,
-      "2021": 24,
+      "2021": 25,
       "2022": 24,
-      "2023": 28,
-      "2024": 39,
-      "2025": 43,
+      "2023": 29,
+      "2024": 41,
+      "2025": 46,
       "2026": 6
     },
     "by_domain": {
-      "거버넌스·리스크": 49,
-      "도입·실행": 45,
-      "성과·ROI": 32,
-      "에이전트·자동화": 27,
+      "거버넌스·리스크": 50,
+      "도입·실행": 48,
+      "성과·ROI": 33,
+      "에이전트·자동화": 28,
       "인적역량·조직설계": 16,
-      "전략·리더십": 15,
-      "공공·거버넌스": 4,
-      "진단·준비도": 4
+      "전략·리더십": 16,
+      "진단·준비도": 5,
+      "공공·거버넌스": 4
     },
     "top_tags": {
-      "성과·ROI": 93,
-      "프로세스·워크플로": 81,
-      "거버넌스·리스크": 79,
-      "전략": 70,
-      "조직·역량": 67,
-      "산업 사례": 60,
-      "에이전트·자동화": 44,
+      "성과·ROI": 99,
+      "프로세스·워크플로": 87,
+      "거버넌스·리스크": 84,
+      "전략": 76,
+      "조직·역량": 74,
+      "산업 사례": 62,
+      "에이전트·자동화": 45,
       "도입·실행": 9,
       "의료": 6,
       "생산성": 5
     },
-    "citations_total": 125395,
-    "citations_median": 332,
+    "citations_total": 126094,
+    "citations_median": 278,
     "citations_max": 6013,
     "curated_analyses": 55,
-    "with_abstract": 165
+    "with_abstract": 172
   },
   "papers": [
     {
@@ -283,7 +287,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "diamond",
-      "cited_by_count": 3678,
+      "cited_by_count": 3694,
       "referenced_works_count": 12,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -324,7 +328,7 @@
         "domain": "거버넌스·리스크",
         "framework_name": "AI 윤리 5원칙 통합 프레임워크"
       },
-      "score": 19.705,
+      "score": 19.715,
       "id": "ax-002",
       "domain": "거버넌스·리스크",
       "title_ko": "AI 사회 5원칙 통합 프레임워크",
@@ -353,7 +357,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "diamond",
-      "cited_by_count": 3222,
+      "cited_by_count": 3240,
       "referenced_works_count": 39,
       "openalex_topics": [
         "Artificial Intelligence in Education",
@@ -391,7 +395,7 @@
         "domain": "거버넌스·리스크",
         "framework_name": "AI 생태계 교육정책 프레임워크(AI Ecological Education Policy Framework)"
       },
-      "score": 21.037,
+      "score": 21.051,
       "id": "ax-003",
       "domain": "거버넌스·리스크",
       "title_ko": "대학 교수·학습을 위한 포괄적 AI 정책·교육 프레임워크",
@@ -424,7 +428,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 2297,
+      "cited_by_count": 2298,
       "referenced_works_count": 71,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -465,7 +469,7 @@
         "domain": "거버넌스·리스크",
         "framework_name": "AIED 윤리 원칙 세트(국제기구 정책 매핑)"
       },
-      "score": 19.676,
+      "score": 19.677,
       "id": "ax-004",
       "domain": "거버넌스·리스크",
       "title_ko": "교육 분야 인공지능의 윤리 원칙",
@@ -495,7 +499,7 @@
       "license_source": "best_oa_location",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 2205,
+      "cited_by_count": 2214,
       "referenced_works_count": 51,
       "openalex_topics": [
         "Artificial Intelligence in Education",
@@ -538,7 +542,7 @@
         ],
         "source": "auto"
       },
-      "score": 18.477,
+      "score": 18.487,
       "id": "ax-005",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 30점(다음 에이전트·자동화 4점)",
@@ -572,7 +576,7 @@
       "license_source": "",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 1698,
+      "cited_by_count": 1700,
       "referenced_works_count": 34,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -612,7 +616,7 @@
         "domain": "거버넌스·리스크",
         "framework_name": "유용·정직·무해(HHH) AI 정렬 기준"
       },
-      "score": 18.401,
+      "score": 18.404,
       "id": "ax-006",
       "domain": "거버넌스·리스크",
       "domain_source": "curated"
@@ -716,7 +720,7 @@
       "license_source": "",
       "is_oa": true,
       "oa_status": "bronze",
-      "cited_by_count": 1396,
+      "cited_by_count": 1399,
       "referenced_works_count": 25,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -751,7 +755,7 @@
         "evidence": [],
         "source": "auto"
       },
-      "score": 17.381,
+      "score": 17.386,
       "id": "ax-008",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 38점(다음 에이전트·자동화 0점)",
@@ -780,7 +784,7 @@
       "license_source": "",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 1317,
+      "cited_by_count": 1320,
       "referenced_works_count": 30,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -819,7 +823,7 @@
         ],
         "source": "auto"
       },
-      "score": 17.241,
+      "score": 17.247,
       "id": "ax-009",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 60점(다음 에이전트·자동화 1점)",
@@ -850,7 +854,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 1220,
+      "cited_by_count": 1227,
       "referenced_works_count": 128,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -888,7 +892,7 @@
         "domain": "거버넌스·리스크",
         "framework_name": "책임 있는 AI 거버넌스(RAG) 실천 3분류"
       },
-      "score": 19.808,
+      "score": 19.822,
       "id": "ax-010",
       "domain": "거버넌스·리스크",
       "title_ko": "책임 있는 AI 거버넌스: 리뷰와 연구 프레임워크",
@@ -919,7 +923,7 @@
       "license_source": "",
       "is_oa": false,
       "oa_status": "closed",
-      "cited_by_count": 1170,
+      "cited_by_count": 1172,
       "referenced_works_count": 67,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -953,7 +957,7 @@
         "evidence": [],
         "source": "auto"
       },
-      "score": 16.957,
+      "score": 16.962,
       "id": "ax-011",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 22점(다음 에이전트·자동화 10점)",
@@ -989,7 +993,7 @@
       "license_source": "best_oa_location",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 1134,
+      "cited_by_count": 1140,
       "referenced_works_count": 416,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -1027,7 +1031,7 @@
         ],
         "source": "auto"
       },
-      "score": 18.533,
+      "score": 18.545,
       "id": "ax-012",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 47점(다음 도입·실행 2점)",
@@ -1056,7 +1060,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 922,
+      "cited_by_count": 926,
       "referenced_works_count": 50,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -1097,7 +1101,7 @@
         "domain": "거버넌스·리스크",
         "framework_name": "알고리즘 차별 완화 - 기술·관리 이중 장치"
       },
-      "score": 18.036,
+      "score": 18.047,
       "id": "ax-013",
       "domain": "거버넌스·리스크",
       "title_ko": "AI 채용에서의 윤리와 차별",
@@ -1128,7 +1132,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 884,
+      "cited_by_count": 889,
       "referenced_works_count": 39,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -1169,7 +1173,7 @@
         "domain": "거버넌스·리스크",
         "framework_name": "AI 거버넌스 4질문 × 5수준 매트릭스"
       },
-      "score": 19.035,
+      "score": 19.049,
       "id": "ax-014",
       "domain": "거버넌스·리스크",
       "title_ko": "AI 거버넌스: 체계적 문헌고찰",
@@ -1200,7 +1204,7 @@
       "license_source": "best_oa_location",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 867,
+      "cited_by_count": 873,
       "referenced_works_count": 82,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -1233,7 +1237,7 @@
         "evidence": [],
         "source": "auto"
       },
-      "score": 16.789,
+      "score": 16.805,
       "id": "ax-015",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 46점(다음 에이전트·자동화 3점)",
@@ -1324,7 +1328,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 853,
+      "cited_by_count": 856,
       "referenced_works_count": 80,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -1364,7 +1368,7 @@
         "domain": "거버넌스·리스크",
         "framework_name": "투명성·책임성 4영역 리뷰 프레임"
       },
-      "score": 18.4,
+      "score": 18.408,
       "id": "ax-017",
       "domain": "거버넌스·리스크",
       "title_ko": "AI 시스템의 투명성과 책임성: 알고리즘 의사결정 시대의 웰빙 보호",
@@ -1548,7 +1552,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 808,
+      "cited_by_count": 811,
       "referenced_works_count": 56,
       "openalex_topics": [
         "AI and HR Technologies",
@@ -1587,7 +1591,7 @@
         "domain": "거버넌스·리스크",
         "framework_name": "Throughput 모델(알고리즘 HR 의사결정)"
       },
-      "score": 17.17,
+      "score": 17.179,
       "id": "ax-020",
       "domain": "거버넌스·리스크",
       "title_ko": "인사관리 프로세스의 윤리적 의사결정을 위한 AI 알고리즘 접근",
@@ -1617,7 +1621,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 751,
+      "cited_by_count": 752,
       "referenced_works_count": 72,
       "openalex_topics": [
         "Artificial Intelligence in Healthcare and Education",
@@ -1659,7 +1663,7 @@
         "domain": "거버넌스·리스크",
         "framework_name": "의료 AI 신뢰성 5요인 + 윤리가치–원칙–규범 3층"
       },
-      "score": 17.545,
+      "score": 17.548,
       "id": "ax-021",
       "domain": "거버넌스·리스크",
       "title_ko": "신뢰할 수 있는 의료 AI의 윤리와 거버넌스",
@@ -1689,7 +1693,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 750,
+      "cited_by_count": 752,
       "referenced_works_count": 43,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -1729,7 +1733,7 @@
         ],
         "source": "auto"
       },
-      "score": 15.891,
+      "score": 15.898,
       "id": "ax-022",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 42점(다음 에이전트·자동화 6점)",
@@ -1894,7 +1898,7 @@
       "license_source": "",
       "is_oa": true,
       "oa_status": "bronze",
-      "cited_by_count": 692,
+      "cited_by_count": 693,
       "referenced_works_count": 68,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -1925,7 +1929,7 @@
         "evidence": [],
         "source": "auto"
       },
-      "score": 16.798,
+      "score": 16.802,
       "id": "ax-025",
       "domain": "거버넌스·리스크",
       "domain_basis": "검수 예외 — 책임 있는 AI와 'dark side' 특집",
@@ -2025,7 +2029,7 @@
       "license_source": "",
       "is_oa": false,
       "oa_status": "closed",
-      "cited_by_count": 367,
+      "cited_by_count": 368,
       "referenced_works_count": 5,
       "openalex_topics": [
         "Literary and Philosophical Studies",
@@ -2064,7 +2068,7 @@
         ],
         "source": "auto"
       },
-      "score": 14.179,
+      "score": 14.186,
       "id": "ax-027",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 28점(다음 에이전트·자동화 24점)",
@@ -2251,7 +2255,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 211,
+      "cited_by_count": 213,
       "referenced_works_count": 80,
       "openalex_topics": [
         "Diverse Aspects of Tourism Research",
@@ -2294,7 +2298,7 @@
         ],
         "source": "auto"
       },
-      "score": 15.606,
+      "score": 15.628,
       "id": "ax-030",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 12점(다음 에이전트·자동화 3점)",
@@ -2466,7 +2470,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 163,
+      "cited_by_count": 164,
       "referenced_works_count": 46,
       "openalex_topics": [
         "Academic integrity and plagiarism",
@@ -2506,7 +2510,7 @@
         ],
         "source": "auto"
       },
-      "score": 14.44,
+      "score": 14.454,
       "id": "ax-033",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 12점(다음 도입·실행 7점)",
@@ -2730,6 +2734,81 @@
       "domain_source": "auto"
     },
     {
+      "openalex_id": "W7139982158",
+      "doi": "10.32628/gisrrj2256239",
+      "title": "A Conceptual Framework for AI Enabled IT General Controls and SOX Audit Automation Processes",
+      "authors": [
+        "Ijeoma Stephanie Mbonu",
+        "Chime Aliliele",
+        "Uzoamaka Azuka Iwuanyanwu",
+        "Esther Uzoka"
+      ],
+      "author_count": 4,
+      "affiliation": [
+        "Adeleke University"
+      ],
+      "year": 2022,
+      "publication_date": "2022-09-01",
+      "venue": "Gyanshauryam International Scientific Refereed Research Journal",
+      "publisher": "",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.32628/gisrrj2256239",
+      "pdf_url": "https://gisrrj.com/paper/GISRRJ2256239.pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 137,
+      "referenced_works_count": 134,
+      "openalex_topics": [
+        "Robotic Process Automation Applications",
+        "Auditing, Earnings Management, Governance",
+        "Information Technology Governance and Strategy"
+      ],
+      "primary_topic": "Robotic Process Automation Applications",
+      "keywords": [
+        "continuous monitoring",
+        "robotic process automation",
+        "process mining",
+        "anomaly detection",
+        "explainable AI",
+        "DevSecOps",
+        "enterprise risk management",
+        "identity and access management"
+      ],
+      "abstract": "Organizations subject to the Sarbanes–Oxley Act increasingly rely on complex digital ecosystems that demand stronger, faster, and more transparent assurance over IT General Controls (ITGCs). Traditional audit approaches remain heavily manual, resource intensive, and reactive, limiting the ability of auditors and management to detect control failures in real time and maintain consistent compliance. This study proposes a conceptual framework for AI-enabled IT General Controls and SOX audit automation processes designed to enhance reliability, efficiency, and continuous compliance across enterprise environments. The framework integrates machine learning, process mining, natural language processing, and robotic process automation into a unified governance architecture aligned with risk-based auditing principles and modern DevSecOps practices. The model maps the lifecycle of ITGC domains, including identity and access management, change management, IT operations, backup and recovery, and incident response, embedding automated evidence collection, anomaly detection, and predictive risk scoring into each stage. By shifting from periodic testing toward continuous monitoring, the framework enables proactive identification of control weaknesses, faster remediation cycles, and improved coordination between audit, compliance, and technology teams. Explainable AI techniques are incorporated to ensure transparency, traceability, and regulatory acceptance of automated audit decisions. The framework also introduces an intelligent control maturity model that aligns automation capabilities with organizational risk appetite, governance maturity, and reporting obligations. Continuous control monitoring dashboards provide real-time visibility into control effectiveness, enabling data-driven decision making and stronger accountability. The study contributes to theory by bridging audit methodology, artificial intelligence, and enterprise risk management, and to practice by offering a scalable roadmap for AI adoption in SOX compliance programs. The proposed approach supports audit quality, reduces operational cost, enhances audit readiness, and strengthens stakeholder confidence in financial reporting integrity. Future research can empirically validate the framework and explore adaptive AI models for dynamic risk environments.",
+      "topics": [
+        "AI readiness maturity model organization"
+      ],
+      "collected_at": "2026-12-17T09:31:44+09:00",
+      "tags": [
+        "전략",
+        "조직·역량",
+        "프로세스·워크플로",
+        "거버넌스·리스크",
+        "성과·ROI"
+      ],
+      "analysis": {
+        "summary": "Organizations subject to the Sarbanes–Oxley Act increasingly rely on complex digital ecosystems that demand stronger, faster, and more transparent assurance over IT General Controls (ITGCs). Traditional audit approaches remain heavily manual, resource intensive, and reactive, limiting the ability of auditors and management to detect control failures in real time and maintain consistent compliance. This study proposes a conceptual framework for AI-enabled IT General Controls and SOX audit automation processes designed to enhance reliability, efficiency, and continuous compliance across enterprise environments.",
+        "framework": "The framework also introduces an intelligent control maturity model that aligns automation capabilities with organizational risk appetite, governance maturity, and reporting obligations. Future research can empirically validate the framework and explore adaptive AI models for dynamic risk environments.",
+        "conditions": "By shifting from periodic testing toward continuous monitoring, the framework enables proactive identification of control weaknesses, faster remediation cycles, and improved coordination between audit, compliance, and technology teams.",
+        "governance": "Explainable AI techniques are incorporated to ensure transparency, traceability, and regulatory acceptance of automated audit decisions. The framework also introduces an intelligent control maturity model that aligns automation capabilities with organizational risk appetite, governance maturity, and reporting obligations.",
+        "roi": "The proposed approach supports audit quality, reduces operational cost, enhances audit readiness, and strengthens stakeholder confidence in financial reporting integrity. This study proposes a conceptual framework for AI-enabled IT General Controls and SOX audit automation processes designed to enhance reliability, efficiency, and continuous compliance across enterprise environments.",
+        "evidence": [
+          "The framework also introduces an intelligent control maturity model that aligns automation capabilities with organizational risk appetite, governance maturity, and reporting obligations.",
+          "The proposed approach supports audit quality, reduces operational cost, enhances audit readiness, and strengthens stakeholder confidence in financial reporting integrity.",
+          "Explainable AI techniques are incorporated to ensure transparency, traceability, and regulatory acceptance of automated audit decisions."
+        ],
+        "source": "auto"
+      },
+      "score": 12.925,
+      "id": "ax-037",
+      "domain": "거버넌스·리스크",
+      "domain_basis": "거버넌스·리스크 39점(다음 에이전트·자동화 28점)",
+      "domain_source": "auto"
+    },
+    {
       "openalex_id": "W4281620660",
       "doi": "10.48550/arxiv.2206.00335",
       "title": "Putting AI Ethics into Practice: The Hourglass Model of Organizational AI Governance",
@@ -2797,7 +2876,7 @@
         "framework_name": "조직 AI 거버넌스 모래시계(Hourglass) 모델"
       },
       "score": 12.908,
-      "id": "ax-037",
+      "id": "ax-038",
       "domain": "거버넌스·리스크",
       "title_ko": "AI 윤리를 실천으로: 조직 AI 거버넌스의 모래시계 모델",
       "domain_source": "curated"
@@ -2868,7 +2947,7 @@
         "source": "auto"
       },
       "score": 13.99,
-      "id": "ax-038",
+      "id": "ax-039",
       "domain": "거버넌스·리스크",
       "domain_basis": "검수 예외 — 의료 LLM 환각·주의점",
       "domain_source": "auto"
@@ -2934,84 +3013,9 @@
         "source": "auto"
       },
       "score": 13.332,
-      "id": "ax-039",
-      "domain": "거버넌스·리스크",
-      "domain_basis": "거버넌스·리스크 31점(다음 진단·준비도 24점)",
-      "domain_source": "auto"
-    },
-    {
-      "openalex_id": "W7139982158",
-      "doi": "10.32628/gisrrj2256239",
-      "title": "A Conceptual Framework for AI Enabled IT General Controls and SOX Audit Automation Processes",
-      "authors": [
-        "Ijeoma Stephanie Mbonu",
-        "Chime Aliliele",
-        "Uzoamaka Azuka Iwuanyanwu",
-        "Esther Uzoka"
-      ],
-      "author_count": 4,
-      "affiliation": [
-        "Adeleke University"
-      ],
-      "year": 2022,
-      "publication_date": "2022-09-01",
-      "venue": "Gyanshauryam International Scientific Refereed Research Journal",
-      "publisher": "",
-      "type": "article",
-      "language": "en",
-      "url": "https://doi.org/10.32628/gisrrj2256239",
-      "pdf_url": "https://gisrrj.com/paper/GISRRJ2256239.pdf",
-      "license": "cc-by",
-      "license_source": "primary_location",
-      "is_oa": true,
-      "oa_status": "hybrid",
-      "cited_by_count": 129,
-      "referenced_works_count": 134,
-      "openalex_topics": [
-        "Robotic Process Automation Applications",
-        "Auditing, Earnings Management, Governance",
-        "Information Technology Governance and Strategy"
-      ],
-      "primary_topic": "Robotic Process Automation Applications",
-      "keywords": [
-        "continuous monitoring",
-        "robotic process automation",
-        "process mining",
-        "anomaly detection",
-        "explainable AI",
-        "DevSecOps",
-        "enterprise risk management",
-        "identity and access management"
-      ],
-      "abstract": "Organizations subject to the Sarbanes–Oxley Act increasingly rely on complex digital ecosystems that demand stronger, faster, and more transparent assurance over IT General Controls (ITGCs). Traditional audit approaches remain heavily manual, resource intensive, and reactive, limiting the ability of auditors and management to detect control failures in real time and maintain consistent compliance. This study proposes a conceptual framework for AI-enabled IT General Controls and SOX audit automation processes designed to enhance reliability, efficiency, and continuous compliance across enterprise environments. The framework integrates machine learning, process mining, natural language processing, and robotic process automation into a unified governance architecture aligned with risk-based auditing principles and modern DevSecOps practices. The model maps the lifecycle of ITGC domains, including identity and access management, change management, IT operations, backup and recovery, and incident response, embedding automated evidence collection, anomaly detection, and predictive risk scoring into each stage. By shifting from periodic testing toward continuous monitoring, the framework enables proactive identification of control weaknesses, faster remediation cycles, and improved coordination between audit, compliance, and technology teams. Explainable AI techniques are incorporated to ensure transparency, traceability, and regulatory acceptance of automated audit decisions. The framework also introduces an intelligent control maturity model that aligns automation capabilities with organizational risk appetite, governance maturity, and reporting obligations. Continuous control monitoring dashboards provide real-time visibility into control effectiveness, enabling data-driven decision making and stronger accountability. The study contributes to theory by bridging audit methodology, artificial intelligence, and enterprise risk management, and to practice by offering a scalable roadmap for AI adoption in SOX compliance programs. The proposed approach supports audit quality, reduces operational cost, enhances audit readiness, and strengthens stakeholder confidence in financial reporting integrity. Future research can empirically validate the framework and explore adaptive AI models for dynamic risk environments.",
-      "topics": [
-        "AI readiness maturity model organization"
-      ],
-      "collected_at": "2026-12-17T09:31:44+09:00",
-      "tags": [
-        "전략",
-        "조직·역량",
-        "프로세스·워크플로",
-        "거버넌스·리스크",
-        "성과·ROI"
-      ],
-      "analysis": {
-        "summary": "Organizations subject to the Sarbanes–Oxley Act increasingly rely on complex digital ecosystems that demand stronger, faster, and more transparent assurance over IT General Controls (ITGCs). Traditional audit approaches remain heavily manual, resource intensive, and reactive, limiting the ability of auditors and management to detect control failures in real time and maintain consistent compliance. This study proposes a conceptual framework for AI-enabled IT General Controls and SOX audit automation processes designed to enhance reliability, efficiency, and continuous compliance across enterprise environments.",
-        "framework": "The framework also introduces an intelligent control maturity model that aligns automation capabilities with organizational risk appetite, governance maturity, and reporting obligations. Future research can empirically validate the framework and explore adaptive AI models for dynamic risk environments.",
-        "conditions": "By shifting from periodic testing toward continuous monitoring, the framework enables proactive identification of control weaknesses, faster remediation cycles, and improved coordination between audit, compliance, and technology teams.",
-        "governance": "Explainable AI techniques are incorporated to ensure transparency, traceability, and regulatory acceptance of automated audit decisions. The framework also introduces an intelligent control maturity model that aligns automation capabilities with organizational risk appetite, governance maturity, and reporting obligations.",
-        "roi": "The proposed approach supports audit quality, reduces operational cost, enhances audit readiness, and strengthens stakeholder confidence in financial reporting integrity. This study proposes a conceptual framework for AI-enabled IT General Controls and SOX audit automation processes designed to enhance reliability, efficiency, and continuous compliance across enterprise environments.",
-        "evidence": [
-          "The framework also introduces an intelligent control maturity model that aligns automation capabilities with organizational risk appetite, governance maturity, and reporting obligations.",
-          "The proposed approach supports audit quality, reduces operational cost, enhances audit readiness, and strengthens stakeholder confidence in financial reporting integrity.",
-          "Explainable AI techniques are incorporated to ensure transparency, traceability, and regulatory acceptance of automated audit decisions."
-        ],
-        "source": "auto"
-      },
-      "score": 12.782,
       "id": "ax-040",
       "domain": "거버넌스·리스크",
-      "domain_basis": "거버넌스·리스크 39점(다음 에이전트·자동화 28점)",
+      "domain_basis": "거버넌스·리스크 31점(다음 진단·준비도 24점)",
       "domain_source": "auto"
     },
     {
@@ -3153,6 +3157,81 @@
       "domain_source": "auto"
     },
     {
+      "openalex_id": "W7139974651",
+      "doi": "10.32628/shisrrj225490",
+      "title": "Advances in Cloud Identity and Access Governance Optimization in Large Scale AWS Enterprise Environments",
+      "authors": [
+        "Ijeoma Stephanie Mbonu",
+        "Uzoamaka Azuka Iwuanyanwu",
+        "Chime Aliliele",
+        "Esther Uzoka"
+      ],
+      "author_count": 4,
+      "affiliation": [
+        "Adeleke University"
+      ],
+      "year": 2022,
+      "publication_date": "2022-05-15",
+      "venue": "Shodhshauryam International Scientific Refereed Research Journal",
+      "publisher": "",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.32628/shisrrj225490",
+      "pdf_url": "",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 111,
+      "referenced_works_count": 162,
+      "openalex_topics": [
+        "Access Control and Trust",
+        "Cloud Data Security Solutions",
+        "Information and Cyber Security"
+      ],
+      "primary_topic": "Access Control and Trust",
+      "keywords": [
+        "Amazon Web Services",
+        "zero-trust architecture",
+        "identity federation",
+        "single sign-on",
+        "attribute-based access control",
+        "role-based access control",
+        "least privilege",
+        "anomaly detection"
+      ],
+      "abstract": "Large enterprises operating at scale in Amazon Web Services environments face persistent challenges in managing identity sprawl, excessive permissions, and fragmented governance across thousands of accounts and services. This study investigates recent advances in cloud identity and access governance optimization tailored to large scale AWS enterprise ecosystems. The research synthesizes modern practices in zero trust architecture, identity federation, policy automation, and continuous access monitoring to propose a unified governance framework that embeds security and compliance into the identity lifecycle. Key contributions include an adaptive role engineering model that combines attribute based access control, role based access control, and just in time privilege elevation to reduce standing permissions. The study evaluates centralized identity providers, single sign on architectures, and secure workload identities that improve traceability and reduce credential exposure. Automated guardrails leveraging AWS Organizations, Service Control Policies, and infrastructure pipelines are analyzed as mechanisms for enforcing consistent least privilege policies across multi account environments. Furthermore, the research highlights continuous governance techniques including access analytics, anomaly detection, automated recertification, and policy drift remediation. A reference architecture demonstrates how event driven monitoring and centralized logging enhance visibility, audit readiness, and incident response. Governance maturity metrics and organizational workflows are examined to support collaboration between security, platform, and compliance teams while maintaining developer productivity. The findings show that optimized identity governance reduces breach likelihood, accelerates audits, and improves operational resilience without slowing innovation. The paper concludes by outlining future directions including AI assisted entitlement discovery, predictive risk scoring, and cross cloud identity interoperability to support evolving regulatory and business demands. Overall, the proposed framework provides actionable guidance for enterprises seeking scalable, compliant, and automated identity governance in complex AWS landscapes. By embedding continuous verification, automated enforcement, and measurable accountability into identity workflows, organizations can transition from reactive access management toward proactive governance. The research contributes a practical roadmap for strengthening trust, transparency, and control in modern cloud operations while e",
+      "topics": [
+        "AI readiness maturity model organization"
+      ],
+      "collected_at": "2026-12-17T09:31:44+09:00",
+      "tags": [
+        "전략",
+        "조직·역량",
+        "프로세스·워크플로",
+        "거버넌스·리스크",
+        "성과·ROI"
+      ],
+      "analysis": {
+        "summary": "Large enterprises operating at scale in Amazon Web Services environments face persistent challenges in managing identity sprawl, excessive permissions, and fragmented governance across thousands of accounts and services. This study investigates recent advances in cloud identity and access governance optimization tailored to large scale AWS enterprise ecosystems. The research synthesizes modern practices in zero trust architecture, identity federation, policy automation, and continuous access monitoring to propose a unified governance framework that embeds security and compliance into the identity lifecycle.",
+        "framework": "A reference architecture demonstrates how event driven monitoring and centralized logging enhance visibility, audit readiness, and incident response. The research synthesizes modern practices in zero trust architecture, identity federation, policy automation, and continuous access monitoring to propose a unified governance framework that embeds security and compliance into the identity lifecycle.",
+        "conditions": "Furthermore, the research highlights continuous governance techniques including access analytics, anomaly detection, automated recertification, and policy drift remediation.",
+        "governance": "The research synthesizes modern practices in zero trust architecture, identity federation, policy automation, and continuous access monitoring to propose a unified governance framework that embeds security and compliance into the identity lifecycle. Governance maturity metrics and organizational workflows are examined to support collaboration between security, platform, and compliance teams while maintaining developer productivity.",
+        "roi": "Governance maturity metrics and organizational workflows are examined to support collaboration between security, platform, and compliance teams while maintaining developer productivity.",
+        "evidence": [
+          "A reference architecture demonstrates how event driven monitoring and centralized logging enhance visibility, audit readiness, and incident response.",
+          "Governance maturity metrics and organizational workflows are examined to support collaboration between security, platform, and compliance teams while maintaining developer productivity.",
+          "The research synthesizes modern practices in zero trust architecture, identity federation, policy automation, and continuous access monitoring to propose a unified governance framework that embeds security and compliance into the identity lifecycle."
+        ],
+        "source": "auto"
+      },
+      "score": 12.424,
+      "id": "ax-043",
+      "domain": "거버넌스·리스크",
+      "domain_basis": "거버넌스·리스크 25점(다음 성과·ROI 6점)",
+      "domain_source": "auto"
+    },
+    {
       "openalex_id": "W7128600296",
       "doi": "10.1038/s41746-026-02418-7",
       "title": "Advancing healthcare AI governance through a comprehensive maturity model based on systematic review",
@@ -3220,84 +3299,9 @@
         "source": "auto"
       },
       "score": 14.559,
-      "id": "ax-043",
-      "domain": "거버넌스·리스크",
-      "domain_basis": "거버넌스·리스크 21점(다음 진단·준비도 20점)",
-      "domain_source": "auto"
-    },
-    {
-      "openalex_id": "W7139974651",
-      "doi": "10.32628/shisrrj225490",
-      "title": "Advances in Cloud Identity and Access Governance Optimization in Large Scale AWS Enterprise Environments",
-      "authors": [
-        "Ijeoma Stephanie Mbonu",
-        "Uzoamaka Azuka Iwuanyanwu",
-        "Chime Aliliele",
-        "Esther Uzoka"
-      ],
-      "author_count": 4,
-      "affiliation": [
-        "Adeleke University"
-      ],
-      "year": 2022,
-      "publication_date": "2022-05-15",
-      "venue": "Shodhshauryam International Scientific Refereed Research Journal",
-      "publisher": "",
-      "type": "article",
-      "language": "en",
-      "url": "https://doi.org/10.32628/shisrrj225490",
-      "pdf_url": "",
-      "license": "cc-by",
-      "license_source": "primary_location",
-      "is_oa": true,
-      "oa_status": "hybrid",
-      "cited_by_count": 105,
-      "referenced_works_count": 162,
-      "openalex_topics": [
-        "Access Control and Trust",
-        "Cloud Data Security Solutions",
-        "Information and Cyber Security"
-      ],
-      "primary_topic": "Access Control and Trust",
-      "keywords": [
-        "Amazon Web Services",
-        "zero-trust architecture",
-        "identity federation",
-        "single sign-on",
-        "attribute-based access control",
-        "role-based access control",
-        "least privilege",
-        "anomaly detection"
-      ],
-      "abstract": "Large enterprises operating at scale in Amazon Web Services environments face persistent challenges in managing identity sprawl, excessive permissions, and fragmented governance across thousands of accounts and services. This study investigates recent advances in cloud identity and access governance optimization tailored to large scale AWS enterprise ecosystems. The research synthesizes modern practices in zero trust architecture, identity federation, policy automation, and continuous access monitoring to propose a unified governance framework that embeds security and compliance into the identity lifecycle. Key contributions include an adaptive role engineering model that combines attribute based access control, role based access control, and just in time privilege elevation to reduce standing permissions. The study evaluates centralized identity providers, single sign on architectures, and secure workload identities that improve traceability and reduce credential exposure. Automated guardrails leveraging AWS Organizations, Service Control Policies, and infrastructure pipelines are analyzed as mechanisms for enforcing consistent least privilege policies across multi account environments. Furthermore, the research highlights continuous governance techniques including access analytics, anomaly detection, automated recertification, and policy drift remediation. A reference architecture demonstrates how event driven monitoring and centralized logging enhance visibility, audit readiness, and incident response. Governance maturity metrics and organizational workflows are examined to support collaboration between security, platform, and compliance teams while maintaining developer productivity. The findings show that optimized identity governance reduces breach likelihood, accelerates audits, and improves operational resilience without slowing innovation. The paper concludes by outlining future directions including AI assisted entitlement discovery, predictive risk scoring, and cross cloud identity interoperability to support evolving regulatory and business demands. Overall, the proposed framework provides actionable guidance for enterprises seeking scalable, compliant, and automated identity governance in complex AWS landscapes. By embedding continuous verification, automated enforcement, and measurable accountability into identity workflows, organizations can transition from reactive access management toward proactive governance. The research contributes a practical roadmap for strengthening trust, transparency, and control in modern cloud operations while e",
-      "topics": [
-        "AI readiness maturity model organization"
-      ],
-      "collected_at": "2026-12-17T09:31:44+09:00",
-      "tags": [
-        "전략",
-        "조직·역량",
-        "프로세스·워크플로",
-        "거버넌스·리스크",
-        "성과·ROI"
-      ],
-      "analysis": {
-        "summary": "Large enterprises operating at scale in Amazon Web Services environments face persistent challenges in managing identity sprawl, excessive permissions, and fragmented governance across thousands of accounts and services. This study investigates recent advances in cloud identity and access governance optimization tailored to large scale AWS enterprise ecosystems. The research synthesizes modern practices in zero trust architecture, identity federation, policy automation, and continuous access monitoring to propose a unified governance framework that embeds security and compliance into the identity lifecycle.",
-        "framework": "A reference architecture demonstrates how event driven monitoring and centralized logging enhance visibility, audit readiness, and incident response. The research synthesizes modern practices in zero trust architecture, identity federation, policy automation, and continuous access monitoring to propose a unified governance framework that embeds security and compliance into the identity lifecycle.",
-        "conditions": "Furthermore, the research highlights continuous governance techniques including access analytics, anomaly detection, automated recertification, and policy drift remediation.",
-        "governance": "The research synthesizes modern practices in zero trust architecture, identity federation, policy automation, and continuous access monitoring to propose a unified governance framework that embeds security and compliance into the identity lifecycle. Governance maturity metrics and organizational workflows are examined to support collaboration between security, platform, and compliance teams while maintaining developer productivity.",
-        "roi": "Governance maturity metrics and organizational workflows are examined to support collaboration between security, platform, and compliance teams while maintaining developer productivity.",
-        "evidence": [
-          "A reference architecture demonstrates how event driven monitoring and centralized logging enhance visibility, audit readiness, and incident response.",
-          "Governance maturity metrics and organizational workflows are examined to support collaboration between security, platform, and compliance teams while maintaining developer productivity.",
-          "The research synthesizes modern practices in zero trust architecture, identity federation, policy automation, and continuous access monitoring to propose a unified governance framework that embeds security and compliance into the identity lifecycle."
-        ],
-        "source": "auto"
-      },
-      "score": 12.292,
       "id": "ax-044",
       "domain": "거버넌스·리스크",
-      "domain_basis": "거버넌스·리스크 25점(다음 성과·ROI 6점)",
+      "domain_basis": "거버넌스·리스크 21점(다음 진단·준비도 20점)",
       "domain_source": "auto"
     },
     {
@@ -3394,7 +3398,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "diamond",
-      "cited_by_count": 81,
+      "cited_by_count": 87,
       "referenced_works_count": 209,
       "openalex_topics": [
         "Information and Cyber Security",
@@ -3437,7 +3441,7 @@
         ],
         "source": "auto"
       },
-      "score": 12.226,
+      "score": 12.396,
       "id": "ax-046",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 26점(다음 진단·준비도 6점)",
@@ -3616,7 +3620,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 46,
+      "cited_by_count": 48,
       "referenced_works_count": 36,
       "openalex_topics": [
         "Academic integrity and plagiarism",
@@ -3658,11 +3662,83 @@
         ],
         "source": "auto"
       },
-      "score": 12.54,
+      "score": 12.64,
       "id": "ax-049",
       "domain": "거버넌스·리스크",
       "domain_basis": "거버넌스·리스크 10점(다음 도입·실행 8점)",
       "domain_source": "auto"
+    },
+    {
+      "openalex_id": "W4416161690",
+      "doi": "10.51594/gjabr.v3i11.171",
+      "title": "A framework for leveraging artificial intelligence in strategic business decision-making",
+      "authors": [
+        "Shah Rukh",
+        "Stanley Tochukwu Oziri",
+        "Omorinsola Bibire Seyi-Lande"
+      ],
+      "author_count": 3,
+      "affiliation": [],
+      "year": 2025,
+      "publication_date": "2025-11-13",
+      "venue": "Gulf Journal of Advance Business Research",
+      "publisher": "Fair East Publishers",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.51594/gjabr.v3i11.171",
+      "pdf_url": "https://fegulf.com/index.php/gjabr/article/download/171/183",
+      "license": "cc-by-nc-nd",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 35,
+      "referenced_works_count": 114,
+      "openalex_topics": [
+        "Artificial Intelligence Applications",
+        "Impact of AI and Big Data on Business and Society",
+        "Big Data and Business Intelligence"
+      ],
+      "primary_topic": "Artificial Intelligence Applications",
+      "keywords": [
+        "artificial intelligence in business",
+        "strategic decision-making",
+        "decision intelligence",
+        "MLOps",
+        "data governance",
+        "human-AI teaming",
+        "model risk management",
+        "generative AI"
+      ],
+      "abstract": "This paper proposes a rigorous, enterprise-ready framework for leveraging Artificial Intelligence (AI) to strengthen strategic business decision-making in volatile, uncertain, complex, and ambiguous environments. The framework integrates five reinforcing layers: (1) problem framing and value hypotheses; (2) data readiness and governance; (3) model portfolio design; (4) human–AI teaming and controls; and (5) impact measurement and continuous learning. Strategic questions are decomposed into decision statements, testable hypotheses, and measurable value drivers, linking choices to outcomes with logic models and decision trees. Data readiness establishes standards for quality, lineage, privacy, and security, supported by metadata catalogs, access controls, and stewardship roles. Governance aligns with regulatory obligations and ethical principles to ensure trustworthy, auditable data use across the enterprise. The model portfolio blends predictive, prescriptive, causal, and generative techniques. Forecasting and uplift models quantify demand, risk, and customer propensity; optimization and simulation allocate resources under constraints; causal inference and experimentation estimate treatment effects for policy and pricing; generative AI accelerates knowledge discovery, scenario authoring, and decision briefings. An MLOps backbone orchestrates feature stores, automated pipelines, testing, deployment, and monitoring to sustain reliability, fairness, and performance. Human–AI teaming pairs algorithmic recommendations with expert judgment via decision playbooks, role clarity, and calibrated trust, enabling interrogation, sensitivity analysis, and override when required. Controls integrate model risk management with fairness, accountability, transparency, and ethics requirements, including pre-deployment testing, bias and drift monitoring, audit-ready documentation, and incident response procedures. Impact measurement connects decisions to financial and non-financial outcomes through causal evaluation, OKRs, and benefit tracking. Implementation proceeds through a pragmatic roadmap: prioritize high-leverage use cases (demand shaping, dynamic pricing, supply risk sensing, workforce planning, churn prevention), establish a federated center of excellence, and standardize reusable accelerators such as feature stores, prompt libraries, governance checklists, and value-tracking templates. The contribution is a cohesive blueprint uniting decision science, data engineering, and organizational change to de-risk AI at scale. By aligning architecture, processes, and incent",
+      "topics": [
+        "AI readiness maturity model organization"
+      ],
+      "collected_at": "2026-12-18T09:33:48+09:00",
+      "tags": [
+        "전략",
+        "조직·역량",
+        "프로세스·워크플로",
+        "거버넌스·리스크",
+        "성과·ROI"
+      ],
+      "analysis": {
+        "summary": "This paper proposes a rigorous, enterprise-ready framework for leveraging Artificial Intelligence (AI) to strengthen strategic business decision-making in volatile, uncertain, complex, and ambiguous environments. The framework integrates five reinforcing layers: (1) problem framing and value hypotheses; (2) data readiness and governance; (3) model portfolio design; (4) human–AI teaming and controls; and (5) impact measurement and continuous learning. Strategic questions are decomposed into decision statements, testable hypotheses, and measurable value drivers, linking choices to outcomes with logic models and decision trees.",
+        "framework": "The framework integrates five reinforcing layers: (1) problem framing and value hypotheses; (2) data readiness and governance; (3) model portfolio design; (4) human–AI teaming and controls; and (5) impact measurement and continuous learning. By aligning architecture, processes, and incent",
+        "conditions": "Human–AI teaming pairs algorithmic recommendations with expert judgment via decision playbooks, role clarity, and calibrated trust, enabling interrogation, sensitivity analysis, and override when required. Controls integrate model risk management with fairness, accountability, transparency, and ethics requirements, including pre-deployment testing, bias and drift monitoring, audit-ready documentation, and incident response procedures.",
+        "governance": "Controls integrate model risk management with fairness, accountability, transparency, and ethics requirements, including pre-deployment testing, bias and drift monitoring, audit-ready documentation, and incident response procedures. Governance aligns with regulatory obligations and ethical principles to ensure trustworthy, auditable data use across the enterprise.",
+        "roi": "Data readiness establishes standards for quality, lineage, privacy, and security, supported by metadata catalogs, access controls, and stewardship roles. An MLOps backbone orchestrates feature stores, automated pipelines, testing, deployment, and monitoring to sustain reliability, fairness, and performance.",
+        "evidence": [
+          "The framework integrates five reinforcing layers: (1) problem framing and value hypotheses; (2) data readiness and governance; (3) model portfolio design; (4) human–AI teaming and controls; and (5) impact measurement and continuous learning.",
+          "Data readiness establishes standards for quality, lineage, privacy, and security, supported by metadata catalogs, access controls, and stewardship roles.",
+          "Controls integrate model risk management with fairness, accountability, transparency, and ethics requirements, including pre-deployment testing, bias and drift monitoring, audit-ready documentation, and incident response procedures."
+        ],
+        "source": "auto"
+      },
+      "domain": "거버넌스·리스크",
+      "domain_basis": "거버넌스·리스크 38점(다음 전략·리더십 22점)",
+      "domain_source": "auto",
+      "score": 11.35,
+      "id": "ax-050"
     },
     {
       "openalex_id": "W2912275277",
@@ -3688,7 +3764,7 @@
       "license_source": "",
       "is_oa": false,
       "oa_status": "closed",
-      "cited_by_count": 1540,
+      "cited_by_count": 1541,
       "referenced_works_count": 162,
       "openalex_topics": [
         "Smart Cities and Technologies",
@@ -3727,8 +3803,8 @@
         "domain": "공공·거버넌스",
         "framework_name": "공공 빅데이터·AI 전환 계층 모델"
       },
-      "score": 17.616,
-      "id": "ax-050",
+      "score": 17.618,
+      "id": "ax-051",
       "domain": "공공·거버넌스",
       "domain_source": "curated"
     },
@@ -3793,7 +3869,7 @@
         "source": "auto"
       },
       "score": 16.816,
-      "id": "ax-051",
+      "id": "ax-052",
       "domain": "공공·거버넌스",
       "domain_basis": "공공·거버넌스 24점(다음 거버넌스·리스크 22점)",
       "domain_source": "auto"
@@ -3861,7 +3937,7 @@
         "source": "auto"
       },
       "score": 15.82,
-      "id": "ax-052",
+      "id": "ax-053",
       "domain": "공공·거버넌스",
       "domain_basis": "공공·거버넌스 24점(다음 도입·실행 8점)",
       "domain_source": "auto"
@@ -3937,7 +4013,7 @@
         "source": "auto"
       },
       "score": 12.279,
-      "id": "ax-053",
+      "id": "ax-054",
       "domain": "공공·거버넌스",
       "domain_basis": "공공·거버넌스 28점(다음 진단·준비도 12점)",
       "domain_source": "auto"
@@ -3964,7 +4040,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 2717,
+      "cited_by_count": 2723,
       "referenced_works_count": 29,
       "openalex_topics": [
         "Artificial Intelligence in Education",
@@ -4002,8 +4078,8 @@
         ],
         "source": "auto"
       },
-      "score": 18.978,
-      "id": "ax-054",
+      "score": 18.984,
+      "id": "ax-055",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 도입·실행 4점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -4065,7 +4141,7 @@
         "source": "auto"
       },
       "score": 17.505,
-      "id": "ax-055",
+      "id": "ax-056",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 44점(다음 인적역량·조직설계 3점)",
       "domain_source": "auto"
@@ -4096,7 +4172,7 @@
       "license_source": "best_oa_location",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 1153,
+      "cited_by_count": 1154,
       "referenced_works_count": 108,
       "openalex_topics": [
         "Technology Adoption and User Behaviour",
@@ -4132,8 +4208,8 @@
         "evidence": [],
         "source": "auto"
       },
-      "score": 17.472,
-      "id": "ax-056",
+      "score": 17.474,
+      "id": "ax-057",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 32점(다음 전략·리더십 8점)",
       "domain_source": "auto"
@@ -4207,7 +4283,7 @@
         "source": "auto"
       },
       "score": 16.727,
-      "id": "ax-057",
+      "id": "ax-058",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 14점(다음 에이전트·자동화 0점)",
       "domain_source": "auto"
@@ -4236,7 +4312,7 @@
       "license_source": "best_oa_location",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 906,
+      "cited_by_count": 909,
       "referenced_works_count": 42,
       "openalex_topics": [
         "AI in Service Interactions",
@@ -4274,8 +4350,8 @@
         ],
         "source": "auto"
       },
-      "score": 16.894,
-      "id": "ax-058",
+      "score": 16.902,
+      "id": "ax-059",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 도입·실행 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -4338,7 +4414,7 @@
         "source": "auto"
       },
       "score": 16.336,
-      "id": "ax-059",
+      "id": "ax-060",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 에이전트·자동화 3점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -4402,7 +4478,7 @@
         "source": "auto"
       },
       "score": 16.283,
-      "id": "ax-060",
+      "id": "ax-061",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 10점(다음 에이전트·자동화 0점)",
       "domain_source": "auto"
@@ -4432,7 +4508,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 818,
+      "cited_by_count": 820,
       "referenced_works_count": 101,
       "openalex_topics": [
         "E-Government and Public Services",
@@ -4474,8 +4550,8 @@
         "domain": "도입·실행",
         "framework_name": "TOE + 도입 단계별 가중치(공공부문)"
       },
-      "score": 17.199,
-      "id": "ax-061",
+      "score": 17.205,
+      "id": "ax-062",
       "domain": "도입·실행",
       "title_ko": "공공조직의 AI 도입 탐구: 비교 사례연구",
       "domain_source": "curated"
@@ -4546,7 +4622,7 @@
         "framework_name": "NASSS + TAM 기반 생성AI 통합 경로"
       },
       "score": 18.294,
-      "id": "ax-062",
+      "id": "ax-063",
       "domain": "도입·실행",
       "title_ko": "의료의 생성형 AI: 실행과학 기반 적용·통합·거버넌스 경로",
       "domain_source": "curated"
@@ -4619,7 +4695,7 @@
         "source": "auto"
       },
       "score": 15.807,
-      "id": "ax-063",
+      "id": "ax-064",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 24점(다음 거버넌스·리스크 3점)",
       "domain_source": "auto"
@@ -4685,7 +4761,7 @@
         "source": "auto"
       },
       "score": 16.323,
-      "id": "ax-064",
+      "id": "ax-065",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 9점(다음 성과·ROI 8점)",
       "domain_source": "auto"
@@ -4714,7 +4790,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 663,
+      "cited_by_count": 664,
       "referenced_works_count": 131,
       "openalex_topics": [
         "Technology Adoption and User Behaviour",
@@ -4756,8 +4832,8 @@
         "domain": "도입·실행",
         "framework_name": "SME AI 도입 TOE 모델(기업규모 조절)"
       },
-      "score": 17.796,
-      "id": "ax-065",
+      "score": 17.799,
+      "id": "ax-066",
       "domain": "도입·실행",
       "title_ko": "중소기업의 AI 도입과 지속가능한 경영성과: TOE 프레임워크 적용",
       "domain_source": "curated"
@@ -4786,7 +4862,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 650,
+      "cited_by_count": 651,
       "referenced_works_count": 86,
       "openalex_topics": [
         "Artificial Intelligence Applications",
@@ -4821,8 +4897,8 @@
         ],
         "source": "auto"
       },
-      "score": 16.648,
-      "id": "ax-066",
+      "score": 16.652,
+      "id": "ax-067",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 38점(다음 진단·준비도 16점)",
       "domain_source": "auto"
@@ -4896,7 +4972,7 @@
         "source": "auto"
       },
       "score": 16.622,
-      "id": "ax-067",
+      "id": "ax-068",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 23점(다음 인적역량·조직설계 10점)",
       "domain_source": "auto"
@@ -4969,7 +5045,7 @@
         "framework_name": "의료 AI 도입 장벽·촉진요인 테마 맵"
       },
       "score": 17.361,
-      "id": "ax-068",
+      "id": "ax-069",
       "domain": "도입·실행",
       "title_ko": "의료 AI 도입의 장벽과 촉진요인: 범위 문헌고찰",
       "domain_source": "curated"
@@ -5044,7 +5120,7 @@
         "source": "auto"
       },
       "score": 16.894,
-      "id": "ax-069",
+      "id": "ax-070",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 38점(다음 거버넌스·리스크 8점)",
       "domain_source": "auto"
@@ -5116,7 +5192,7 @@
         "source": "auto"
       },
       "score": 14.911,
-      "id": "ax-070",
+      "id": "ax-071",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 8점(다음 에이전트·자동화 2점)",
       "domain_source": "auto"
@@ -5187,9 +5263,82 @@
         "source": "auto"
       },
       "score": 14.838,
-      "id": "ax-071",
+      "id": "ax-072",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 성과·ROI 5점) → AX 공통 도입·실행",
+      "domain_source": "auto"
+    },
+    {
+      "openalex_id": "W4411152968",
+      "doi": "10.3390/app15126465",
+      "title": "Artificial Intelligence Adoption in SMEs: Survey Based on TOE–DOI Framework, Primary Methodology and Challenges",
+      "authors": [
+        "Esther Sánchez",
+        "Reyes Calderón",
+        "Francisco Herrera"
+      ],
+      "author_count": 3,
+      "affiliation": [
+        "ESIC University"
+      ],
+      "year": 2025,
+      "publication_date": "2025-06-09",
+      "venue": "Applied Sciences",
+      "publisher": "Multidisciplinary Digital Publishing Institute",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.3390/app15126465",
+      "pdf_url": "https://www.mdpi.com/2076-3417/15/12/6465/pdf?version=1749433706",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 382,
+      "referenced_works_count": 117,
+      "openalex_topics": [
+        "Artificial Intelligence Applications",
+        "Impact of AI and Big Data on Business and Society",
+        "Technology Adoption and User Behaviour"
+      ],
+      "primary_topic": "Artificial Intelligence Applications",
+      "keywords": [
+        "artificial intelligence adoption",
+        "small and medium-sized enterprises",
+        "technology-organization-environment framework",
+        "diffusion of innovations",
+        "responsible AI governance",
+        "generative AI",
+        "large language models",
+        "open-weight large language models"
+      ],
+      "abstract": "Despite the transformative potential of artificial intelligence (AI), small and medium-sized enterprises (SMEs) continue to face significant challenges in its effective adoption. While prior studies have emphasized strategic benefits and readiness models, there remains a lack of operational guidance tailored to SME realities—particularly regarding implementation barriers, resource constraints, and emerging demands for responsible AI use. This study presents an analysis of AI adoption in SMEs by integrating the technology–organization–environment (TOE) framework with selected attributes from the diffusion of innovations (DOI) theory to examine adoption dynamics through a dual structural and perceptual lens. Empirical insights from sectoral and regional contexts are also incorporated. Ten critical challenges are identified and analyzed across the TOE dimensions, ranging from data access and skill shortages to cultural resistance, infrastructure limitations, and weak governance practices. Notably, the framework is expanded to incorporate responsible AI governance and democratized access to generative AI—particularly open-weight large language models (LLMs) such as LLaMA, DeepSeek-R1, Mistral, and FALCON—as emerging technological and ethical imperatives. Each challenge is paired with actionable, context-sensitive solutions. The paper is a structured, literature-based conceptual analysis enriched by empirical case study insights. As a key contribution, it introduces a structured, six-phase roadmap methodology to guide SMEs through AI adoption—offering step-by-step recommendations aligned with technological, organizational, and strategic readiness. While this roadmap is conceptual and has yet to be validated through field data, it sets a foundation for future diagnostic tools and practical assessments. The resulting study bridges theoretical insight and implementation strategy—empowering inclusive, responsible, and scalable AI transformation in SMEs. By offering both analytical clarity and practical relevance, this study contributes to a more grounded understanding of AI integration and calls for policies, ecosystems, and leadership models that support SMEs in adopting AI not merely as a tool, but as a strategic enabler of sustainable and inclusive innovation.",
+      "topics": [
+        "AI transformation enterprise"
+      ],
+      "collected_at": "2026-12-17T09:31:39+09:00",
+      "tags": [
+        "전략",
+        "조직·역량",
+        "프로세스·워크플로",
+        "거버넌스·리스크",
+        "에이전트·자동화"
+      ],
+      "analysis": {
+        "summary": "Despite the transformative potential of artificial intelligence (AI), small and medium-sized enterprises (SMEs) continue to face significant challenges in its effective adoption. While prior studies have emphasized strategic benefits and readiness models, there remains a lack of operational guidance tailored to SME realities—particularly regarding implementation barriers, resource constraints, and emerging demands for responsible AI use. This study presents an analysis of AI adoption in SMEs by integrating the technology–organization–environment (TOE) framework with selected attributes from the diffusion of innovations (DOI) theory to examine adoption dynamics through a dual structural and perceptual lens.",
+        "framework": "As a key contribution, it introduces a structured, six-phase roadmap methodology to guide SMEs through AI adoption—offering step-by-step recommendations aligned with technological, organizational, and strategic readiness. While prior studies have emphasized strategic benefits and readiness models, there remains a lack of operational guidance tailored to SME realities—particularly regarding implementation barriers, resource constraints, and emerging demands for responsible AI use.",
+        "conditions": "Empirical insights from sectoral and regional contexts are also incorporated. Each challenge is paired with actionable, context-sensitive solutions.",
+        "governance": "Notably, the framework is expanded to incorporate responsible AI governance and democratized access to generative AI—particularly open-weight large language models (LLMs) such as LLaMA, DeepSeek-R1, Mistral, and FALCON—as emerging technological and ethical imperatives. Ten critical challenges are identified and analyzed across the TOE dimensions, ranging from data access and skill shortages to cultural resistance, infrastructure limitations, and weak governance practices.",
+        "roi": "(ROI·성과 지표 미검출)",
+        "evidence": [
+          "As a key contribution, it introduces a structured, six-phase roadmap methodology to guide SMEs through AI adoption—offering step-by-step recommendations aligned with technological, organizational, and strategic readiness.",
+          "Notably, the framework is expanded to incorporate responsible AI governance and democratized access to generative AI—particularly open-weight large language models (LLMs) such as LLaMA, DeepSeek-R1, Mistral, and FALCON—as emerging technological and ethical imperatives."
+        ],
+        "source": "auto"
+      },
+      "score": 17.025,
+      "id": "ax-073",
+      "domain": "도입·실행",
+      "domain_basis": "도입·실행 62점(다음 거버넌스·리스크 20점)",
       "domain_source": "auto"
     },
     {
@@ -5252,82 +5401,9 @@
         "source": "auto"
       },
       "score": 14.825,
-      "id": "ax-072",
+      "id": "ax-074",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 성과·ROI 3점) → AX 공통 도입·실행",
-      "domain_source": "auto"
-    },
-    {
-      "openalex_id": "W4411152968",
-      "doi": "10.3390/app15126465",
-      "title": "Artificial Intelligence Adoption in SMEs: Survey Based on TOE–DOI Framework, Primary Methodology and Challenges",
-      "authors": [
-        "Esther Sánchez",
-        "Reyes Calderón",
-        "Francisco Herrera"
-      ],
-      "author_count": 3,
-      "affiliation": [
-        "ESIC University"
-      ],
-      "year": 2025,
-      "publication_date": "2025-06-09",
-      "venue": "Applied Sciences",
-      "publisher": "Multidisciplinary Digital Publishing Institute",
-      "type": "article",
-      "language": "en",
-      "url": "https://doi.org/10.3390/app15126465",
-      "pdf_url": "https://www.mdpi.com/2076-3417/15/12/6465/pdf?version=1749433706",
-      "license": "cc-by",
-      "license_source": "primary_location",
-      "is_oa": true,
-      "oa_status": "gold",
-      "cited_by_count": 380,
-      "referenced_works_count": 117,
-      "openalex_topics": [
-        "Artificial Intelligence Applications",
-        "Impact of AI and Big Data on Business and Society",
-        "Technology Adoption and User Behaviour"
-      ],
-      "primary_topic": "Artificial Intelligence Applications",
-      "keywords": [
-        "artificial intelligence adoption",
-        "small and medium-sized enterprises",
-        "technology-organization-environment framework",
-        "diffusion of innovations",
-        "responsible AI governance",
-        "generative AI",
-        "large language models",
-        "open-weight large language models"
-      ],
-      "abstract": "Despite the transformative potential of artificial intelligence (AI), small and medium-sized enterprises (SMEs) continue to face significant challenges in its effective adoption. While prior studies have emphasized strategic benefits and readiness models, there remains a lack of operational guidance tailored to SME realities—particularly regarding implementation barriers, resource constraints, and emerging demands for responsible AI use. This study presents an analysis of AI adoption in SMEs by integrating the technology–organization–environment (TOE) framework with selected attributes from the diffusion of innovations (DOI) theory to examine adoption dynamics through a dual structural and perceptual lens. Empirical insights from sectoral and regional contexts are also incorporated. Ten critical challenges are identified and analyzed across the TOE dimensions, ranging from data access and skill shortages to cultural resistance, infrastructure limitations, and weak governance practices. Notably, the framework is expanded to incorporate responsible AI governance and democratized access to generative AI—particularly open-weight large language models (LLMs) such as LLaMA, DeepSeek-R1, Mistral, and FALCON—as emerging technological and ethical imperatives. Each challenge is paired with actionable, context-sensitive solutions. The paper is a structured, literature-based conceptual analysis enriched by empirical case study insights. As a key contribution, it introduces a structured, six-phase roadmap methodology to guide SMEs through AI adoption—offering step-by-step recommendations aligned with technological, organizational, and strategic readiness. While this roadmap is conceptual and has yet to be validated through field data, it sets a foundation for future diagnostic tools and practical assessments. The resulting study bridges theoretical insight and implementation strategy—empowering inclusive, responsible, and scalable AI transformation in SMEs. By offering both analytical clarity and practical relevance, this study contributes to a more grounded understanding of AI integration and calls for policies, ecosystems, and leadership models that support SMEs in adopting AI not merely as a tool, but as a strategic enabler of sustainable and inclusive innovation.",
-      "topics": [
-        "AI transformation enterprise"
-      ],
-      "collected_at": "2026-12-17T09:31:39+09:00",
-      "tags": [
-        "전략",
-        "조직·역량",
-        "프로세스·워크플로",
-        "거버넌스·리스크",
-        "에이전트·자동화"
-      ],
-      "analysis": {
-        "summary": "Despite the transformative potential of artificial intelligence (AI), small and medium-sized enterprises (SMEs) continue to face significant challenges in its effective adoption. While prior studies have emphasized strategic benefits and readiness models, there remains a lack of operational guidance tailored to SME realities—particularly regarding implementation barriers, resource constraints, and emerging demands for responsible AI use. This study presents an analysis of AI adoption in SMEs by integrating the technology–organization–environment (TOE) framework with selected attributes from the diffusion of innovations (DOI) theory to examine adoption dynamics through a dual structural and perceptual lens.",
-        "framework": "As a key contribution, it introduces a structured, six-phase roadmap methodology to guide SMEs through AI adoption—offering step-by-step recommendations aligned with technological, organizational, and strategic readiness. While prior studies have emphasized strategic benefits and readiness models, there remains a lack of operational guidance tailored to SME realities—particularly regarding implementation barriers, resource constraints, and emerging demands for responsible AI use.",
-        "conditions": "Empirical insights from sectoral and regional contexts are also incorporated. Each challenge is paired with actionable, context-sensitive solutions.",
-        "governance": "Notably, the framework is expanded to incorporate responsible AI governance and democratized access to generative AI—particularly open-weight large language models (LLMs) such as LLaMA, DeepSeek-R1, Mistral, and FALCON—as emerging technological and ethical imperatives. Ten critical challenges are identified and analyzed across the TOE dimensions, ranging from data access and skill shortages to cultural resistance, infrastructure limitations, and weak governance practices.",
-        "roi": "(ROI·성과 지표 미검출)",
-        "evidence": [
-          "As a key contribution, it introduces a structured, six-phase roadmap methodology to guide SMEs through AI adoption—offering step-by-step recommendations aligned with technological, organizational, and strategic readiness.",
-          "Notably, the framework is expanded to incorporate responsible AI governance and democratized access to generative AI—particularly open-weight large language models (LLMs) such as LLaMA, DeepSeek-R1, Mistral, and FALCON—as emerging technological and ethical imperatives."
-        ],
-        "source": "auto"
-      },
-      "score": 17.013,
-      "id": "ax-073",
-      "domain": "도입·실행",
-      "domain_basis": "도입·실행 62점(다음 거버넌스·리스크 20점)",
       "domain_source": "auto"
     },
     {
@@ -5397,7 +5473,7 @@
         "source": "auto"
       },
       "score": 13.975,
-      "id": "ax-074",
+      "id": "ax-075",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 20점(다음 에이전트·자동화 3점)",
       "domain_source": "auto"
@@ -5470,7 +5546,7 @@
         "source": "auto"
       },
       "score": 14.439,
-      "id": "ax-075",
+      "id": "ax-076",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 38점(다음 전략·리더십 22점)",
       "domain_source": "auto"
@@ -5543,7 +5619,7 @@
         "framework_name": "분리(separation) vs 통합(integration) 조직화 모델"
       },
       "score": 15.363,
-      "id": "ax-076",
+      "id": "ax-077",
       "domain": "도입·실행",
       "title_ko": "공공부문 AI 도입 조직화: 분리와 통합 사이에서",
       "domain_source": "curated"
@@ -5575,7 +5651,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 265,
+      "cited_by_count": 266,
       "referenced_works_count": 88,
       "openalex_topics": [
         "Artificial Intelligence in Education",
@@ -5614,8 +5690,8 @@
         ],
         "source": "auto"
       },
-      "score": 15.05,
-      "id": "ax-077",
+      "score": 15.059,
+      "id": "ax-078",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 인적역량·조직설계 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -5686,7 +5762,7 @@
         "source": "auto"
       },
       "score": 14.5,
-      "id": "ax-078",
+      "id": "ax-079",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 도입·실행 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -5761,7 +5837,7 @@
         "framework_name": "확장 TOE 기반 공급망 AI 도입 프레임워크(동인·장벽·성과)"
       },
       "score": 15.23,
-      "id": "ax-079",
+      "id": "ax-080",
       "domain": "도입·실행",
       "title_ko": "공급망 관리의 AI 도입: 체계적 문헌고찰",
       "domain_source": "curated"
@@ -5832,7 +5908,7 @@
         "source": "auto"
       },
       "score": 12.878,
-      "id": "ax-080",
+      "id": "ax-081",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 에이전트·자동화 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -5905,7 +5981,7 @@
         "source": "auto"
       },
       "score": 13.36,
-      "id": "ax-081",
+      "id": "ax-082",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 10점(다음 에이전트·자동화 5점)",
       "domain_source": "auto"
@@ -5977,7 +6053,7 @@
         "source": "auto"
       },
       "score": 15.173,
-      "id": "ax-082",
+      "id": "ax-083",
       "domain": "도입·실행",
       "domain_basis": "검수 예외 — 고등교육 AI pedagogical 통합 개관",
       "domain_source": "auto"
@@ -6050,7 +6126,7 @@
         "source": "auto"
       },
       "score": 13.523,
-      "id": "ax-083",
+      "id": "ax-084",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 10점(다음 에이전트·자동화 4점)",
       "domain_source": "auto"
@@ -6121,7 +6197,7 @@
         "source": "auto"
       },
       "score": 12.368,
-      "id": "ax-084",
+      "id": "ax-085",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 14점(다음 성과·ROI 5점)",
       "domain_source": "auto"
@@ -6196,9 +6272,84 @@
         "source": "auto"
       },
       "score": 14.512,
-      "id": "ax-085",
+      "id": "ax-086",
       "domain": "도입·실행",
       "domain_basis": "검수 예외 — 리테일 예측분석 활용 리뷰",
+      "domain_source": "auto"
+    },
+    {
+      "openalex_id": "W4401924479",
+      "doi": "10.3390/su16177351",
+      "title": "The Adoption of Digital Technologies by Small and Medium-Sized Enterprises for Sustainability and Value Creation in Pakistan: The Application of a Two-Staged Hybrid SEM-ANN Approach",
+      "authors": [
+        "Raheem Bux Soomro",
+        "Sanam Gul Memon",
+        "Nisar Ahmed Dahri",
+        "Waleed Mugahed Al-Rahmi",
+        "Khalid Aldriwish",
+        "Anas Abdelsatar Mohammad Salameh",
+        "Ahmad Samed Al‐Adwan",
+        "Atif Saleem"
+      ],
+      "author_count": 8,
+      "affiliation": [
+        "Shah Abdul Latif University"
+      ],
+      "year": 2024,
+      "publication_date": "2024-08-26",
+      "venue": "Sustainability",
+      "publisher": "Multidisciplinary Digital Publishing Institute",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.3390/su16177351",
+      "pdf_url": "https://www.mdpi.com/2071-1050/16/17/7351/pdf?version=1724687675",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 165,
+      "referenced_works_count": 164,
+      "openalex_topics": [
+        "Digital Innovation in Industries",
+        "SMEs Development and Digital Marketing",
+        "Digital Transformation in Industry"
+      ],
+      "primary_topic": "Digital Innovation in Industries",
+      "keywords": [
+        "digital technology adoption",
+        "small and medium-sized enterprises",
+        "value creation",
+        "economic value",
+        "social values",
+        "SME performance",
+        "social media applications",
+        "big data analytics"
+      ],
+      "abstract": "Digital technologies have revolutionized the business field, offering significant opportunities for small and medium-sized enterprises (SMEs) to enhance sustainability and value creation. This study investigates the impact of digital technology adoption on economic and social value creation, as well as SME performance. Specifically, it examines how social media applications, big data analytics, IoT applications, blockchain applications, and AI-enabled applications influence economic and social value within SMEs. We employed a hybrid approach integrating Structural Equation Modeling (SEM) and Artificial Neural Network (ANN) techniques using SmartPLs 4.0 Application; this research analyzes these relationships. For our analysis, data were collected from 305 SME managers operating in Upper Sindh, Pakistan, specifically from major cities like Sukkur, Larkana, Shikarpur, Jacobabad, and Khairpur. The findings reveal that social media applications, big data analytics, IoT applications, and blockchain applications significantly contribute to both economic and social value creation for SMEs. Conversely, AI-enabled applications show no significant impact on value creation. Importantly, economic and social value creation positively correlates with enhanced SME performance. This study enriches our understanding of how digital technologies influence SMEs in Pakistan, particularly in enhancing economic and social value creation. Through advanced methodologies and rigorous analysis, it bridges theory with practical applications in SMEs’ digital transformation.",
+      "topics": [
+        "AI transformation enterprise"
+      ],
+      "collected_at": "2026-12-17T09:31:39+09:00",
+      "tags": [
+        "전략",
+        "성과·ROI"
+      ],
+      "analysis": {
+        "summary": "Digital technologies have revolutionized the business field, offering significant opportunities for small and medium-sized enterprises (SMEs) to enhance sustainability and value creation. This study investigates the impact of digital technology adoption on economic and social value creation, as well as SME performance. Specifically, it examines how social media applications, big data analytics, IoT applications, blockchain applications, and AI-enabled applications influence economic and social value within SMEs.",
+        "framework": "We employed a hybrid approach integrating Structural Equation Modeling (SEM) and Artificial Neural Network (ANN) techniques using SmartPLs 4.0 Application; this research analyzes these relationships.",
+        "conditions": "(적용 조건 진술 미검출)",
+        "governance": "(거버넌스 진술 미검출)",
+        "roi": "Importantly, economic and social value creation positively correlates with enhanced SME performance. This study investigates the impact of digital technology adoption on economic and social value creation, as well as SME performance.",
+        "evidence": [
+          "We employed a hybrid approach integrating Structural Equation Modeling (SEM) and Artificial Neural Network (ANN) techniques using SmartPLs 4.0 Application; this research analyzes these relationships.",
+          "Importantly, economic and social value creation positively correlates with enhanced SME performance."
+        ],
+        "source": "auto"
+      },
+      "score": 14.469,
+      "id": "ax-087",
+      "domain": "도입·실행",
+      "domain_basis": "도입·실행 41점(다음 성과·ROI 16점)",
       "domain_source": "auto"
     },
     {
@@ -6261,84 +6412,9 @@
         "source": "auto"
       },
       "score": 13.369,
-      "id": "ax-086",
+      "id": "ax-088",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 에이전트·자동화 0점) → AX 공통 도입·실행",
-      "domain_source": "auto"
-    },
-    {
-      "openalex_id": "W4401924479",
-      "doi": "10.3390/su16177351",
-      "title": "The Adoption of Digital Technologies by Small and Medium-Sized Enterprises for Sustainability and Value Creation in Pakistan: The Application of a Two-Staged Hybrid SEM-ANN Approach",
-      "authors": [
-        "Raheem Bux Soomro",
-        "Sanam Gul Memon",
-        "Nisar Ahmed Dahri",
-        "Waleed Mugahed Al-Rahmi",
-        "Khalid Aldriwish",
-        "Anas Abdelsatar Mohammad Salameh",
-        "Ahmad Samed Al‐Adwan",
-        "Atif Saleem"
-      ],
-      "author_count": 8,
-      "affiliation": [
-        "Shah Abdul Latif University"
-      ],
-      "year": 2024,
-      "publication_date": "2024-08-26",
-      "venue": "Sustainability",
-      "publisher": "Multidisciplinary Digital Publishing Institute",
-      "type": "article",
-      "language": "en",
-      "url": "https://doi.org/10.3390/su16177351",
-      "pdf_url": "https://www.mdpi.com/2071-1050/16/17/7351/pdf?version=1724687675",
-      "license": "cc-by",
-      "license_source": "primary_location",
-      "is_oa": true,
-      "oa_status": "gold",
-      "cited_by_count": 164,
-      "referenced_works_count": 164,
-      "openalex_topics": [
-        "Digital Innovation in Industries",
-        "SMEs Development and Digital Marketing",
-        "Digital Transformation in Industry"
-      ],
-      "primary_topic": "Digital Innovation in Industries",
-      "keywords": [
-        "digital technology adoption",
-        "small and medium-sized enterprises",
-        "value creation",
-        "economic value",
-        "social values",
-        "SME performance",
-        "social media applications",
-        "big data analytics"
-      ],
-      "abstract": "Digital technologies have revolutionized the business field, offering significant opportunities for small and medium-sized enterprises (SMEs) to enhance sustainability and value creation. This study investigates the impact of digital technology adoption on economic and social value creation, as well as SME performance. Specifically, it examines how social media applications, big data analytics, IoT applications, blockchain applications, and AI-enabled applications influence economic and social value within SMEs. We employed a hybrid approach integrating Structural Equation Modeling (SEM) and Artificial Neural Network (ANN) techniques using SmartPLs 4.0 Application; this research analyzes these relationships. For our analysis, data were collected from 305 SME managers operating in Upper Sindh, Pakistan, specifically from major cities like Sukkur, Larkana, Shikarpur, Jacobabad, and Khairpur. The findings reveal that social media applications, big data analytics, IoT applications, and blockchain applications significantly contribute to both economic and social value creation for SMEs. Conversely, AI-enabled applications show no significant impact on value creation. Importantly, economic and social value creation positively correlates with enhanced SME performance. This study enriches our understanding of how digital technologies influence SMEs in Pakistan, particularly in enhancing economic and social value creation. Through advanced methodologies and rigorous analysis, it bridges theory with practical applications in SMEs’ digital transformation.",
-      "topics": [
-        "AI transformation enterprise"
-      ],
-      "collected_at": "2026-12-17T09:31:39+09:00",
-      "tags": [
-        "전략",
-        "성과·ROI"
-      ],
-      "analysis": {
-        "summary": "Digital technologies have revolutionized the business field, offering significant opportunities for small and medium-sized enterprises (SMEs) to enhance sustainability and value creation. This study investigates the impact of digital technology adoption on economic and social value creation, as well as SME performance. Specifically, it examines how social media applications, big data analytics, IoT applications, blockchain applications, and AI-enabled applications influence economic and social value within SMEs.",
-        "framework": "We employed a hybrid approach integrating Structural Equation Modeling (SEM) and Artificial Neural Network (ANN) techniques using SmartPLs 4.0 Application; this research analyzes these relationships.",
-        "conditions": "(적용 조건 진술 미검출)",
-        "governance": "(거버넌스 진술 미검출)",
-        "roi": "Importantly, economic and social value creation positively correlates with enhanced SME performance. This study investigates the impact of digital technology adoption on economic and social value creation, as well as SME performance.",
-        "evidence": [
-          "We employed a hybrid approach integrating Structural Equation Modeling (SEM) and Artificial Neural Network (ANN) techniques using SmartPLs 4.0 Application; this research analyzes these relationships.",
-          "Importantly, economic and social value creation positively correlates with enhanced SME performance."
-        ],
-        "source": "auto"
-      },
-      "score": 14.454,
-      "id": "ax-087",
-      "domain": "도입·실행",
-      "domain_basis": "도입·실행 41점(다음 성과·ROI 16점)",
       "domain_source": "auto"
     },
     {
@@ -6411,7 +6487,7 @@
         "source": "auto"
       },
       "score": 13.235,
-      "id": "ax-088",
+      "id": "ax-089",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 28점(다음 에이전트·자동화 6점)",
       "domain_source": "auto"
@@ -6488,7 +6564,7 @@
         "source": "auto"
       },
       "score": 13.754,
-      "id": "ax-089",
+      "id": "ax-090",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 에이전트·자동화 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -6566,7 +6642,7 @@
         "framework_name": "UK 공공서비스 전문가 설문(교육·보건·복지·응급)"
       },
       "score": 14.823,
-      "id": "ax-090",
+      "id": "ax-091",
       "domain": "도입·실행",
       "title_ko": "생성형 AI는 이미 공공부문에 광범위하다: 영국 공공부문 설문",
       "domain_source": "curated"
@@ -6639,7 +6715,7 @@
         "source": "auto"
       },
       "score": 14.678,
-      "id": "ax-091",
+      "id": "ax-092",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 26점(다음 에이전트·자동화 18점)",
       "domain_source": "auto"
@@ -6672,7 +6748,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 133,
+      "cited_by_count": 134,
       "referenced_works_count": 65,
       "openalex_topics": [
         "Intelligent Tutoring Systems and Adaptive Learning",
@@ -6710,8 +6786,8 @@
         ],
         "source": "auto"
       },
-      "score": 13.955,
-      "id": "ax-092",
+      "score": 13.973,
+      "id": "ax-093",
       "domain": "도입·실행",
       "domain_basis": "어구 적중 약함(최고 인적역량·조직설계 5점) → AX 공통 도입·실행",
       "domain_source": "auto"
@@ -6788,10 +6864,83 @@
         "source": "auto"
       },
       "score": 13.919,
-      "id": "ax-093",
+      "id": "ax-094",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 18점(다음 성과·ROI 11점)",
       "domain_source": "auto"
+    },
+    {
+      "openalex_id": "W2978504473",
+      "doi": "10.17270/j.log.2019.354",
+      "title": "Striving for excellence in AI implementation: AI Maturity Model framework and preliminary research results",
+      "authors": [
+        "Anna Paula Tanajura Ellefsen",
+        "Joanna Oleśków-Szłapka",
+        "Grzegorz Pawłowski",
+        "Adrianna Toboła"
+      ],
+      "author_count": 4,
+      "affiliation": [
+        "Telenor (Norway)"
+      ],
+      "year": 2019,
+      "publication_date": "2019-07-01",
+      "venue": "Logforum",
+      "publisher": "Poznan School of Logistics",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.17270/j.log.2019.354",
+      "pdf_url": "",
+      "license": "cc-by-nc",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "diamond",
+      "cited_by_count": 113,
+      "referenced_works_count": 22,
+      "openalex_topics": [
+        "Impact of AI and Big Data on Business and Society",
+        "Digital Transformation in Industry",
+        "Artificial Intelligence Applications"
+      ],
+      "primary_topic": "Impact of AI and Big Data on Business and Society",
+      "keywords": [
+        "Logistics 4.0",
+        "Industry 4.0",
+        "warehousing",
+        "manufacturing industry",
+        "AI readiness",
+        "big data tools",
+        "optimization problems",
+        "small and medium-sized enterprises"
+      ],
+      "abstract": "Background: In hereby article authors try to summarize how AI can be use by companies within production and warehousing. On the basis of previously developed Logistics 4.0 maturity model authors also propose Artificial intelligence maturity levels and on its basis a survey has been conducted in selected Polish and Norwegian companies and actual AI state of development and maturity levels has been recognized. However authors present preliminary stage of research as a multi case study which will be further developed and extended in order to identify branches and areas with a hugest potential to enhance AI utilization. Furthermore paper presents potential directions of Artificial intelligence implementation as well as tools that can be useful to deal with big data and optimization problems predicted not only for big companies but also SMEs. Authors propose term Artificial Intelligence 4.0 to point out the actual trends in the scope of Industry 4.0 and Logistics 4.0 and revolution with respect to AI. Without doubt AI is a big challenge for manufacturing companies as well as Transport and Logistics Industry and its application should be increased and extended in solving practical problems. Methods: Methodology applied by authors of hereby paper can be divided on following stages: literature analysis, enlargement of AI maturity model, development of a questionnaire, multi-case studies in Norway and Poland. Results: The literature search showed a cognitive gap due to fact there is a little of literature dealing with problem of Artificial intelligence maturity models as well as Logistics 4.0 and Artificial Intelligence. Artificial intelligence maturity levels can be combined with Logistics 4.0 maturity models thus relations between actual level of logistics maturity and AI readiness in companies will be recognized. Due to such analysis it will be possible to develop complex roadmap with the organization’s strategic guidelines how to deal with Logistics 4.0 and AI. All the companies investigated in this preliminary study could be classified as AI Novices: Companies that have not taken proactive steps on the AI journey and are at best in assessment mode. Even the bigger companies with more automated solutions cannot visualize the benefits AI can bring. Conclusions: Authors see potential to apply aforementioned model to investigate AI maturity levels in logistics companies and combine obtained results with previously developed Logistics 4.0 maturity model. Authors propose to introduce term Artificial Intelligence 4.0 to emphasize the importance of artificial intell",
+      "topics": [
+        "AI readiness maturity model organization"
+      ],
+      "collected_at": "2026-12-18T09:33:48+09:00",
+      "tags": [
+        "전략",
+        "조직·역량",
+        "성과·ROI",
+        "산업 사례"
+      ],
+      "analysis": {
+        "summary": "Background: In hereby article authors try to summarize how AI can be use by companies within production and warehousing. On the basis of previously developed Logistics 4.0 maturity model authors also propose Artificial intelligence maturity levels and on its basis a survey has been conducted in selected Polish and Norwegian companies and actual AI state of development and maturity levels has been recognized. However authors present preliminary stage of research as a multi case study which will be further developed and extended in order to identify branches and areas with a hugest potential to enhance AI utilization.",
+        "framework": "Artificial intelligence maturity levels can be combined with Logistics 4.0 maturity models thus relations between actual level of logistics maturity and AI readiness in companies will be recognized. Methods: Methodology applied by authors of hereby paper can be divided on following stages: literature analysis, enlargement of AI maturity model, development of a questionnaire, multi-case studies in Norway and Poland.",
+        "conditions": "Authors propose term Artificial Intelligence 4.0 to point out the actual trends in the scope of Industry 4.0 and Logistics 4.0 and revolution with respect to AI. Without doubt AI is a big challenge for manufacturing companies as well as Transport and Logistics Industry and its application should be increased and extended in solving practical problems.",
+        "governance": "(거버넌스 진술 미검출)",
+        "roi": "Background: In hereby article authors try to summarize how AI can be use by companies within production and warehousing.",
+        "evidence": [
+          "Artificial intelligence maturity levels can be combined with Logistics 4.0 maturity models thus relations between actual level of logistics maturity and AI readiness in companies will be recognized.",
+          "Background: In hereby article authors try to summarize how AI can be use by companies within production and warehousing."
+        ],
+        "source": "auto"
+      },
+      "domain": "도입·실행",
+      "domain_basis": "도입·실행 26점(다음 진단·준비도 20점)",
+      "domain_source": "auto",
+      "score": 11.367,
+      "id": "ax-095"
     },
     {
       "openalex_id": "W4401267249",
@@ -6817,7 +6966,7 @@
       "license_source": "",
       "is_oa": false,
       "oa_status": "closed",
-      "cited_by_count": 103,
+      "cited_by_count": 104,
       "referenced_works_count": 191,
       "openalex_topics": [
         "Big Data and Business Intelligence",
@@ -6859,8 +7008,8 @@
         ],
         "source": "auto"
       },
-      "score": 13.347,
-      "id": "ax-094",
+      "score": 13.37,
+      "id": "ax-096",
       "domain": "도입·실행",
       "domain_basis": "검수 예외 — 빅데이터·AI 공급망 전환 적용",
       "domain_source": "auto"
@@ -6935,7 +7084,7 @@
         "source": "auto"
       },
       "score": 13.754,
-      "id": "ax-095",
+      "id": "ax-097",
       "domain": "도입·실행",
       "domain_basis": "도입·실행 48점(다음 전략·리더십 19점)",
       "domain_source": "auto"
@@ -7011,7 +7160,7 @@
       },
       "_s2_abstract": "",
       "score": 13.523,
-      "id": "ax-096",
+      "id": "ax-098",
       "domain": "도입·실행",
       "title_ko": "공공행정의 AI 도입: 공공부문 관리자와 비관리직 직원의 관점",
       "domain_source": "curated"
@@ -7042,7 +7191,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 54,
+      "cited_by_count": 55,
       "referenced_works_count": 73,
       "openalex_topics": [
         "Artificial Intelligence Applications",
@@ -7085,11 +7234,83 @@
         "domain": "도입·실행",
         "framework_name": "지식근로자 LLM 활용 2차 설문(단기·1년 후 종단)"
       },
-      "score": 12.368,
-      "id": "ax-097",
+      "score": 12.411,
+      "id": "ax-099",
       "domain": "도입·실행",
       "title_ko": "지식노동을 위한 대규모 언어모델의 현재와 미래 활용",
       "domain_source": "curated"
+    },
+    {
+      "openalex_id": "W4411173279",
+      "doi": "10.1109/iccit64611.2024.11021996",
+      "title": "Quantifying the Effects of AI-Driven Inventory Management on Operational Efficiency in Online Retail",
+      "authors": [
+        "Tahsina Khan",
+        "Md Mehedi Hasan Emon",
+        "Avishek Nath"
+      ],
+      "author_count": 3,
+      "affiliation": [
+        "Bangladesh University of Professionals"
+      ],
+      "year": 2024,
+      "publication_date": "2024-12-20",
+      "venue": "International Conference on Computer and Information Technology (ICCIT)",
+      "publisher": "Institute of Electrical and Electronics Engineers",
+      "type": "conference-paper",
+      "language": "en",
+      "url": "https://doi.org/10.1109/iccit64611.2024.11021996",
+      "pdf_url": "",
+      "license": "",
+      "license_source": "",
+      "is_oa": false,
+      "oa_status": "closed",
+      "cited_by_count": 53,
+      "referenced_works_count": 23,
+      "openalex_topics": [
+        "Impact of AI and Big Data on Business and Society",
+        "Big Data and Business Intelligence",
+        "Supply Chain and Inventory Management"
+      ],
+      "primary_topic": "Impact of AI and Big Data on Business and Society",
+      "keywords": [
+        "artificial intelligence adoption",
+        "inventory management",
+        "operational efficiency",
+        "online retail",
+        "organizational readiness",
+        "top management support",
+        "competitive pressure",
+        "Bangladesh"
+      ],
+      "abstract": "This study aims to investigate the impact of various factors, including AI System Maturity, Data Integration Capabilities, Organizational Readiness, Top Management Support, Competitive Pressure, and Supplier Technological Sophistication, on Operational Efficiency in organizations adopting artificial intelligence. A quantitative research approach was employed, utilizing a structured questionnaire distributed to 300 respondents across various industries in Bangladesh, achieving a final sample size of 190. The data were analyzed using SmartPLS software to evaluate the measurement and structural models. The findings revealed that AI System Maturity and Data Integration Capabilities significantly enhance Operational Efficiency. Additionally, Top Management Support, Competitive Pressure, and Supplier Technological Sophistication also contributed positively, while Organizational Readiness did not show a significant relationship. Organizations seeking to improve their operational efficiency should prioritize developing their AI systems and data integration capabilities, alongside fostering top management support and addressing competitive pressures. By enhancing operational efficiency, organizations can potentially improve service delivery and innovation, positively impacting society. This research contributes to the literature on AI adoption by highlighting key determinants of operational efficiency, providing valuable insights for both academics and practitioners. The study's limitations include the reliance on self-reported data, which may introduce bias, and the focus on a single country context, limiting generalizability. Future studies could explore different industry contexts and incorporate longitudinal data for a comprehensive understanding of AI's long-term impacts.",
+      "topics": [
+        "AI readiness maturity model organization"
+      ],
+      "collected_at": "2026-12-18T09:33:48+09:00",
+      "tags": [
+        "조직·역량",
+        "프로세스·워크플로",
+        "산업 사례"
+      ],
+      "analysis": {
+        "summary": "This study aims to investigate the impact of various factors, including AI System Maturity, Data Integration Capabilities, Organizational Readiness, Top Management Support, Competitive Pressure, and Supplier Technological Sophistication, on Operational Efficiency in organizations adopting artificial intelligence. A quantitative research approach was employed, utilizing a structured questionnaire distributed to 300 respondents across various industries in Bangladesh, achieving a final sample size of 190. The data were analyzed using SmartPLS software to evaluate the measurement and structural models.",
+        "framework": "This study aims to investigate the impact of various factors, including AI System Maturity, Data Integration Capabilities, Organizational Readiness, Top Management Support, Competitive Pressure, and Supplier Technological Sophistication, on Operational Efficiency in organizations adopting artificial intelligence. The findings revealed that AI System Maturity and Data Integration Capabilities significantly enhance Operational Efficiency.",
+        "conditions": "Future studies could explore different industry contexts and incorporate longitudinal data for a comprehensive understanding of AI's long-term impacts. The study's limitations include the reliance on self-reported data, which may introduce bias, and the focus on a single country context, limiting generalizability.",
+        "governance": "The study's limitations include the reliance on self-reported data, which may introduce bias, and the focus on a single country context, limiting generalizability.",
+        "roi": "The findings revealed that AI System Maturity and Data Integration Capabilities significantly enhance Operational Efficiency. By enhancing operational efficiency, organizations can potentially improve service delivery and innovation, positively impacting society.",
+        "evidence": [
+          "This study aims to investigate the impact of various factors, including AI System Maturity, Data Integration Capabilities, Organizational Readiness, Top Management Support, Competitive Pressure, and Supplier Technological Sophistication, on Operational Efficiency in organizations adopting artificial intelligence.",
+          "The findings revealed that AI System Maturity and Data Integration Capabilities significantly enhance Operational Efficiency.",
+          "The study's limitations include the reliance on self-reported data, which may introduce bias, and the focus on a single country context, limiting generalizability."
+        ],
+        "source": "auto"
+      },
+      "domain": "도입·실행",
+      "domain_basis": "도입·실행 14점(다음 성과·ROI 11점)",
+      "domain_source": "auto",
+      "score": 11.774,
+      "id": "ax-100"
     },
     {
       "openalex_id": "W4406090082",
@@ -7159,10 +7380,86 @@
         "source": "auto"
       },
       "score": 12.233,
-      "id": "ax-098",
+      "id": "ax-101",
       "domain": "도입·실행",
       "domain_basis": "검수 예외 — 연구·동료심사 GenAI 도구 통합 분석",
       "domain_source": "auto"
+    },
+    {
+      "openalex_id": "W4409406135",
+      "doi": "10.63125/3jdpkd14",
+      "title": "AI-DRIVEN AGGREGATE PLANNING FOR SUSTAINABLE SUPPLY CHAINS: A SYSTEMATIC LITERATURE REVIEW OF MODELS, APPLICATIONS, AND INDUSTRY IMPACTS",
+      "authors": [
+        "Md Shahadat Hossain",
+        "Mohammad Shahadat Hossain Sikdar",
+        "Adar Chowdhury",
+        "Sharif Md Yousuf Bhuiyan",
+        "Saleh Mohammad Mobin"
+      ],
+      "author_count": 5,
+      "affiliation": [
+        "Lamar University"
+      ],
+      "year": 2025,
+      "publication_date": "2025-02-03",
+      "venue": "American Journal of Advanced Technology and Engineering Solutions",
+      "publisher": "American Scholarly Publishing Group Inc",
+      "type": "review",
+      "language": "en",
+      "url": "https://doi.org/10.63125/3jdpkd14",
+      "pdf_url": "https://ajates-scholarly.com/index.php/ajates/article/download/21/16",
+      "license": "",
+      "license_source": "",
+      "is_oa": true,
+      "oa_status": "bronze",
+      "cited_by_count": 40,
+      "referenced_works_count": 221,
+      "openalex_topics": [
+        "Impact of AI and Big Data on Business and Society",
+        "Supply Chain and Inventory Management",
+        "Big Data and Business Intelligence"
+      ],
+      "primary_topic": "Impact of AI and Big Data on Business and Society",
+      "keywords": [
+        "supply chain sustainability",
+        "demand forecasting",
+        "inventory management",
+        "production scheduling",
+        "resource allocation",
+        "AI adoption barriers",
+        "organizational readiness",
+        "interpretability"
+      ],
+      "abstract": "This study explores the integration of Artificial Intelligence (AI) in aggregate planning across diverse industrial sectors, with a particular focus on identifying cross-sectoral trends, implementation challenges, and performance outcomes. Drawing upon an in-depth comparative analysis of eight real-world case studies, this research investigates how AI-driven tools such as machine learning, deep learning, reinforcement learning, fuzzy logic, and heuristic optimization are transforming demand forecasting, inventory management, production scheduling, and resource allocation in sectors including manufacturing, retail, automotive, pharmaceutical, and food industries. The study reveals that while AI enhances forecast accuracy, operational agility, and strategic decision-making, its effectiveness is often mediated by organizational readiness, regulatory environments, and the maturity of digital infrastructure. Resistance to adoption, lack of interpretability, and fragmented data systems were noted as common barriers. In contrast, firms with integrated data ecosystems, leadership support, and workforce upskilling strategies demonstrated greater success in embedding AI into their planning processes. The findings highlight the sector-specific nuances of AI implementation and underline the urgent need for a standardized cross-industry framework to guide the scalable and ethical adoption of AI in aggregate planning. This research contributes valuable insights to both academia and industry by bridging theoretical models with practical applications and by emphasizing the human, technological, and strategic factors critical to unlocking AI’s full potential in supply chain and operations management.",
+      "topics": [
+        "AI readiness maturity model organization"
+      ],
+      "collected_at": "2026-12-18T09:33:48+09:00",
+      "tags": [
+        "전략",
+        "조직·역량",
+        "프로세스·워크플로",
+        "거버넌스·리스크",
+        "성과·ROI"
+      ],
+      "analysis": {
+        "summary": "This study explores the integration of Artificial Intelligence (AI) in aggregate planning across diverse industrial sectors, with a particular focus on identifying cross-sectoral trends, implementation challenges, and performance outcomes. Drawing upon an in-depth comparative analysis of eight real-world case studies, this research investigates how AI-driven tools such as machine learning, deep learning, reinforcement learning, fuzzy logic, and heuristic optimization are transforming demand forecasting, inventory management, production scheduling, and resource allocation in sectors including manufacturing, retail, automotive, pharmaceutical, and food industries. The study reveals that while AI enhances forecast accuracy, operational agility, and strategic decision-making, its effectiveness is often mediated by organizational readiness, regulatory environments, and the maturity of digital",
+        "framework": "The study reveals that while AI enhances forecast accuracy, operational agility, and strategic decision-making, its effectiveness is often mediated by organizational readiness, regulatory environments, and the maturity of digital infrastructure. The findings highlight the sector-specific nuances of AI implementation and underline the urgent need for a standardized cross-industry framework to guide the scalable and ethical adoption of AI in aggregate planning.",
+        "conditions": "The findings highlight the sector-specific nuances of AI implementation and underline the urgent need for a standardized cross-industry framework to guide the scalable and ethical adoption of AI in aggregate planning. This study explores the integration of Artificial Intelligence (AI) in aggregate planning across diverse industrial sectors, with a particular focus on identifying cross-sectoral trends, implementation challenges, and performance outcomes.",
+        "governance": "The findings highlight the sector-specific nuances of AI implementation and underline the urgent need for a standardized cross-industry framework to guide the scalable and ethical adoption of AI in aggregate planning. The study reveals that while AI enhances forecast accuracy, operational agility, and strategic decision-making, its effectiveness is often mediated by organizational readiness, regulatory environments, and the maturity of digital infrastructure.",
+        "roi": "This study explores the integration of Artificial Intelligence (AI) in aggregate planning across diverse industrial sectors, with a particular focus on identifying cross-sectoral trends, implementation challenges, and performance outcomes. Drawing upon an in-depth comparative analysis of eight real-world case studies, this research investigates how AI-driven tools such as machine learning, deep learning, reinforcement learning, fuzzy logic, and heuristic optimization are transforming demand forecasting, inventory management, production scheduling, and resource allocation in sectors including manufacturing, retail, automotive, pharmaceutical, and food industries.",
+        "evidence": [
+          "The study reveals that while AI enhances forecast accuracy, operational agility, and strategic decision-making, its effectiveness is often mediated by organizational readiness, regulatory environments, and the maturity of digital infrastructure.",
+          "This study explores the integration of Artificial Intelligence (AI) in aggregate planning across diverse industrial sectors, with a particular focus on identifying cross-sectoral trends, implementation challenges, and performance outcomes.",
+          "The findings highlight the sector-specific nuances of AI implementation and underline the urgent need for a standardized cross-industry framework to guide the scalable and ethical adoption of AI in aggregate planning."
+        ],
+        "source": "auto"
+      },
+      "domain": "도입·실행",
+      "domain_basis": "도입·실행 24점(다음 진단·준비도 10점)",
+      "domain_source": "auto",
+      "score": 11.663,
+      "id": "ax-102"
     },
     {
       "openalex_id": "W4384154918",
@@ -7234,7 +7531,7 @@
         "framework_name": "중급 전문직 글쓰기 과제 사전등록 RCT(시간·품질·격차 3지표)"
       },
       "score": 21.775,
-      "id": "ax-099",
+      "id": "ax-103",
       "domain": "성과·ROI",
       "title_ko": "생성형 AI의 생산성 효과 실험 증거: ChatGPT 글쓰기 실험",
       "domain_source": "curated"
@@ -7310,7 +7607,7 @@
         "framework_name": "단계적 도입 준실험 프레임(생산성·품질·학습 3축)"
       },
       "score": 21.988,
-      "id": "ax-100",
+      "id": "ax-104",
       "domain": "성과·ROI",
       "title_ko": "업무 현장의 생성형 AI: 고객지원 상담사 5,172명 실증",
       "domain_source": "curated"
@@ -7385,9 +7682,77 @@
       },
       "_s2_abstract": "Research is needed to estimate how jobs may be affected We propose a framework for evaluating the potential impacts of large-language models (LLMs) and associated technologies on work by considering their relevance to the tasks workers perform in their jobs. By applying this framework (with both humans and using an LLM), we estimate that roughly 1.8% of jobs could have over half their tasks affected by LLMs with simple interfaces and general training. When accounting for current and likely future software developments that complement LLM capabilities, this share jumps to just over 46% of jobs. The collective attributes of LLMs such as generative pretrained transformers (GPTs) strongly suggest that they possess key characteristics of other “GPTs,” general-purpose technologies (1, 2). Our research highlights the need for robust societal evaluations and policy measures to address potential effects of LLMs and complementary technologies on labor markets.",
       "score": 21.262,
-      "id": "ax-101",
+      "id": "ax-105",
       "domain": "성과·ROI",
       "title_ko": "GPT는 GPT다: 대규모 언어모델의 노동시장 영향 잠재력",
+      "domain_source": "curated"
+    },
+    {
+      "openalex_id": "W3195625625",
+      "doi": "10.1007/s10796-021-10186-w",
+      "title": "Artificial Intelligence and Business Value: a Literature Review",
+      "authors": [
+        "Ida Merete Enholm",
+        "Emmanouil Papagiannidis",
+        "Patrick Mikalef",
+        "John Krogstie"
+      ],
+      "author_count": 4,
+      "affiliation": [
+        "Norwegian University of Science and Technology"
+      ],
+      "year": 2021,
+      "publication_date": "2021-08-25",
+      "venue": "Information Systems Frontiers",
+      "publisher": "Springer Science+Business Media",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1007/s10796-021-10186-w",
+      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s10796-021-10186-w.pdf",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 2012,
+      "referenced_works_count": 95,
+      "openalex_topics": [
+        "Impact of AI and Big Data on Business and Society",
+        "Artificial Intelligence Applications",
+        "Information Technology Governance and Strategy"
+      ],
+      "primary_topic": "Impact of AI and Big Data on Business and Society",
+      "keywords": [
+        "artificial intelligence",
+        "business value",
+        "artificial intelligence adoption"
+      ],
+      "abstract": "Artificial Intelligence (AI) are a wide-ranging set of technologies that promise several advantages for organizations in terms off added business value. Over the past few years, organizations are increasingly turning to AI in order to gain business value following a deluge of data and a strong increase in computational capacity. Nevertheless, organizations are still struggling to adopt and leverage AI in their operations. The lack of a coherent understanding of how AI technologies create business value, and what type of business value is expected, therefore necessitates a holistic understanding. This study provides a systematic literature review that attempts to explain how organizations can leverage AI technologies in their operations and elucidate the value-generating mechanisms. Our analysis synthesizes the current literature and highlights: (1) the key enablers and inhibitors of AI adoption and use; (2) the typologies of AI use in the organizational setting; and (3) the first- and second-order effects of AI. The paper concludes with an identification of the gaps in the literature and develops a research agenda that identifies areas that need to be addressed by future studies.",
+      "topics": [
+        "organizational AI adoption"
+      ],
+      "collected_at": "2026-12-16T15:28:33+09:00",
+      "tags": [
+        "성과·ROI",
+        "프로세스·워크플로"
+      ],
+      "analysis": {
+        "summary": "AI가 조직에서 어떤 경로로 가치를 만드는지 문헌을 체계적으로 정리한다. 도입 촉진·저해 요인, 조직 내 AI 활용 유형(typology), 1차·2차 효과를 구분해 '무엇을 성과로 볼 것인가'의 기준을 제공한다.",
+        "framework": "① 실현 요인/저해 요인 → ② AI 활용 유형 → ③ 1차 효과(운영·프로세스) + 2차 효과(경쟁·혁신·생태계).",
+        "conditions": "AI 투자 성과를 이야기하기 전에 조직의 데이터·컴퓨팅 역량과 활용 유형을 먼저 규정해야 한다는 전제를 준다. 문헌 리뷰 기반이라 특정 기업의 수치는 아니다.",
+        "governance": "거버넌스 자체보다 '가치 실현의 이해 부족'이 도입 실패의 원인이라고 지적한다. 성과 측정 체계를 먼저 합의하라는 함의.",
+        "roi": "1차 효과와 2차 효과를 분리해 측정하라고 권고한다. 운영 효율만으로는 2차 효과(혁신·경쟁력)를 놓친다.",
+        "evidence": [
+          "the key enablers and inhibitors of AI adoption and use",
+          "the first- and second-order effects of AI"
+        ],
+        "source": "curated",
+        "domain": "성과·ROI",
+        "framework_name": "AI 비즈니스 가치 생성 메커니즘(3층)"
+      },
+      "score": 18.808,
+      "id": "ax-106",
+      "domain": "성과·ROI",
+      "title_ko": "인공지능과 비즈니스 가치: 문헌고찰",
       "domain_source": "curated"
     },
     {
@@ -7461,77 +7826,9 @@
         "framework_name": "이력서 기반 기업 AI 투자 측정 → 성장·혁신 경로"
       },
       "score": 19.897,
-      "id": "ax-102",
+      "id": "ax-107",
       "domain": "성과·ROI",
       "title_ko": "인공지능, 기업 성장, 제품 혁신",
-      "domain_source": "curated"
-    },
-    {
-      "openalex_id": "W3195625625",
-      "doi": "10.1007/s10796-021-10186-w",
-      "title": "Artificial Intelligence and Business Value: a Literature Review",
-      "authors": [
-        "Ida Merete Enholm",
-        "Emmanouil Papagiannidis",
-        "Patrick Mikalef",
-        "John Krogstie"
-      ],
-      "author_count": 4,
-      "affiliation": [
-        "Norwegian University of Science and Technology"
-      ],
-      "year": 2021,
-      "publication_date": "2021-08-25",
-      "venue": "Information Systems Frontiers",
-      "publisher": "Springer Science+Business Media",
-      "type": "article",
-      "language": "en",
-      "url": "https://doi.org/10.1007/s10796-021-10186-w",
-      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s10796-021-10186-w.pdf",
-      "license": "cc-by",
-      "license_source": "primary_location",
-      "is_oa": true,
-      "oa_status": "hybrid",
-      "cited_by_count": 2002,
-      "referenced_works_count": 95,
-      "openalex_topics": [
-        "Impact of AI and Big Data on Business and Society",
-        "Artificial Intelligence Applications",
-        "Information Technology Governance and Strategy"
-      ],
-      "primary_topic": "Impact of AI and Big Data on Business and Society",
-      "keywords": [
-        "artificial intelligence",
-        "business value",
-        "artificial intelligence adoption"
-      ],
-      "abstract": "Artificial Intelligence (AI) are a wide-ranging set of technologies that promise several advantages for organizations in terms off added business value. Over the past few years, organizations are increasingly turning to AI in order to gain business value following a deluge of data and a strong increase in computational capacity. Nevertheless, organizations are still struggling to adopt and leverage AI in their operations. The lack of a coherent understanding of how AI technologies create business value, and what type of business value is expected, therefore necessitates a holistic understanding. This study provides a systematic literature review that attempts to explain how organizations can leverage AI technologies in their operations and elucidate the value-generating mechanisms. Our analysis synthesizes the current literature and highlights: (1) the key enablers and inhibitors of AI adoption and use; (2) the typologies of AI use in the organizational setting; and (3) the first- and second-order effects of AI. The paper concludes with an identification of the gaps in the literature and develops a research agenda that identifies areas that need to be addressed by future studies.",
-      "topics": [
-        "organizational AI adoption"
-      ],
-      "collected_at": "2026-12-16T15:28:33+09:00",
-      "tags": [
-        "성과·ROI",
-        "프로세스·워크플로"
-      ],
-      "analysis": {
-        "summary": "AI가 조직에서 어떤 경로로 가치를 만드는지 문헌을 체계적으로 정리한다. 도입 촉진·저해 요인, 조직 내 AI 활용 유형(typology), 1차·2차 효과를 구분해 '무엇을 성과로 볼 것인가'의 기준을 제공한다.",
-        "framework": "① 실현 요인/저해 요인 → ② AI 활용 유형 → ③ 1차 효과(운영·프로세스) + 2차 효과(경쟁·혁신·생태계).",
-        "conditions": "AI 투자 성과를 이야기하기 전에 조직의 데이터·컴퓨팅 역량과 활용 유형을 먼저 규정해야 한다는 전제를 준다. 문헌 리뷰 기반이라 특정 기업의 수치는 아니다.",
-        "governance": "거버넌스 자체보다 '가치 실현의 이해 부족'이 도입 실패의 원인이라고 지적한다. 성과 측정 체계를 먼저 합의하라는 함의.",
-        "roi": "1차 효과와 2차 효과를 분리해 측정하라고 권고한다. 운영 효율만으로는 2차 효과(혁신·경쟁력)를 놓친다.",
-        "evidence": [
-          "the key enablers and inhibitors of AI adoption and use",
-          "the first- and second-order effects of AI"
-        ],
-        "source": "curated",
-        "domain": "성과·ROI",
-        "framework_name": "AI 비즈니스 가치 생성 메커니즘(3층)"
-      },
-      "score": 18.796,
-      "id": "ax-103",
-      "domain": "성과·ROI",
-      "title_ko": "인공지능과 비즈니스 가치: 문헌고찰",
       "domain_source": "curated"
     },
     {
@@ -7602,7 +7899,7 @@
         "framework_name": "GitHub Copilot 통제실험(HTTP 서버 구현 과제)"
       },
       "score": 19.795,
-      "id": "ax-104",
+      "id": "ax-108",
       "domain": "성과·ROI",
       "title_ko": "AI가 개발자 생산성에 미치는 영향: GitHub Copilot 증거",
       "domain_source": "curated"
@@ -7637,7 +7934,7 @@
       "license_source": "",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 1859,
+      "cited_by_count": 1871,
       "referenced_works_count": 57,
       "openalex_topics": [
         "Artificial Intelligence Applications",
@@ -7683,8 +7980,8 @@
         "domain": "성과·ROI",
         "framework_name": "재그드 테크놀로지 프런티어(역량 지도) 프레임"
       },
-      "score": 21.368,
-      "id": "ax-105",
+      "score": 21.383,
+      "id": "ax-109",
       "domain": "성과·ROI",
       "title_ko": "들쭉날쭉한 기술 프런티어: BCG 지식근로자 현장실험",
       "domain_source": "curated"
@@ -7753,7 +8050,7 @@
         "source": "auto"
       },
       "score": 16.473,
-      "id": "ax-106",
+      "id": "ax-110",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 12점(다음 에이전트·자동화 10점)",
       "domain_source": "auto"
@@ -7784,7 +8081,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 884,
+      "cited_by_count": 886,
       "referenced_works_count": 148,
       "openalex_topics": [
         "Artificial Intelligence Applications",
@@ -7825,8 +8122,8 @@
         "domain": "성과·ROI",
         "framework_name": "AI 도입–혁신 성과 해석 프레임워크"
       },
-      "score": 17.385,
-      "id": "ax-107",
+      "score": 17.391,
+      "id": "ax-111",
       "domain": "성과·ROI",
       "title_ko": "혁신 연구의 인공지능: 체계적 리뷰·개념 프레임워크·향후 연구방향",
       "domain_source": "curated"
@@ -7897,7 +8194,7 @@
         "framework_name": "과제 기반(task-based) AI 거시모형 + Hulten 정리"
       },
       "score": 18.305,
-      "id": "ax-108",
+      "id": "ax-112",
       "domain": "성과·ROI",
       "title_ko": "AI의 단순 거시경제학",
       "domain_source": "curated"
@@ -7966,7 +8263,7 @@
         "source": "auto"
       },
       "score": 18.252,
-      "id": "ax-109",
+      "id": "ax-113",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 17점(다음 도입·실행 10점)",
       "domain_source": "auto"
@@ -8038,7 +8335,7 @@
         "framework_name": "설문 기반 AI 도입·집약도 → 기업 생산성(IV 추정)"
       },
       "score": 17.31,
-      "id": "ax-110",
+      "id": "ax-114",
       "domain": "성과·ROI",
       "title_ko": "인공지능과 기업 수준 생산성",
       "domain_source": "curated"
@@ -8071,7 +8368,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 643,
+      "cited_by_count": 644,
       "referenced_works_count": 66,
       "openalex_topics": [
         "Digital Transformation in Industry",
@@ -8112,8 +8409,8 @@
         ],
         "source": "auto"
       },
-      "score": 16.622,
-      "id": "ax-111",
+      "score": 16.626,
+      "id": "ax-115",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 8점(다음 에이전트·자동화 3점)",
       "domain_source": "auto"
@@ -8143,7 +8440,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 554,
+      "cited_by_count": 555,
       "referenced_works_count": 138,
       "openalex_topics": [
         "Artificial Intelligence Applications",
@@ -8185,8 +8482,8 @@
         "domain": "성과·ROI",
         "framework_name": "생성AI 생산성 PRISMA 리뷰(부문 횡단)"
       },
-      "score": 17.366,
-      "id": "ax-112",
+      "score": 17.37,
+      "id": "ax-116",
       "domain": "성과·ROI",
       "title_ko": "생성형 AI를 통한 업무 생산성 향상: 포괄적 문헌고찰",
       "domain_source": "curated"
@@ -8255,7 +8552,7 @@
         "source": "auto"
       },
       "score": 17.486,
-      "id": "ax-113",
+      "id": "ax-117",
       "domain": "성과·ROI",
       "domain_basis": "검수 예외 — 생산성 32~39% 향상·오류율 실측",
       "domain_source": "auto"
@@ -8331,7 +8628,7 @@
         "framework_name": "3개 기업 RCT 통합분석(개발자 4,867명)"
       },
       "score": 17.897,
-      "id": "ax-114",
+      "id": "ax-118",
       "domain": "성과·ROI",
       "title_ko": "고숙련 업무에 대한 생성형 AI 효과: 소프트웨어 개발자 3개 현장실험",
       "domain_source": "curated"
@@ -8397,7 +8694,7 @@
         "source": "auto"
       },
       "score": 15.165,
-      "id": "ax-115",
+      "id": "ax-119",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 33점(다음 에이전트·자동화 0점)",
       "domain_source": "auto"
@@ -8469,7 +8766,7 @@
         "source": "auto"
       },
       "score": 15.413,
-      "id": "ax-116",
+      "id": "ax-120",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 10점(다음 에이전트·자동화 6점)",
       "domain_source": "auto"
@@ -8539,7 +8836,7 @@
         "source": "auto"
       },
       "score": 13.193,
-      "id": "ax-117",
+      "id": "ax-121",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 15점(다음 전략·리더십 13점)",
       "domain_source": "auto"
@@ -8610,7 +8907,7 @@
         "source": "auto"
       },
       "score": 14.833,
-      "id": "ax-118",
+      "id": "ax-122",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 15점(다음 도입·실행 14점)",
       "domain_source": "auto"
@@ -8683,7 +8980,7 @@
         "source": "auto"
       },
       "score": 15.323,
-      "id": "ax-119",
+      "id": "ax-123",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 33점(다음 에이전트·자동화 14점)",
       "domain_source": "auto"
@@ -8715,7 +9012,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 222,
+      "cited_by_count": 223,
       "referenced_works_count": 143,
       "openalex_topics": [
         "Explainable Artificial Intelligence (XAI)",
@@ -8754,8 +9051,8 @@
         ],
         "source": "auto"
       },
-      "score": 15.177,
-      "id": "ax-120",
+      "score": 15.188,
+      "id": "ax-124",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 8점(다음 거버넌스·리스크 6점)",
       "domain_source": "auto"
@@ -8828,7 +9125,7 @@
         "framework_name": "미시 제조업 데이터 기반 AI 침투율-TFP 실증모형"
       },
       "score": 14.595,
-      "id": "ax-121",
+      "id": "ax-125",
       "domain": "성과·ROI",
       "title_ko": "AI 주도 생산성 증대: 인공지능과 기업 생산성",
       "domain_source": "curated"
@@ -8899,7 +9196,7 @@
         "framework_name": "신제품 개발(NPD) 3개 표적영역 AI 적용 프레임"
       },
       "score": 14.855,
-      "id": "ax-122",
+      "id": "ax-126",
       "domain": "성과·ROI",
       "title_ko": "제품 혁신의 AI 전환",
       "domain_source": "curated"
@@ -8972,7 +9269,7 @@
         "source": "auto"
       },
       "score": 14.78,
-      "id": "ax-123",
+      "id": "ax-127",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 17점(다음 에이전트·자동화 8점)",
       "domain_source": "auto"
@@ -9043,7 +9340,7 @@
         "source": "auto"
       },
       "score": 13.55,
-      "id": "ax-124",
+      "id": "ax-128",
       "domain": "성과·ROI",
       "domain_basis": "검수 예외 — 공급업체 성과평가 — 성과 지표",
       "domain_source": "auto"
@@ -9072,7 +9369,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 168,
+      "cited_by_count": 169,
       "referenced_works_count": 85,
       "openalex_topics": [
         "Energy, Environment, Economic Growth",
@@ -9114,8 +9411,8 @@
         ],
         "source": "auto"
       },
-      "score": 13.962,
-      "id": "ax-125",
+      "score": 13.976,
+      "id": "ax-129",
       "domain": "성과·ROI",
       "domain_basis": "검수 예외 — AI–탄소배출 성과 실증",
       "domain_source": "auto"
@@ -9188,7 +9485,7 @@
         "source": "auto"
       },
       "score": 14.558,
-      "id": "ax-126",
+      "id": "ax-130",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 17점(다음 인적역량·조직설계 13점)",
       "domain_source": "auto"
@@ -9223,7 +9520,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 104,
+      "cited_by_count": 106,
       "referenced_works_count": 43,
       "openalex_topics": [
         "Electronic Health Records Systems",
@@ -9263,8 +9560,8 @@
         ],
         "source": "auto"
       },
-      "score": 13.92,
-      "id": "ax-127",
+      "score": 13.965,
+      "id": "ax-131",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 20점(다음 도입·실행 10점)",
       "domain_source": "auto"
@@ -9341,7 +9638,7 @@
         "source": "auto"
       },
       "score": 12.528,
-      "id": "ax-128",
+      "id": "ax-132",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 24점(다음 전략·리더십 24점)",
       "domain_source": "auto"
@@ -9416,7 +9713,7 @@
         "source": "auto"
       },
       "score": 13.468,
-      "id": "ax-129",
+      "id": "ax-133",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 32점(다음 도입·실행 12점)",
       "domain_source": "auto"
@@ -9488,10 +9785,83 @@
         "source": "auto"
       },
       "score": 12.594,
-      "id": "ax-130",
+      "id": "ax-134",
       "domain": "성과·ROI",
       "domain_basis": "성과·ROI 28점(다음 거버넌스·리스크 3점)",
       "domain_source": "auto"
+    },
+    {
+      "openalex_id": "W4415374753",
+      "doi": "10.63125/qqe2bm11",
+      "title": "MECHANISMS BY WHICH AI-ENABLED CRM SYSTEMS INFLUENCE CUSTOMER RETENTION AND OVERALL BUSINESS PERFORMANCE: A SYSTEMATIC LITERATURE REVIEW OF EMPIRICAL FINDINGS",
+      "authors": [
+        "Md. Musfiqur Rahman",
+        "Mohammad Rasheed Khan"
+      ],
+      "author_count": 2,
+      "affiliation": [
+        "Trine University"
+      ],
+      "year": 2023,
+      "publication_date": "2023-03-01",
+      "venue": "",
+      "publisher": "",
+      "type": "review",
+      "language": "en",
+      "url": "https://doi.org/10.63125/qqe2bm11",
+      "pdf_url": "https://ijbei-journal.org/index.php/ijbei/article/download/42/42",
+      "license": "cc-by",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 57,
+      "referenced_works_count": 115,
+      "openalex_topics": [
+        "AI in Service Interactions",
+        "Customer Service Quality and Loyalty",
+        "Customer churn and segmentation"
+      ],
+      "primary_topic": "AI in Service Interactions",
+      "keywords": [
+        "customer retention",
+        "firm performance",
+        "data-driven personalization",
+        "cognitive automation",
+        "predictive analytics",
+        "prescriptive analytics",
+        "customer engagement",
+        "customer satisfaction"
+      ],
+      "abstract": "This systematic literature review examined the mechanisms through which Artificial Intelligence–enabled Customer Relationship Management (AI-CRM) systems influence customer retention and overall business performance across diverse industrial contexts. A total of 72 empirical studies published between 2018 and 2022 were systematically analyzed to identify the quantitative pathways, mediating constructs, and moderating factors that explain AI’s impact on organizational and relational outcomes. The reviewed literature revealed that AI-CRM systems enhance performance through four primary mechanisms: data-driven personalization, cognitive automation, predictive and prescriptive analytics, and experience-based sentiment intelligence. These mechanisms collectively strengthen customer engagement, satisfaction, and loyalty while improving operational efficiency, decision-making accuracy, and profitability. The findings demonstrated that AI integration within CRM platforms produces significant positive effects on both financial and non-financial outcomes by transforming static data into actionable insights and adaptive customer interactions. Customer retention consistently emerged as the key mediating variable linking AI adoption intensity to profitability, confirming that technological sophistication translates into performance benefits primarily through long-term relational continuity. Moreover, firm size, digital readiness, and data governance maturity were identified as significant moderators that influenced the strength of AI’s impact, indicating that organizational context shapes the effectiveness of AI-CRM strategies. Across sectors such as banking, retail, telecommunications, and hospitality, evidence showed that predictive modeling and automation improved response times, reduced churn, and optimized marketing resource allocation. Personalization mechanisms were particularly influential in customer-facing industries, while cognitive automation drove process efficiency in service-intensive sectors. The synthesis highlights that AI-enabled CRM is not merely a technological enhancement but a strategic transformation capability that integrates analytics, automation, and customer experience intelligence into a unified framework for sustained competitive advantage. This review contributes to the growing empirical foundation of AI-CRM research by offering a comprehensive, evidence-based understanding of how artificial intelligence reshapes customer management and business performance outcomes.",
+      "topics": [
+        "AI readiness maturity model organization"
+      ],
+      "collected_at": "2026-12-18T09:33:48+09:00",
+      "tags": [
+        "전략",
+        "조직·역량",
+        "프로세스·워크플로",
+        "거버넌스·리스크",
+        "성과·ROI"
+      ],
+      "analysis": {
+        "summary": "This systematic literature review examined the mechanisms through which Artificial Intelligence–enabled Customer Relationship Management (AI-CRM) systems influence customer retention and overall business performance across diverse industrial contexts. A total of 72 empirical studies published between 2018 and 2022 were systematically analyzed to identify the quantitative pathways, mediating constructs, and moderating factors that explain AI’s impact on organizational and relational outcomes. The reviewed literature revealed that AI-CRM systems enhance performance through four primary mechanisms: data-driven personalization, cognitive automation, predictive and prescriptive analytics, and experience-based sentiment intelligence.",
+        "framework": "Moreover, firm size, digital readiness, and data governance maturity were identified as significant moderators that influenced the strength of AI’s impact, indicating that organizational context shapes the effectiveness of AI-CRM strategies. The synthesis highlights that AI-enabled CRM is not merely a technological enhancement but a strategic transformation capability that integrates analytics, automation, and customer experience intelligence into a unified framework for sustained competitive advantage.",
+        "conditions": "Moreover, firm size, digital readiness, and data governance maturity were identified as significant moderators that influenced the strength of AI’s impact, indicating that organizational context shapes the effectiveness of AI-CRM strategies. A total of 72 empirical studies published between 2018 and 2022 were systematically analyzed to identify the quantitative pathways, mediating constructs, and moderating factors that explain AI’s impact on organizational and relational outcomes.",
+        "governance": "Moreover, firm size, digital readiness, and data governance maturity were identified as significant moderators that influenced the strength of AI’s impact, indicating that organizational context shapes the effectiveness of AI-CRM strategies.",
+        "roi": "These mechanisms collectively strengthen customer engagement, satisfaction, and loyalty while improving operational efficiency, decision-making accuracy, and profitability. Customer retention consistently emerged as the key mediating variable linking AI adoption intensity to profitability, confirming that technological sophistication translates into performance benefits primarily through long-term relational continuity.",
+        "evidence": [
+          "Moreover, firm size, digital readiness, and data governance maturity were identified as significant moderators that influenced the strength of AI’s impact, indicating that organizational context shapes the effectiveness of AI-CRM strategies.",
+          "These mechanisms collectively strengthen customer engagement, satisfaction, and loyalty while improving operational efficiency, decision-making accuracy, and profitability.",
+          "Moreover, firm size, digital readiness, and data governance maturity were identified as significant moderators that influenced the strength of AI’s impact, indicating that organizational context shapes the effectiveness of AI-CRM strategies."
+        ],
+        "source": "auto"
+      },
+      "domain": "성과·ROI",
+      "domain_basis": "성과·ROI 15점(다음 에이전트·자동화 8점)",
+      "domain_source": "auto",
+      "score": 11.395,
+      "id": "ax-135"
     },
     {
       "openalex_id": "W4393065402",
@@ -9568,7 +9938,7 @@
         "framework_name": "LLM 자율 에이전트 통합 프레임워크(구성·응용·평가)"
       },
       "score": 23.084,
-      "id": "ax-131",
+      "id": "ax-136",
       "domain": "에이전트·자동화",
       "title_ko": "대규모 언어모델 기반 자율 에이전트 서베이",
       "domain_source": "curated"
@@ -9600,7 +9970,7 @@
       "license_source": "",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 753,
+      "cited_by_count": 756,
       "referenced_works_count": 57,
       "openalex_topics": [
         "Topic Modeling",
@@ -9643,8 +10013,8 @@
         ],
         "source": "auto"
       },
-      "score": 18.651,
-      "id": "ax-132",
+      "score": 18.66,
+      "id": "ax-137",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 53점(다음 도입·실행 5점)",
       "domain_source": "auto"
@@ -9674,7 +10044,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 736,
+      "cited_by_count": 741,
       "referenced_works_count": 16,
       "openalex_topics": [
         "Topic Modeling",
@@ -9715,8 +10085,8 @@
         ],
         "source": "auto"
       },
-      "score": 18.596,
-      "id": "ax-133",
+      "score": 18.612,
+      "id": "ax-138",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 20점(다음 도입·실행 10점)",
       "domain_source": "auto"
@@ -9747,7 +10117,7 @@
       "license_source": "",
       "is_oa": false,
       "oa_status": "closed",
-      "cited_by_count": 736,
+      "cited_by_count": 737,
       "referenced_works_count": 93,
       "openalex_topics": [
         "AI in Service Interactions",
@@ -9780,8 +10150,8 @@
         "evidence": [],
         "source": "auto"
       },
-      "score": 16.946,
-      "id": "ax-134",
+      "score": 16.949,
+      "id": "ax-139",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 10점(다음 거버넌스·리스크 0점)",
       "domain_source": "auto"
@@ -9854,7 +10224,7 @@
         "source": "auto"
       },
       "score": 15.843,
-      "id": "ax-135",
+      "id": "ax-140",
       "domain": "에이전트·자동화",
       "domain_basis": "검수 예외 — 차세대 지능형 제조 패러다임",
       "domain_source": "auto"
@@ -9887,7 +10257,7 @@
       "license_source": "",
       "is_oa": true,
       "oa_status": "diamond",
-      "cited_by_count": 632,
+      "cited_by_count": 636,
       "referenced_works_count": 19,
       "openalex_topics": [
         "Software Engineering Research",
@@ -9921,8 +10291,8 @@
         ],
         "source": "auto"
       },
-      "score": 18.781,
-      "id": "ax-136",
+      "score": 18.796,
+      "id": "ax-141",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 18점(다음 거버넌스·리스크 0점)",
       "domain_source": "auto"
@@ -9951,7 +10321,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 546,
+      "cited_by_count": 549,
       "referenced_works_count": 38,
       "openalex_topics": [
         "Artificial Intelligence Applications",
@@ -9994,8 +10364,8 @@
         "domain": "에이전트·자동화",
         "framework_name": "Copilot→Autopilot 전환 + 계층적 에이전트 구조"
       },
-      "score": 17.881,
-      "id": "ax-137",
+      "score": 17.894,
+      "id": "ax-142",
       "domain": "에이전트·자동화",
       "title_ko": "스마트 미래를 만드는 에이전틱 AI의 역할: 체계적 리뷰",
       "domain_source": "curated"
@@ -10059,7 +10429,7 @@
         "source": "auto"
       },
       "score": 14.827,
-      "id": "ax-138",
+      "id": "ax-143",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 12점(다음 성과·ROI 9점)",
       "domain_source": "auto"
@@ -10132,7 +10502,7 @@
         "framework_name": "에이전트 AI 이중 패러다임(기호적 vs 신경망)"
       },
       "score": 17.465,
-      "id": "ax-139",
+      "id": "ax-144",
       "domain": "에이전트·자동화",
       "title_ko": "에이전틱 AI: 아키텍처·응용·향후 방향 서베이",
       "domain_source": "curated"
@@ -10205,7 +10575,7 @@
         "source": "auto"
       },
       "score": 15.608,
-      "id": "ax-140",
+      "id": "ax-145",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 22점(다음 인적역량·조직설계 3점)",
       "domain_source": "auto"
@@ -10273,7 +10643,7 @@
         "source": "auto"
       },
       "score": 14.989,
-      "id": "ax-141",
+      "id": "ax-146",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 20점(다음 거버넌스·리스크 0점)",
       "domain_source": "auto"
@@ -10303,7 +10673,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 387,
+      "cited_by_count": 388,
       "referenced_works_count": 33,
       "openalex_topics": [
         "Robotic Process Automation Applications",
@@ -10342,8 +10712,8 @@
         ],
         "source": "auto"
       },
-      "score": 15.406,
-      "id": "ax-142",
+      "score": 15.413,
+      "id": "ax-147",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 12점(다음 도입·실행 7점)",
       "domain_source": "auto"
@@ -10378,7 +10748,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 383,
+      "cited_by_count": 385,
       "referenced_works_count": 26,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -10420,8 +10790,8 @@
         "domain": "에이전트·자동화",
         "framework_name": "에이전트 미스얼라인먼트 스트레스 테스트(내부자 위협)"
       },
-      "score": 17.032,
-      "id": "ax-143",
+      "score": 17.044,
+      "id": "ax-148",
       "domain": "에이전트·자동화",
       "title_ko": "에이전틱 미스얼라인먼트: LLM이 내부 위협이 될 수 있는 방식",
       "domain_source": "curated"
@@ -10500,7 +10870,7 @@
         "source": "auto"
       },
       "score": 16.962,
-      "id": "ax-144",
+      "id": "ax-149",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 40점(다음 거버넌스·리스크 23점)",
       "domain_source": "auto"
@@ -10568,7 +10938,7 @@
         "source": "auto"
       },
       "score": 16.286,
-      "id": "ax-145",
+      "id": "ax-150",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 24점(다음 거버넌스·리스크 8점)",
       "domain_source": "auto"
@@ -10594,7 +10964,7 @@
       "license_source": "",
       "is_oa": false,
       "oa_status": "closed",
-      "cited_by_count": 242,
+      "cited_by_count": 244,
       "referenced_works_count": 5,
       "openalex_topics": [
         "Artificial Intelligence Applications",
@@ -10633,8 +11003,8 @@
         ],
         "source": "auto"
       },
-      "score": 15.933,
-      "id": "ax-146",
+      "score": 15.953,
+      "id": "ax-151",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 32점(다음 거버넌스·리스크 24점)",
       "domain_source": "auto"
@@ -10663,7 +11033,7 @@
       "license_source": "",
       "is_oa": true,
       "oa_status": "bronze",
-      "cited_by_count": 236,
+      "cited_by_count": 239,
       "referenced_works_count": 68,
       "openalex_topics": [
         "Artificial Intelligence Applications",
@@ -10698,8 +11068,8 @@
         "evidence": [],
         "source": "auto"
       },
-      "score": 15.323,
-      "id": "ax-147",
+      "score": 15.354,
+      "id": "ax-152",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 27점(다음 거버넌스·리스크 0점)",
       "domain_source": "auto"
@@ -10729,7 +11099,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 233,
+      "cited_by_count": 234,
       "referenced_works_count": 101,
       "openalex_topics": [
         "AI in Service Interactions",
@@ -10767,8 +11137,8 @@
         ],
         "source": "auto"
       },
-      "score": 14.743,
-      "id": "ax-148",
+      "score": 14.753,
+      "id": "ax-153",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 21점(다음 도입·실행 12점)",
       "domain_source": "auto"
@@ -10832,7 +11202,7 @@
         "source": "auto"
       },
       "score": 14.573,
-      "id": "ax-149",
+      "id": "ax-154",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 12점(다음 도입·실행 2점)",
       "domain_source": "auto"
@@ -10905,7 +11275,7 @@
         "framework_name": "GenAI→Agentic AI 진화·역량 비교 프레임"
       },
       "score": 15.417,
-      "id": "ax-150",
+      "id": "ax-155",
       "domain": "에이전트·자동화",
       "title_ko": "생성형에서 에이전틱 AI로: 서베이·개념화·과제",
       "domain_source": "curated"
@@ -10971,7 +11341,7 @@
         "source": "auto"
       },
       "score": 12.79,
-      "id": "ax-151",
+      "id": "ax-156",
       "domain": "에이전트·자동화",
       "domain_basis": "검수 예외 — 예지보전 의사결정 지원 프레임",
       "domain_source": "auto"
@@ -11006,7 +11376,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 152,
+      "cited_by_count": 153,
       "referenced_works_count": 17,
       "openalex_topics": [
         "AI in Service Interactions",
@@ -11046,8 +11416,8 @@
         ],
         "source": "auto"
       },
-      "score": 14.273,
-      "id": "ax-152",
+      "score": 14.289,
+      "id": "ax-157",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 15점(다음 거버넌스·리스크 4점)",
       "domain_source": "auto"
@@ -11119,7 +11489,7 @@
         "source": "auto"
       },
       "score": 14.61,
-      "id": "ax-153",
+      "id": "ax-158",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 12점(다음 도입·실행 10점)",
       "domain_source": "auto"
@@ -11190,7 +11560,7 @@
         "source": "auto"
       },
       "score": 13.882,
-      "id": "ax-154",
+      "id": "ax-159",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 12점(다음 성과·ROI 8점)",
       "domain_source": "auto"
@@ -11269,7 +11639,7 @@
         "source": "auto"
       },
       "score": 13.228,
-      "id": "ax-155",
+      "id": "ax-160",
       "domain": "에이전트·자동화",
       "domain_basis": "에이전트·자동화 16점(다음 성과·ROI 10점)",
       "domain_source": "auto"
@@ -11347,7 +11717,7 @@
         "source": "auto"
       },
       "score": 12.805,
-      "id": "ax-156",
+      "id": "ax-161",
       "domain": "에이전트·자동화",
       "domain_basis": "검수 예외 — 디지털 트윈·IIoT 생산관리",
       "domain_source": "auto"
@@ -11420,10 +11790,89 @@
         "framework_name": "AI 에이전트 경제학 연구 아젠다"
       },
       "score": 13.014,
-      "id": "ax-157",
+      "id": "ax-162",
       "domain": "에이전트·자동화",
       "title_ko": "AI 에이전트의 경제",
       "domain_source": "curated"
+    },
+    {
+      "openalex_id": "W4393222739",
+      "doi": "10.21428/e4baedd9.e39b392d",
+      "title": "From Automation to Augmentation: Redefining Engineering Design and Manufacturing in the Age of NextGen-AI",
+      "authors": [
+        "Md Ferdous Alam",
+        "Austin Lentsch",
+        "Nomi Yu",
+        "Sylvia Barmack",
+        "Suhin Kim",
+        "Daron Acemoğlu",
+        "Anastasios John Hart",
+        "Simon Johnson"
+      ],
+      "author_count": 9,
+      "affiliation": [
+        "Massachusetts Institute of Technology"
+      ],
+      "year": 2024,
+      "publication_date": "2024-03-27",
+      "venue": "",
+      "publisher": "",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.21428/e4baedd9.e39b392d",
+      "pdf_url": "https://mit-genai.pubpub.org/pub/9s6690gd/download/pdf",
+      "license": "cc-by-nc",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "gold",
+      "cited_by_count": 59,
+      "referenced_works_count": 97,
+      "openalex_topics": [
+        "Impact of AI and Big Data on Business and Society",
+        "Digital Transformation in Industry",
+        "Artificial Intelligence Applications"
+      ],
+      "primary_topic": "Impact of AI and Big Data on Business and Society",
+      "keywords": [
+        "generative AI",
+        "engineering design",
+        "manufacturing industry",
+        "AI augmentation",
+        "AI automation",
+        "design space exploration",
+        "material formulation",
+        "test result interpretation"
+      ],
+      "abstract": "In the mid-2010s, as computing and other digital technologies matured (), researchers began to speculate about a new era of innovation—with artificial intelligence (AI) as the standard-bearer of a “Fourth Industrial Revolution” (). The release of generative AI (Gen-AI) technologies (e.g., ChatGPT) in late 2022 reignited the discussion, prompting us to wonder: what are the barriers, risks, and potential rewards to using gen-AI for design and manufacturing? As Gen-AI has entered the mainstream, geopolitics and business practices have shifted. Covid-19 disrupted global supply chains, tensions with import partners have risen, and military conflicts introduce new uncertainties. As companies consider propositions like ‘reshoring’ or ‘nearshoring/friendshoring’ production (), we recognize other hindrances: suboptimal resource allocation, labor market volatility and trends toward an older and geographically mismatched workforce, and highly concentrated tech markets that foster anticompetitive business practices. As the United States expands domestic production capacity (e.g., semiconductors and electric vehicles), Gen-AI could help us overcome those challenges. To investigate the current and potential usefulness of Gen-AI in design and manufacturing, we interviewed industry experts—including engineers, manufacturers, tech executives, and entrepreneurs. They have identified many opportunities for the deployment of Gen-AI: (1) reducing the incidence of costly late-stage design changes when scaling production; (2) providing information to designers and engineers, including identifying suitable design spaces and material formulations and incorporating consumer preferences; (3) improving test data interpretation to enable rapid validation and qualification; (4) democratizing workers’ access and usage of data to enable real-time insights and process adjustment; and (5) empowering less-skilled workers to be more productive and do more-expert work. Current Gen-AI solutions (e.g., ChatGPT, Claude) cannot accomplish these goals due to several key deficiencies, including the inability to provide robust, reliable, and replicable output; lack of relevant domain knowledge; unawareness of industry-standards requirements for product quality; failure to integrate seamlessly with existing workflow; and inability to simultaneously interpret data from different sources and formats. We propose a development framework for the next generation of Gen-AI tools for design and manufacturing (“NextGen-AI”): (1) provide better information about engineering tools, repositories, search method",
+      "topics": [
+        "generative AI workflow productivity"
+      ],
+      "collected_at": "2026-12-18T09:33:45+09:00",
+      "tags": [
+        "조직·역량",
+        "프로세스·워크플로",
+        "거버넌스·리스크",
+        "성과·ROI",
+        "에이전트·자동화"
+      ],
+      "analysis": {
+        "summary": "In the mid-2010s, as computing and other digital technologies matured (), researchers began to speculate about a new era of innovation—with artificial intelligence (AI) as the standard-bearer of a “Fourth Industrial Revolution” (). The release of generative AI (Gen-AI) technologies (e.g., ChatGPT) in late 2022 reignited the discussion, prompting us to wonder: what are the barriers, risks, and potential rewards to using gen-AI for design and manufacturing? As Gen-AI has entered the mainstream, geopolitics and business practices have shifted.",
+        "framework": "We propose a development framework for the next generation of Gen-AI tools for design and manufacturing (“NextGen-AI”): (1) provide better information about engineering tools, repositories, search method They have identified many opportunities for the deployment of Gen-AI: (1) reducing the incidence of costly late-stage design changes when scaling production; (2) providing information to designers and engineers, including identifying suitable design spaces and material formulations and incorporating consumer preferences; (3) improving test data interpretation to enable rapid validation and qualification; (4) democratizing workers’ access and usage of data to enable real-time insights and process adjustment; and (5) empowering less-skilled workers to be more productive and do more-expert work.",
+        "conditions": "To investigate the current and potential usefulness of Gen-AI in design and manufacturing, we interviewed industry experts—including engineers, manufacturers, tech executives, and entrepreneurs. Current Gen-AI solutions (e.g., ChatGPT, Claude) cannot accomplish these goals due to several key deficiencies, including the inability to provide robust, reliable, and replicable output; lack of relevant domain knowledge; unawareness of industry-standards requirements for product quality; failure to integrate seamlessly with existing workflow; and inability to simultaneously interpret data from different sources and formats.",
+        "governance": "The release of generative AI (Gen-AI) technologies (e.g., ChatGPT) in late 2022 reignited the discussion, prompting us to wonder: what are the barriers, risks, and potential rewards to using gen-AI for design and manufacturing?",
+        "roi": "Current Gen-AI solutions (e.g., ChatGPT, Claude) cannot accomplish these goals due to several key deficiencies, including the inability to provide robust, reliable, and replicable output; lack of relevant domain knowledge; unawareness of industry-standards requirements for product quality; failure to integrate seamlessly with existing workflow; and inability to simultaneously interpret data from different sources and formats. They have identified many opportunities for the deployment of Gen-AI: (1) reducing the incidence of costly late-stage design changes when scaling production; (2) providing information to designers and engineers, including identifying suitable design spaces and material formulations and incorporating consumer preferences; (3) improving test data interpretation to enable rapid validation and qualification; (4) democratizing workers’ access and usage of data to enable real-time insights and process adjustment; and (5) empowering less-skilled workers to be more productive and do more-expert work.",
+        "evidence": [
+          "We propose a development framework for the next generation of Gen-AI tools for design and manufacturing (“NextGen-AI”): (1) provide better information about engineering tools, repositories, search method",
+          "Current Gen-AI solutions (e.g., ChatGPT, Claude) cannot accomplish these goals due to several key deficiencies, including the inability to provide robust, reliable, and replicable output; lack of relevant domain knowledge; unawareness of industry-standards requirements for product quality; failure to integrate seamlessly with existing workflow; and inability to simultaneously interpret data from different sources and formats.",
+          "The release of generative AI (Gen-AI) technologies (e.g., ChatGPT) in late 2022 reignited the discussion, prompting us to wonder: what are the barriers, risks, and potential rewards to using gen-AI for design and manufacturing?"
+        ],
+        "source": "auto"
+      },
+      "domain": "에이전트·자동화",
+      "domain_basis": "에이전트·자동화 16점(다음 인적역량·조직설계 4점)",
+      "domain_source": "auto",
+      "score": 12.026,
+      "id": "ax-163"
     },
     {
       "openalex_id": "W4293229829",
@@ -11454,7 +11903,7 @@
       "license_source": "best_oa_location",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 1604,
+      "cited_by_count": 1605,
       "referenced_works_count": 211,
       "openalex_topics": [
         "AI and HR Technologies",
@@ -11493,8 +11942,8 @@
         "domain": "인적역량·조직설계",
         "framework_name": "HRM AI 역량 가치창출 프레임워크"
       },
-      "score": 18.814,
-      "id": "ax-158",
+      "score": 18.816,
+      "id": "ax-164",
       "domain": "인적역량·조직설계",
       "domain_source": "curated"
     },
@@ -11526,7 +11975,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "diamond",
-      "cited_by_count": 944,
+      "cited_by_count": 945,
       "referenced_works_count": 98,
       "openalex_topics": [
         "AI and HR Technologies",
@@ -11568,8 +12017,8 @@
         ],
         "source": "auto"
       },
-      "score": 18.093,
-      "id": "ax-159",
+      "score": 18.095,
+      "id": "ax-165",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 52점(다음 도입·실행 16점)",
       "domain_source": "auto"
@@ -11600,7 +12049,7 @@
       "license_source": "best_oa_location",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 870,
+      "cited_by_count": 872,
       "referenced_works_count": 45,
       "openalex_topics": [
         "Human-Automation Interaction and Safety",
@@ -11639,8 +12088,8 @@
         ],
         "source": "auto"
       },
-      "score": 16.797,
-      "id": "ax-160",
+      "score": 16.803,
+      "id": "ax-166",
       "domain": "인적역량·조직설계",
       "domain_basis": "검수 예외 — 인간-AI 협업의 인지적 도전 — 일하는 방식/역량",
       "domain_source": "auto"
@@ -11714,7 +12163,7 @@
         "source": "auto"
       },
       "score": 16.182,
-      "id": "ax-161",
+      "id": "ax-167",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 26점(다음 도입·실행 14점)",
       "domain_source": "auto"
@@ -11781,7 +12230,7 @@
         "source": "auto"
       },
       "score": 15.617,
-      "id": "ax-162",
+      "id": "ax-168",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 22점(다음 도입·실행 22점)",
       "domain_source": "auto"
@@ -11814,7 +12263,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 391,
+      "cited_by_count": 392,
       "referenced_works_count": 58,
       "openalex_topics": [
         "Human-Automation Interaction and Safety",
@@ -11853,8 +12302,8 @@
         ],
         "source": "auto"
       },
-      "score": 15.431,
-      "id": "ax-163",
+      "score": 15.437,
+      "id": "ax-169",
       "domain": "인적역량·조직설계",
       "domain_basis": "검수 예외 — 의사결정자의 인지편향 — 알고리즘 편향 아님",
       "domain_source": "auto"
@@ -11884,7 +12333,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 318,
+      "cited_by_count": 320,
       "referenced_works_count": 116,
       "openalex_topics": [
         "Technostress in Professional Settings",
@@ -11923,8 +12372,8 @@
         ],
         "source": "auto"
       },
-      "score": 16.586,
-      "id": "ax-164",
+      "score": 16.601,
+      "id": "ax-170",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 30점(다음 도입·실행 14점)",
       "domain_source": "auto"
@@ -11997,7 +12446,7 @@
         "source": "auto"
       },
       "score": 14.701,
-      "id": "ax-165",
+      "id": "ax-171",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 27점(다음 거버넌스·리스크 5점)",
       "domain_source": "auto"
@@ -12065,7 +12514,7 @@
         "source": "auto"
       },
       "score": 13.02,
-      "id": "ax-166",
+      "id": "ax-172",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 16점(다음 에이전트·자동화 10점)",
       "domain_source": "auto"
@@ -12128,7 +12577,7 @@
         "source": "auto"
       },
       "score": 14.099,
-      "id": "ax-167",
+      "id": "ax-173",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 16점(다음 에이전트·자동화 4점)",
       "domain_source": "auto"
@@ -12199,7 +12648,7 @@
         "source": "auto"
       },
       "score": 15.442,
-      "id": "ax-168",
+      "id": "ax-174",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 33점(다음 전략·리더십 23점)",
       "domain_source": "auto"
@@ -12227,7 +12676,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 87,
+      "cited_by_count": 88,
       "referenced_works_count": 10,
       "openalex_topics": [
         "Ethics and Social Impacts of AI",
@@ -12267,8 +12716,8 @@
         ],
         "source": "auto"
       },
-      "score": 13.496,
-      "id": "ax-169",
+      "score": 13.523,
+      "id": "ax-175",
       "domain": "인적역량·조직설계",
       "domain_basis": "검수 예외 — 프롬프팅이 비판적 사고에 미치는 실험",
       "domain_source": "auto"
@@ -12338,7 +12787,7 @@
         "source": "auto"
       },
       "score": 12.776,
-      "id": "ax-170",
+      "id": "ax-176",
       "domain": "인적역량·조직설계",
       "domain_basis": "검수 예외 — 개발자-AI 상호작용 분류",
       "domain_source": "auto"
@@ -12408,7 +12857,7 @@
         "source": "auto"
       },
       "score": 12.197,
-      "id": "ax-171",
+      "id": "ax-177",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 22점(다음 도입·실행 14점)",
       "domain_source": "auto"
@@ -12483,7 +12932,7 @@
         "source": "auto"
       },
       "score": 12.731,
-      "id": "ax-172",
+      "id": "ax-178",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 18점(다음 거버넌스·리스크 16점)",
       "domain_source": "auto"
@@ -12550,7 +12999,7 @@
         "source": "auto"
       },
       "score": 12.694,
-      "id": "ax-173",
+      "id": "ax-179",
       "domain": "인적역량·조직설계",
       "domain_basis": "인적역량·조직설계 9점(다음 성과·ROI 8점)",
       "domain_source": "auto"
@@ -12622,7 +13071,7 @@
         "framework_name": "자동화-증강 패러독스(Paradox) 프레임워크"
       },
       "score": 20.651,
-      "id": "ax-174",
+      "id": "ax-180",
       "domain": "전략·리더십",
       "title_ko": "인공지능과 경영: 자동화-증강 패러독스",
       "domain_source": "curated"
@@ -12654,7 +13103,7 @@
       "license_source": "best_oa_location",
       "is_oa": true,
       "oa_status": "green",
-      "cited_by_count": 754,
+      "cited_by_count": 755,
       "referenced_works_count": 112,
       "openalex_topics": [
         "Digital Innovation in Industries",
@@ -12689,8 +13138,8 @@
         "evidence": [],
         "source": "auto"
       },
-      "score": 16.454,
-      "id": "ax-175",
+      "score": 16.457,
+      "id": "ax-181",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 18점(다음 도입·실행 9점)",
       "domain_source": "auto"
@@ -12719,7 +13168,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 676,
+      "cited_by_count": 677,
       "referenced_works_count": 143,
       "openalex_topics": [
         "Innovation and Knowledge Management",
@@ -12754,8 +13203,8 @@
         ],
         "source": "auto"
       },
-      "score": 17.292,
-      "id": "ax-176",
+      "score": 17.296,
+      "id": "ax-182",
       "domain": "전략·리더십",
       "domain_basis": "검수 예외 — 혁신관리 관점 AI 역량 분류",
       "domain_source": "auto"
@@ -12823,7 +13272,7 @@
         "source": "auto"
       },
       "score": 13.94,
-      "id": "ax-177",
+      "id": "ax-183",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 6점(다음 에이전트·자동화 0점)",
       "domain_source": "auto"
@@ -12894,7 +13343,7 @@
         "source": "auto"
       },
       "score": 13.663,
-      "id": "ax-178",
+      "id": "ax-184",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 30점(다음 진단·준비도 16점)",
       "domain_source": "auto"
@@ -12967,7 +13416,7 @@
         "source": "auto"
       },
       "score": 14.68,
-      "id": "ax-179",
+      "id": "ax-185",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 27점(다음 도입·실행 11점)",
       "domain_source": "auto"
@@ -12996,7 +13445,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 160,
+      "cited_by_count": 161,
       "referenced_works_count": 105,
       "openalex_topics": [
         "Artificial Intelligence Applications",
@@ -13039,8 +13488,8 @@
         ],
         "source": "auto"
       },
-      "score": 14.945,
-      "id": "ax-180",
+      "score": 14.96,
+      "id": "ax-186",
       "domain": "전략·리더십",
       "domain_basis": "검수 예외 — 비즈니스 혁신·비즈니스 모델 리뷰",
       "domain_source": "auto"
@@ -13112,7 +13561,7 @@
         "framework_name": "디지털 마인드셋 + 양손잡이 리더십"
       },
       "score": 14.273,
-      "id": "ax-181",
+      "id": "ax-187",
       "domain": "전략·리더십",
       "title_ko": "학교의 AI 전환 리더십: 디지털 마인드셋에서 시작한다",
       "domain_source": "curated"
@@ -13187,7 +13636,7 @@
         "source": "auto"
       },
       "score": 13.561,
-      "id": "ax-182",
+      "id": "ax-188",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 28점(다음 거버넌스·리스크 6점)",
       "domain_source": "auto"
@@ -13264,10 +13713,75 @@
         "framework_name": "의료 AI 전환 리더십 4영역 참여 모델"
       },
       "score": 13.276,
-      "id": "ax-183",
+      "id": "ax-189",
       "domain": "전략·리더십",
       "title_ko": "의료기관 AI 전환 리더십: 범위 문헌고찰",
       "domain_source": "curated"
+    },
+    {
+      "openalex_id": "W3142160120",
+      "doi": "10.1007/978-3-030-67151-8_6",
+      "title": "Factors Impacts Organization Digital Transformation and Organization Decision Making During Covid19 Pandemic",
+      "authors": [
+        "Ala’a Ahmad",
+        "Muhammad Turki Alshurideh",
+        "Barween Hikmat Al Kurdi",
+        "Said Abdelrahim Salloum"
+      ],
+      "author_count": 4,
+      "affiliation": [
+        "University of Sharjah"
+      ],
+      "year": 2021,
+      "publication_date": "2021-04-03",
+      "venue": "Studies in systems, decision and control",
+      "publisher": "Springer International Publishing",
+      "type": "book-chapter",
+      "language": "en",
+      "url": "https://doi.org/10.1007/978-3-030-67151-8_6",
+      "pdf_url": "",
+      "license": "",
+      "license_source": "",
+      "is_oa": false,
+      "oa_status": "closed",
+      "cited_by_count": 88,
+      "referenced_works_count": 53,
+      "openalex_topics": [
+        "Corporate Management and Leadership",
+        "Digital Innovation in Industries",
+        "Digital Economy and Transformation"
+      ],
+      "primary_topic": "Corporate Management and Leadership",
+      "keywords": [
+        "digital transformation",
+        "organizational decision-making",
+        "COVID-19 pandemic",
+        "senior management support",
+        "organizational performance",
+        "internal and external factors"
+      ],
+      "abstract": "",
+      "topics": [
+        "artificial intelligence firm performance digital transformation"
+      ],
+      "collected_at": "2026-12-18T09:33:50+09:00",
+      "tags": [
+        "전략"
+      ],
+      "analysis": {
+        "summary": "Factors Impacts Organization Digital Transformation and Organization Decision Making During Covid19 Pandemic — 초록 없음",
+        "framework": "(초록에서 명시적 프레임워크 진술 미검출)",
+        "conditions": "(적용 조건 진술 미검출)",
+        "governance": "(거버넌스 진술 미검출)",
+        "roi": "(ROI·성과 지표 미검출)",
+        "evidence": [],
+        "source": "auto"
+      },
+      "domain": "전략·리더십",
+      "domain_basis": "전략·리더십 8점(다음 성과·ROI 3점)",
+      "domain_source": "auto",
+      "score": 11.323,
+      "id": "ax-190"
     },
     {
       "openalex_id": "W4411716962",
@@ -13334,7 +13848,7 @@
         "source": "auto"
       },
       "score": 12.98,
-      "id": "ax-184",
+      "id": "ax-191",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 24점(다음 도입·실행 19점)",
       "domain_source": "auto"
@@ -13365,7 +13879,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 69,
+      "cited_by_count": 70,
       "referenced_works_count": 94,
       "openalex_topics": [
         "Supply Chain Resilience and Risk Management",
@@ -13406,8 +13920,8 @@
         ],
         "source": "auto"
       },
-      "score": 12.946,
-      "id": "ax-185",
+      "score": 12.98,
+      "id": "ax-192",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 7점(다음 도입·실행 6점)",
       "domain_source": "auto"
@@ -13477,7 +13991,7 @@
         "source": "auto"
       },
       "score": 12.912,
-      "id": "ax-186",
+      "id": "ax-193",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 50점(다음 도입·실행 10점)",
       "domain_source": "auto"
@@ -13548,7 +14062,7 @@
         "source": "auto"
       },
       "score": 13.391,
-      "id": "ax-187",
+      "id": "ax-194",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 65점(다음 성과·ROI 15점)",
       "domain_source": "auto"
@@ -13621,7 +14135,7 @@
         "source": "auto"
       },
       "score": 12.576,
-      "id": "ax-188",
+      "id": "ax-195",
       "domain": "전략·리더십",
       "domain_basis": "전략·리더십 30점(다음 성과·ROI 24점)",
       "domain_source": "auto"
@@ -13651,7 +14165,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "hybrid",
-      "cited_by_count": 1397,
+      "cited_by_count": 1405,
       "referenced_works_count": 53,
       "openalex_topics": [
         "Artificial Intelligence Applications",
@@ -13687,8 +14201,8 @@
         "domain": "진단·준비도",
         "framework_name": "조직 AI 준비도 5범주 + 실행 지표"
       },
-      "score": 17.383,
-      "id": "ax-189",
+      "score": 17.396,
+      "id": "ax-196",
       "domain": "진단·준비도",
       "title_ko": "준비됐든 안 됐든 AI는 온다: 조직 AI 준비도 요인 인터뷰 연구",
       "domain_source": "curated"
@@ -13722,7 +14236,7 @@
       "license_source": "primary_location",
       "is_oa": true,
       "oa_status": "gold",
-      "cited_by_count": 1205,
+      "cited_by_count": 1207,
       "referenced_works_count": 272,
       "openalex_topics": [
         "Corporate Management and Leadership",
@@ -13764,8 +14278,8 @@
         "domain": "진단·준비도",
         "framework_name": "디지털 전환 다수준(multi-level) 프레임워크"
       },
-      "score": 17.578,
-      "id": "ax-190",
+      "score": 17.582,
+      "id": "ax-197",
       "domain": "진단·준비도",
       "title_ko": "디지털 전환을 위한 직장 준비: 다층요인 통합 리뷰와 프레임워크",
       "domain_source": "curated"
@@ -13836,7 +14350,7 @@
         "framework_name": "AI 준비도 프레임워크(기술·활동·경계·목표 4차원)"
       },
       "score": 16.476,
-      "id": "ax-191",
+      "id": "ax-198",
       "domain": "진단·준비도",
       "title_ko": "AI에서 디지털 전환으로: AI 준비도 프레임워크",
       "domain_source": "curated"
@@ -13911,10 +14425,85 @@
         "framework_name": "SME AI 도입 8클러스터(TOE)"
       },
       "score": 17.277,
-      "id": "ax-192",
+      "id": "ax-199",
       "domain": "진단·준비도",
       "title_ko": "뉴 노멀: 중소기업 AI 도입의 현주소",
       "domain_source": "curated"
+    },
+    {
+      "openalex_id": "W4409714832",
+      "doi": "10.1007/s10758-025-09844-8",
+      "title": "Measuring Digital Transformation in Education 4.0 with DT-Smarty: Valid and Reliable Model",
+      "authors": [
+        "Laura Icela González-Pérez",
+        "Juan Antonio Enciso-González",
+        "Claudia Marina Vicario Solórzano",
+        "María Soledad"
+      ],
+      "author_count": 4,
+      "affiliation": [
+        "Universidad Autónoma de Nuevo León"
+      ],
+      "year": 2025,
+      "publication_date": "2025-04-23",
+      "venue": "Technology Knowledge and Learning",
+      "publisher": "Springer Science+Business Media",
+      "type": "article",
+      "language": "en",
+      "url": "https://doi.org/10.1007/s10758-025-09844-8",
+      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s10758-025-09844-8.pdf",
+      "license": "cc-by-nc-nd",
+      "license_source": "primary_location",
+      "is_oa": true,
+      "oa_status": "hybrid",
+      "cited_by_count": 36,
+      "referenced_works_count": 77,
+      "openalex_topics": [
+        "Digital Transformation of Higher Education",
+        "Digital Transformation in Industry",
+        "Education and Communication Studies"
+      ],
+      "primary_topic": "Digital Transformation of Higher Education",
+      "keywords": [
+        "digital transformation",
+        "higher education institutions",
+        "scale validation",
+        "technology maturity",
+        "digital readiness",
+        "cyber-physical systems",
+        "educational data analytics",
+        "Industry 4.0"
+      ],
+      "abstract": "Validated instruments enable strategic decision-making in an increasingly complex technological environment. Higher Education Institutions (HEIs) should have data measuring technological maturity and readiness for cyber-physical environments, crucial to leading digital transformation and sustainable development. This study presents the validation of an instrument designed to assess academicians' perceptions of the technological maturity and digital transformation readiness of HEIs. The scale dimensions were constructed and validated in three steps: (1) operationalization of the study variables and scale development, (2) content validation through a nine-expert judgment panel with Aiken's V, and (3) factor exploratory analysis (EFA) and reliability analysis using Cronbach's Alpha method. The validation yielded three main findings: Aiken’s V coefficient yielded a value of (> 0.82), indicating substantial agreement for the content evaluation of nine experts; reliability testing produced a Cronbach’s alpha of .957, demonstrating excellent internal consistency. The Kaiser–Meyer–Olkin (KMO) measure was .919, confirming the questionnaire's suitability for 19 items. Four critical dimensions were established: (1) Cyber-Physical Systems, (2) Educational platforms and data and analytics, (3) Organizational platforms, and (4) Continuity and security plans. These results validate the instrument as a robust tool for diagnosing digital maturity in university contexts, effectively capturing the proposed dimensions essential for educational innovation. The future work to evolve this instrument could shed light on the roadmap for incorporating technological enablers, aligning vocational training with the challenges of Industry 4.0, and supported by predictive AI models that allow the creation of solid governance to lead the digital evolution.",
+      "topics": [
+        "AI readiness maturity model organization"
+      ],
+      "collected_at": "2026-12-18T09:33:48+09:00",
+      "tags": [
+        "전략",
+        "조직·역량",
+        "프로세스·워크플로",
+        "거버넌스·리스크",
+        "성과·ROI"
+      ],
+      "analysis": {
+        "summary": "Validated instruments enable strategic decision-making in an increasingly complex technological environment. Higher Education Institutions (HEIs) should have data measuring technological maturity and readiness for cyber-physical environments, crucial to leading digital transformation and sustainable development. This study presents the validation of an instrument designed to assess academicians' perceptions of the technological maturity and digital transformation readiness of HEIs.",
+        "framework": "This study presents the validation of an instrument designed to assess academicians' perceptions of the technological maturity and digital transformation readiness of HEIs. These results validate the instrument as a robust tool for diagnosing digital maturity in university contexts, effectively capturing the proposed dimensions essential for educational innovation.",
+        "conditions": "These results validate the instrument as a robust tool for diagnosing digital maturity in university contexts, effectively capturing the proposed dimensions essential for educational innovation. The future work to evolve this instrument could shed light on the roadmap for incorporating technological enablers, aligning vocational training with the challenges of Industry 4.0, and supported by predictive AI models that allow the creation of solid governance to lead the digital evolution.",
+        "governance": "Four critical dimensions were established: (1) Cyber-Physical Systems, (2) Educational platforms and data and analytics, (3) Organizational platforms, and (4) Continuity and security plans. The validation yielded three main findings: Aiken’s V coefficient yielded a value of (> 0.82), indicating substantial agreement for the content evaluation of nine experts; reliability testing produced a Cronbach’s alpha of .957, demonstrating excellent internal consistency.",
+        "roi": "The validation yielded three main findings: Aiken’s V coefficient yielded a value of (> 0.82), indicating substantial agreement for the content evaluation of nine experts; reliability testing produced a Cronbach’s alpha of .957, demonstrating excellent internal consistency.",
+        "evidence": [
+          "This study presents the validation of an instrument designed to assess academicians' perceptions of the technological maturity and digital transformation readiness of HEIs.",
+          "The validation yielded three main findings: Aiken’s V coefficient yielded a value of (> 0.82), indicating substantial agreement for the content evaluation of nine experts; reliability testing produced a Cronbach’s alpha of .957, demonstrating excellent internal consistency.",
+          "Four critical dimensions were established: (1) Cyber-Physical Systems, (2) Educational platforms and data and analytics, (3) Organizational platforms, and (4) Continuity and security plans."
+        ],
+        "source": "auto"
+      },
+      "domain": "진단·준비도",
+      "domain_basis": "진단·준비도 15점(다음 거버넌스·리스크 5점)",
+      "domain_source": "auto",
+      "score": 11.416,
+      "id": "ax-200"
     }
   ]
 }
