@@ -2502,7 +2502,30 @@ function closeLightbox(){
    채팅 렌더
    ========================================================= */
 function linkify(text){
-  return esc(text).replace(/@([가-힣A-Za-z0-9_]{1,20})/g, '<span class="mention">@$1</span>');
+  const s = String(text == null ? '' : text);
+  const urlRe = /https?:\/\/[^\s<>"'`]+/gi;
+  const renderPlain = (part) =>
+    esc(part).replace(/@([가-힣A-Za-z0-9_]{1,20})/g, '<span class="mention">@$1</span>');
+  let out = '', last = 0, m;
+  while ((m = urlRe.exec(s)) !== null){
+    if (m.index > last) out += renderPlain(s.slice(last, m.index));
+    let raw = m[0], trail = '';
+    while (raw.length > 8 && /[.,;:!?\])>'"’”」』]$/.test(raw)){
+      const ch = raw.slice(-1);
+      if (ch === ')' && (raw.match(/\(/g) || []).length >= (raw.match(/\)/g) || []).length) break;
+      trail = ch + trail;
+      raw = raw.slice(0, -1);
+    }
+    const clean = safeUrl(raw);
+    if (clean && /^https?:\/\//i.test(clean)){
+      out += `<a class="chat-link" href="${esc(clean)}" target="_blank" rel="noopener noreferrer">${esc(clean)}</a>${renderPlain(trail)}`;
+    } else {
+      out += renderPlain(m[0]);
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) out += renderPlain(s.slice(last));
+  return out;
 }
 
 function attachmentsHTML(m){
