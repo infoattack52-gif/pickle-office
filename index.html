@@ -8,7 +8,7 @@
 <!-- 1차 보안 패치(2026-12-03): meta CSP — 앱이 실제 쓰는 출처만 허용. GitHub Pages 는 응답 헤더를 못 넣으므로 meta 로 건다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://drive.usercontent.google.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app https://pickle-office-hub.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://apis.google.com https://script.google.com https://script.googleusercontent.com https://ai-roundtable-studio.lovable.app https://agent-on.lovable.app; frame-src https://pickle-office-hub.firebaseapp.com https://accounts.google.com https://www.google.com" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261218b" />
+<link rel="stylesheet" href="styles.css?v=20261218c" />
 </head>
 <body data-bubble="always">
 
@@ -137,6 +137,34 @@
         </div>
       </div>
     </div>
+
+    <!-- 📊 진행 업무 대시보드 — 미니맵처럼 접고 펼치며 rooms/main/tasks 실시간 현황을 한눈에 -->
+    <section class="task-dash" id="taskDash" data-open="1" aria-label="진행 업무 대시보드">
+      <div class="td-head">
+        <button type="button" class="td-toggle" id="dashToggle" aria-expanded="true" aria-controls="dashPanel" title="진행 업무 대시보드 접기/펼치기">
+          <span class="td-toggle-ico">📊</span><span class="td-toggle-txt">진행 업무 대시보드</span><span class="td-toggle-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="td-chips" id="dashSummary" aria-live="polite"></div>
+      </div>
+      <div class="td-panel" id="dashPanel">
+        <div class="td-progress" id="dashProgress"></div>
+        <div class="td-owners" id="dashOwners" role="group" aria-label="담당 비서별 업무 필터"></div>
+        <div class="td-cols">
+          <div class="td-col td-col-doing" data-dash-col="doing">
+            <h3><span>🏃 진행 중</span><b class="count" data-dash-count="doing">0</b></h3>
+            <div class="td-cards" data-dash-cards="doing"></div>
+          </div>
+          <div class="td-col td-col-todo" data-dash-col="todo">
+            <h3><span>📋 할 일 · 대기</span><b class="count" data-dash-count="todo">0</b></h3>
+            <div class="td-cards" data-dash-cards="todo"></div>
+          </div>
+        </div>
+        <div class="td-foot">
+          <span class="td-note" id="dashNote">실시간 동기화 · 카드의 버튼으로 상태를 바로 바꿀 수 있어요</span>
+          <button type="button" class="btn btn-ghost btn-tiny" id="dashOpenBoard">📋 공유 업무 보드로 ↓</button>
+        </div>
+      </div>
+    </section>
 
     <div id="personDetail" class="person-detail" hidden></div>
     <div id="roomCard" class="room-card" hidden></div>
@@ -658,6 +686,6 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="office3d.js?v=20261203d"></script>
-<script src="app.js?v=20261218b"></script>
+<script src="app.js?v=20261218c"></script>
 </body>
 </html>

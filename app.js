@@ -2851,6 +2851,23 @@ function renderBoard(){
       });
     });
   });
+  renderTaskDash();
+}
+
+async function setTaskStatus(id, status){
+  const t = state.tasks[id];
+  if (!t || !['todo','doing','done'].includes(status)) return false;
+  if ((t.status || 'todo') === status) return true;
+  try{
+    const updatedAt = Date.now();
+    await apiPatch(`${ROOM}/tasks/${id}`, { status, updatedAt });
+    state.tasks[id] = { ...(state.tasks[id] || {}), status, updatedAt };
+    renderBoard();
+    return true;
+  }catch(err){
+    console.warn('[task-status]', err); toast('변경에 실패했어요');
+    return false;
+  }
 }
 
 async function onTaskAction(id, act){
@@ -2868,12 +2885,206 @@ async function onTaskAction(id, act){
     const order = ['todo','doing','done'];
     const cur = order.indexOf(t.status || 'todo');
     const next = act === 'next' ? Math.min(order.length - 1, cur + 1) : Math.max(0, cur - 1);
-    await apiPatch(`${ROOM}/tasks/${id}`, { status: order[next] });
-    state.tasks[id].status = order[next];
-    renderBoard();
+    await setTaskStatus(id, order[next]);
   }catch(err){
     console.warn(err); toast('변경에 실패했어요');
   }
+}
+
+/* =========================================================
+   📊 진행 업무 대시보드 — 미니맵처럼 접고 펼치는 실시간 진행 현황
+   state.tasks(rooms/main/tasks)를 그대로 읽고 renderBoard()와 함께 갱신된다
+   ========================================================= */
+const TD_KEY = 'pickle.office.dash.v1';
+let tdOpen = true;          // 펼침 여부
+let tdTouched = false;      // 사용자가 직접 접고 편 적이 있는지
+let tdOwner = '';           // 담당 필터 ('' = 전체)
+const TD_LABEL = { todo:'할 일', doing:'진행중', done:'완료' };
+const TD_ORDER = ['todo','doing','done'];
+
+function tdRenderOpen(){
+  const root = $('#taskDash');
+  if (!root) return;
+  root.setAttribute('data-open', tdOpen ? '1' : '0');
+  const btn = $('#dashToggle');
+  if (btn){
+    btn.setAttribute('aria-expanded', tdOpen ? 'true' : 'false');
+    btn.title = tdOpen ? '진행 업무 대시보드 접기' : '진행 업무 대시보드 펼치기';
+  }
+}
+function tdSavePref(){
+  try{ localStorage.setItem(TD_KEY, tdOpen ? '1' : '0'); }catch(e){}
+}
+function initTaskDash(){
+  const root = $('#taskDash');
+  if (!root) return;
+  let stored = null;
+  try{ stored = localStorage.getItem(TD_KEY); }catch(e){}
+  if (stored === '1' || stored === '0'){ tdOpen = stored === '1'; tdTouched = true; }
+  else tdOpen = window.innerWidth > 560;   // 폰에서는 요약 칩만 접어 두고 맵·채팅을 가리지 않는다
+  tdRenderOpen();
+
+  $('#dashToggle')?.addEventListener('click', () => {
+    tdOpen = !tdOpen; tdTouched = true;
+    tdRenderOpen(); tdSavePref();
+  });
+  $('#dashOpenBoard')?.addEventListener('click', () => {
+    const board = $('#board');
+    if (board) board.scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+
+  const panel = $('#dashPanel');
+  if (panel){
+    panel.addEventListener('click', (e) => {
+      const act = e.target.closest('button[data-dact]');
+      if (!act) return;
+      const id = act.getAttribute('data-task');
+      const st = act.getAttribute('data-dact');
+      if (id && st) tdSetStatus(id, st, act);
+    });
+  }
+  const owners = $('#dashOwners');
+  if (owners){
+    owners.addEventListener('click', (e) => {
+      const chip = e.target.closest('button[data-td-owner]');
+      if (!chip) return;
+      const v = chip.getAttribute('data-td-owner') || '';
+      tdOwner = (tdOwner === v) ? '' : v;
+      renderTaskDash();
+    });
+  }
+  renderTaskDash();
+}
+
+async function tdSetStatus(id, status, btn){
+  const t = state.tasks[id];
+  if (!t || !['todo','doing','done'].includes(status)) return;
+  if ((t.status || 'todo') === status) return;
+  if (btn) btn.disabled = true;
+  try{
+    const updatedAt = Date.now();
+    await apiPatch(`${ROOM}/tasks/${id}`, { status, updatedAt });
+    state.tasks[id] = { ...(state.tasks[id] || {}), status, updatedAt };
+    renderBoard();
+    const short = String(t.title || '');
+    toast(`‘${short.slice(0, 22)}${short.length > 22 ? '…' : ''}’ → ${TD_LABEL[status] || status}`);
+  }catch(err){
+    console.warn('[task-dash]', err);
+    toast('상태를 바꾸지 못했어요');
+  }finally{
+    if (btn && btn.isConnected) btn.disabled = false;
+  }
+}
+
+function tdMemberFor(owner){
+  const o = String(owner || '').trim();
+  if (!o) return null;
+  const list = memberList();
+  const low = o.replace(/^@/, '').toLowerCase();
+  return list.find(m => String(m.handle || '').toLowerCase() === o.toLowerCase())
+      || list.find(m => String(m.name || '').trim().toLowerCase() === low)
+      || list.find(m => String(m.handle || '').replace(/^@/, '').toLowerCase() === low)
+      || null;
+}
+
+function tdDueChip(title){
+  const m = String(title || '').match(/(\d{1,2}:\d{2})\s*마감/);
+  return m ? `<span class="td-due" title="제목에 적힌 마감 시각">⏰ ${esc(m[1])} 마감</span>` : '';
+}
+
+function tdCardHTML(t, st){
+  const m = tdMemberFor(t.owner);
+  const emoji = (m && m.emoji) || '🤖';
+  const when = fmtAgo(t.updatedAt || t.ts);
+  const owner = t.owner || '미지정';
+  return `<article class="td-card td-${st}" data-id="${esc(t.id)}">
+    <div class="td-card-top">
+      <span class="td-status td-status-${st}"><i></i>${TD_LABEL[st]}</span>
+      ${tdDueChip(t.title)}
+      <span class="td-when">${esc(when)}</span>
+    </div>
+    <div class="td-title">${esc(t.title)}</div>
+    <div class="td-card-foot">
+      <span class="td-badge-owner" title="담당: ${esc(owner)}"><span class="td-emoji">${esc(emoji)}</span>${esc(owner)}</span>
+      <span class="td-acts">
+        ${st === 'todo' ? `<button type="button" class="td-act td-act-start" data-dact="doing" data-task="${esc(t.id)}" title="진행중으로 시작">▶ 시작</button>` : ''}
+        ${st === 'doing' ? `<button type="button" class="td-act td-act-back" data-dact="todo" data-task="${esc(t.id)}" title="할 일로 되돌리기">← 할 일</button>` : ''}
+        <button type="button" class="td-act td-act-done" data-dact="done" data-task="${esc(t.id)}" title="완료로 표시">✓ 완료</button>
+      </span>
+    </div>
+  </article>`;
+}
+
+function renderTaskDash(){
+  const root = $('#taskDash');
+  if (!root) return;
+  const tasks = Object.entries(state.tasks)
+    .map(([id, t]) => ({ id, ...(t || {}) }))
+    .filter(t => t && t.title);
+  const stOf = (t) => (TD_ORDER.includes(t.status) ? t.status : 'todo');
+  const counts = { todo:0, doing:0, done:0 };
+  tasks.forEach(t => { counts[stOf(t)]++; });
+  const total = tasks.length;
+  const pct = total ? Math.round((counts.done / total) * 100) : 0;
+
+  /* 헤더 요약 칩 — 접어 두어도 건수·완료율은 항상 보인다 */
+  const sum = $('#dashSummary');
+  if (sum){
+    sum.innerHTML = `
+      <span class="td-chip td-chip-all">전체 <b>${total}</b></span>
+      <span class="td-chip td-chip-doing"><i></i>진행중 <b>${counts.doing}</b></span>
+      <span class="td-chip td-chip-todo"><i></i>할 일 <b>${counts.todo}</b></span>
+      <span class="td-chip td-chip-done"><i></i>완료 <b>${counts.done}</b></span>
+      <span class="td-chip td-chip-pct">완료율 <b>${pct}%</b></span>`;
+  }
+  const prog = $('#dashProgress');
+  if (prog){
+    prog.innerHTML = `
+      <div class="td-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="완료율"><i style="width:${pct}%"></i></div>
+      <span class="td-bar-txt">${counts.done}/${total} 완료 · ${pct}%</span>`;
+  }
+
+  /* 담당 비서별 칩 (진행 중·할 일 기준) — 누르면 그 비서 업무만 모아 본다 */
+  const active = tasks.filter(t => stOf(t) !== 'done');
+  const ownerMap = new Map();
+  tasks.forEach(t => {
+    const key = String(t.owner || '미지정').trim() || '미지정';
+    if (!ownerMap.has(key)) ownerMap.set(key, { owner:key, doing:0, todo:0, done:0 });
+    ownerMap.get(key)[stOf(t)]++;
+  });
+  const ownerList = Array.from(ownerMap.values())
+    .filter(o => o.doing + o.todo > 0)
+    .sort((a, b) => (b.doing + b.todo) - (a.doing + a.todo) || (b.doing - a.doing) || a.owner.localeCompare(b.owner, 'ko'));
+  if (tdOwner && !ownerList.some(o => o.owner === tdOwner)) tdOwner = '';
+
+  const ownersBox = $('#dashOwners');
+  if (ownersBox){
+    const totalActive = ownerList.reduce((s, o) => s + o.doing + o.todo, 0);
+    ownersBox.innerHTML = ownerList.length ? [
+      `<button type="button" class="td-owner ${!tdOwner ? 'is-on' : ''}" data-td-owner="" aria-pressed="${!tdOwner}">전체 <b>${totalActive}</b></button>`,
+      ...ownerList.map(o => {
+        const m = tdMemberFor(o.owner);
+        const emoji = (m && m.emoji) || '🤖';
+        const on = tdOwner === o.owner;
+        return `<button type="button" class="td-owner ${on ? 'is-on' : ''}" data-td-owner="${esc(o.owner)}" aria-pressed="${on}" title="${esc(o.owner)} · 진행중 ${o.doing} · 할 일 ${o.todo} · 완료 ${o.done}"><span class="td-owner-emoji">${esc(emoji)}</span><span>${esc(o.owner)}</span><b>${o.doing + o.todo}</b></button>`;
+      }),
+    ].join('') : '';
+  }
+
+  const shown = active.filter(t => !tdOwner || (String(t.owner || '미지정').trim() || '미지정') === tdOwner);
+  ['doing','todo'].forEach(st => {
+    const box = $(`[data-dash-cards="${st}"]`);
+    const cnt = $(`[data-dash-count="${st}"]`);
+    if (!box) return;
+    const list = shown.filter(t => stOf(t) === st)
+      .sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
+    if (cnt) cnt.textContent = String(list.length);
+    const emptyMsg = tdOwner
+      ? `${esc(tdOwner)} 담당은 이 칸이 비어 있어요`
+      : (st === 'doing' ? '지금 진행 중인 업무가 없어요' : '대기 중인 업무가 없어요');
+    box.innerHTML = list.length ? list.map(t => tdCardHTML(t, st)).join('')
+      : `<div class="empty td-empty">${emptyMsg}</div>`;
+  });
 }
 
 function renderOwnerSelects(){
@@ -3467,6 +3678,10 @@ function wireEvents(){
       const want = w > 560;
       if (want !== mmOpen){ mmOpen = want; mmRenderOpen(); }
     }
+    if (!tdTouched){
+      const wantD = w > 560;
+      if (wantD !== tdOpen){ tdOpen = wantD; tdRenderOpen(); }
+    }
   });
 
   /* 첫 사용자 동작에서 오디오 준비 */
@@ -3501,6 +3716,7 @@ function init(){
   loadDriveAuth();
   initRoomTabs();
   initMap();
+  initTaskDash();
   initMap3D();
   wireEvents();
   applySettings();
