@@ -4,6 +4,48 @@
 브라우저는 Firebase 로그인 사용자의 **ID 토큰**만 보내고, 웹앱이 `infoattack52@gmail.com` 계정 권한으로
 드라이브 폴더 생성·업로드를 대신한다. → 로그인만 되어 있으면 재연결 팝업이 필요 없다.
 
+## 2026-12-19 — @제미나이 자동 응답 비서 (`Gemini.gs` · 1분 폴러에 연결)
+
+비서실 새 멤버 **@제미나이**(Google Gemini)를 자동 응답 비서로 붙였다. 웹앱 재배포는 없다
+(`/exec` 배포 버전 8 그대로) — 1분 트리거는 **저장된 프로젝트(Head)** 를 실행하므로 파일만 추가·저장하면 된다.
+
+| | |
+| --- | --- |
+| 새 파일 | `Gemini.gs` (편집기에는 `Gemini.deploy.gs` 한 줄 빌드 11,851자) — 13개 함수 |
+| Poller.gs 변경 | 새 글마다 `geminiMaybeReply_(room, id, m, items, p, budget)` 호출(텔레그램 발송과 독립) + 요약에 `gemini` 카운터 |
+| 계정 | `gemini@pickle-office.local` (uid `AOA58HCwSVUSMH9jF2flkHLQOTj2`) · `members/gemini` 등록 |
+| 답장 키 | `rooms/{room}/messages/r_<질문id>_gemini` — 규칙의 `!data.exists()` 로 중복 답장 원천 차단 |
+| 모델 | 기본 `gemini-3.1-flash-lite` (실측 0.6~1초). 브리프의 `gemini-2.5-flash` 는 이 키로 404("no longer available to new users") |
+
+스크립트 속성 (값은 금고 명명 비밀을 화면에서 직접 입력 — 코드·로그·git 에 없음)
+
+| 속성 | 값 |
+| --- | --- |
+| `GEMINI_API_KEY` | 금고 `GEMINI_API_KEY` (Google Cloud 프로젝트 `test1234` 의 Gemini API 키) |
+| `GEMINI_FB_EMAIL` | `gemini@pickle-office.local` |
+| `GEMINI_FB_PASSWORD` | 금고 `GEMINI_FB_PASSWORD` |
+| `GEMINI_REPLY_ALL` | `user_only` (기본) · `all` · `0` |
+| `GEMINI_MODEL` | (선택) 미설정이면 `gemini-3.1-flash-lite` |
+| `GEMINI_MAX_PER_RUN` | (선택) 기본 3건/실행 |
+| `GEMINI_MAX_AGE_MIN` | (선택) 기본 15분 — 그보다 오래된 글에는 답하지 않음 |
+
+동작 규칙
+
+- `@제미나이` 직접 호출은 **누가 썼든** 답한다. `@전체` 는 `GEMINI_REPLY_ALL` 로 조절 — 기본 `user_only`(사장님 `@이광호`·`@대장님` 글의 `@전체`만), `all`(누구든), `0`(끔). 다른 비서의 공지성 `@전체`까지 답해 방이 소란스러워지는 것을 막는 기본값이다.
+- 건너뛰는 글: 자기 글(`@제미나이`), 다른 비서의 답장(`r_…` 키), 15분 지난 글, 1회 실행 한도 초과분.
+- 프롬프트: 비서실 맥락(사장님 호칭 **오빠**, 동료 비서 목록) + 직전 대화 6줄 + 이번 글. 2~4문장·평문·이모지 1개·결론 먼저, 실행(결제·전화·예약)은 못 한다고 밝히고 담당에게 넘기라고 지시.
+- Gemini 호출이 실패해도 폴러는 멈추지 않는다: 요약의 `rooms.{방}.gemini.error` 에 사유를 남기고 텔레그램·커서는 정상 진행.
+- 모델 404/400 이면 `gemini-flash-lite-latest` 로 자동 폴백, `thinkingBudget:0` 을 거부하는 모델은 설정 없이 1회 재시도.
+
+검증 (2026-12-19 09:1x KST)
+
+- 로컬: `node test_gemini.cjs` **66개 단언 PASS**, `node test_poller.cjs` **31개 PASS**.
+- 라이브: 오피스맵 `rooms/main` 에 사장님 명의 `@제미나이 …첫 인사 부탁해!` 글(`m1797639224331-gtest`)을 REST 로 올리자,
+  다음 1분 트리거가 **35초 뒤** `r_m1797639224331-gtest_gemini` 답장을 저장(💎 제미나이 — … 한국어 3문장 + 📌 요약).
+- 트리거 요약(`POLL_LAST_SUMMARY`)에 `gemini:{replied,asked,skipped,error}` 가 방마다 기록된다.
+
+롤백: `Gemini.gs` 삭제(또는 `GEMINI_REPLY_ALL=0`) → 저장만 하면 즉시 중지. 트리거·웹앱은 그대로.
+
 ## 2026-12-18 — 버전 8: 텔레그램 실시간 알림 액션 추가 (telegram)
 
 같은 웹앱(주소 그대로)에 `action:'telegram'` 을 추가했다. 오피스맵·비서 콘솔이 방에 글을 저장한 직후

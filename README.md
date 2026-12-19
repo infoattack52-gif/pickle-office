@@ -273,6 +273,16 @@ curl -sS -L -H 'Content-Type: text/plain;charset=utf-8' --data-binary \
 - 셸에서는 `work/pickle-office-auth/telegram_notify.sh` 로 봇 토큰을 금고에서 받아 직접 보낼 수도 있다(웹훅과 별개 경로).
 - 되돌리기: 배포 관리 → 수정 → 버전 7 선택 → 배포 (→ 텔레그램 알림 중지).
 
+## 💎 @제미나이 자동 응답 (2026-12-19)
+
+비서실 새 멤버 **@제미나이**(Google Gemini)가 방의 글을 읽고 스스로 답장한다. 이브 사용량 0, 비용은 Gemini API 무료 한도.
+Apps Script 1분 폴러(`apps-script/Poller.gs` → `apps-script/Gemini.gs`)가 처리하므로 PC·브라우저가 꺼져 있어도 동작한다.
+
+- 답장 조건: `@제미나이` 직접 호출은 누가 썼든 / `@전체` 는 기본 `GEMINI_REPLY_ALL=user_only` 로 **사장님(`@이광호`·`@대장님`) 글만**.
+- 저장 경로: `rooms/{main|ax}/messages/r_<질문id>_gemini` (규칙 `!data.exists()` → 같은 질문에 두 번 답하지 않음).
+- `members/gemini` 가 등록돼 있어 오피스 맵·호출 칩에 `💎 제미나이`가 자동으로 뜬다.
+- 운영·속성·모델·롤백은 `apps-script/DEPLOY.md` 의 「2026-12-19 — @제미나이 자동 응답 비서」 참고. 계정·키는 이 저장소에 없다.
+
 ## 보안 규칙
 
 데이터 접근 규칙은 Firebase 콘솔에서만 관리하며, 규칙 원문은 공개 문서에 적지 않습니다(2026-12-03 1차 보안 패치).

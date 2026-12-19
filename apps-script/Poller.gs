@@ -18,7 +18,12 @@
  *        'tg:'+id 로 10분 1회 제한되므로, 웹훅과 겹쳐도 두 번 울리지 않는다.
  *   4) 처리한 메시지의 최대 ts 로 커서를 갱신. 발송 실패 글이 있으면 거기서 멈추고 다음 실행에 재시도.
  *
- * 주의: Utilities.sleep 없음 — 1회 0.5~1초 안에 끝난다.
+ * 2026-12-19 추가 — @제미나이 자동 응답
+ *   같은 새 글에 대해 Gemini.gs 의 geminiMaybeReply_() 를 부른다. 텔레그램 발송과 독립이라
+ *   사장님 글(@이광호, 텔레그램 제외 대상)의 멘션에도 답한다. 답장은 1회 실행 최대
+ *   GEMINI_MAX_PER_RUN(기본 3)건, Gemini 호출이 느려도 폴러는 실패로 멈추지 않고 계속 진행한다.
+ *
+ * 주의: Utilities.sleep 없음 — 1회 1~2초(제미나이 답장 시 +1~3초).
  * 무료 계정 일일 트리거 실행 한도 90분/일 안에서 1분 주기(하루 약 12~20분)로 충분하다.
  * 비밀번호·토큰은 스크립트 속성에만 있고 코드·로그·응답에 찍지 않는다.
  */
@@ -41,6 +46,7 @@ function pollOfficeMessages() {
     return;
   }
   var summary = { at: new Date().toISOString(), sent: 0, skipped: 0, scanned: 0, rooms: {} };
+  var geminiBudget = { count: 0 };     /* 이번 실행에서 @제미나이 답장을 시도할 수 있는 횟수 */
   try {
     var now = Date.now();
     /* 최초 실행: 커서만 현재 시각으로 박고 종료 — 지난 글은 보내지 않는다. */
@@ -85,9 +91,20 @@ function pollOfficeMessages() {
       items.sort(function (a, b) { return a.ts - b.ts || (a.id < b.id ? -1 : 1); });
 
       var cursor = last;
-      var roomStats = { scanned: ids.length, fresh: items.length, sent: 0, skipped: 0 };
+      var roomStats = { scanned: ids.length, fresh: items.length, sent: 0, skipped: 0, gemini: { replied: 0, asked: 0, skipped: 0, error: '' } };
       for (var p = 0; p < items.length; p++) {
         var it = items[p];
+
+        /* 1) @제미나이 자동 응답 (텔레그램 제외 대상인 사장님 글에도 답한다) */
+        if (typeof geminiMaybeReply_ === 'function') {
+          var gem = geminiMaybeReply_(spec.room, it.id, it.m, items, p, geminiBudget);
+          if (gem && gem.replied) roomStats.gemini.replied++;
+          else if (gem && gem.error) { roomStats.gemini.error = String(gem.error).slice(0, 80); roomStats.gemini.asked++; }
+          else if (gem && gem.asked) roomStats.gemini.asked++;
+          else roomStats.gemini.skipped++;
+        }
+
+        /* 2) 텔레그램 알림 */
         if (POLL_EXCLUDE_FROM.indexOf(String(it.m.from || '').trim()) >= 0) {
           cursor = Math.max(cursor, it.ts);   /* 사장님 글은 보내지 않고 지나간다 */
           continue;
