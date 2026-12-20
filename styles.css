@@ -289,13 +289,13 @@ body{
 
 /* 🏢 전체 비서실 | 🧠 AX 전용 방 — 방 탭 (2026-12-16) */
 .room-tabs{
-  display:flex;gap:6px;padding:4px;margin:0 0 10px;
+  display:flex;flex-wrap:wrap;gap:5px;padding:4px;margin:0 0 10px;
   background:#f6f0fb;border:1px solid #e9def5;border-radius:12px;
 }
 .room-tab{
-  flex:1 1 0;min-width:0;font:inherit;font-size:calc(13.5px * var(--fs-unit));font-weight:700;
+  flex:1 1 auto;min-width:0;font:inherit;font-size:calc(12.5px * var(--fs-unit));font-weight:700;
   color:#7a6a8e;background:transparent;border:1px solid transparent;border-radius:9px;
-  padding:8px 10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  padding:8px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   transition:background .15s,color .15s,border-color .15s;
 }
 .room-tab:hover{background:#efe6f8}
