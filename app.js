@@ -14,6 +14,16 @@ const ROOM = 'rooms/main';
    · 전체 비서실(rooms/main)과 메시지가 섞이지 않는다.
    · @AX전문가가 이 방(rooms/ax/messages)에 답장을 올리고, 5분 감시(check.sh)가 이 방의 새 글을 잡는다. */
 const AX_ROOM = 'rooms/ax';
+/* ☯️ 기문둔갑 전용 방 (2026-12-20 신설) — @기문전문가(홍국기문명리·기문둔갑 지식 DB) 전용. */
+const GIMUN_ROOM = 'rooms/gimun';
+const ROOM_DEFS = {
+  main:  { path:ROOM,       store:'messages',      files:'files',      ts:'newestTs',     badge:'#tabMainBadge',  roomName:'전체 비서실' },
+  ax:    { path:AX_ROOM,    store:'axMessages',    files:'axFiles',    ts:'newestAxTs',   badge:'#tabAxBadge',    roomName:'AX 전용 방',
+           expert:'@AX전문가', expertKey:'ax_expert', expertName:'AX전문가', expertEmoji:'🧠', placeholderNote:'보내면 @AX전문가가 1~2초 안에 답해요' },
+  gimun: { path:GIMUN_ROOM, store:'gimunMessages', files:'gimunFiles', ts:'newestGimunTs',badge:'#tabGimunBadge', roomName:'기문둔갑 전용 방',
+           expert:'@기문전문가', expertKey:'gimun_expert', expertName:'기문전문가', expertEmoji:'☯️', placeholderNote:'보내면 @기문전문가가 지식 DB 근거로 답해요' },
+};
+const DEDICATED_ROOMS = ['ax','gimun'];
 const ROOM_TABS = {
   main: { id:'main', path:ROOM, hint:'@이름 으로 말 걸면 그 피클에게 업무가 갑니다',
           placeholder:'메시지를 입력하세요 (사진은 📎·드래그·Ctrl+V)',
@@ -21,6 +31,9 @@ const ROOM_TABS = {
   ax:   { id:'ax', path:AX_ROOM, hint:'AX 전환 질문 전용 · 보내면 @AX전문가가 1~2초 안에 답합니다',
           placeholder:'AX 전환 질문을 입력하세요 — 보내면 @AX전문가에게 전달돼요',
           empty:'아직 AX 전용 방에 글이 없어요. AX 전환 질문을 남겨 보세요 — <b>@AX전문가</b>가 근거 논문과 실제 케이스로 답합니다.' },
+  gimun:{ id:'gimun', path:GIMUN_ROOM, hint:'☯️ 홍국기문명리·기문둔갑 전용 방 · 보내면 @기문전문가가 지식 DB 근거로 답합니다',
+          placeholder:'기문둔갑·홍국기문명리 질문을 입력하세요 — 보내면 @기문전문가에게 전달돼요',
+          empty:'아직 기문둔갑 전용 방에 글이 없어요. 홍국기문명리·기문둔갑 질문을 남겨 보세요 — <b>@기문전문가</b>가 교재·논문·사례 근거로 답합니다.' },
 };
 const ROOM_PREF_KEY = 'pickle.office.room.v1';
 /* 메시지를 남기면 함께 알릴 러버블 비서 웹훅 */
@@ -149,16 +162,19 @@ const state = {
   members: {},
   messages: {},
   axMessages: {},       // rooms/ax/messages — 🧠 AX 전용 방
+  gimunMessages: {},    // rooms/gimun/messages — ☯️ 기문둔갑 전용 방
   tasks: {},
   files: {},            // DB 파일함에서 직접 읽어 온 것 (지연 로딩)
   axFiles: {},          // rooms/ax/files — AX 전용 방 첨부
+  gimunFiles: {},       // rooms/gimun/files — 기문둔갑 전용 방 첨부
   drive: {},            // rooms/main/drive — 구글 드라이브 폴더 트리
   lastMsgByHandle: {},
   newestTs: 0,
   newestAxTs: 0,
+  newestGimunTs: 0,
 };
-let activeRoom = 'main';               // 지금 보고 있는 방 탭: 'main' | 'ax'
-const roomUnread = { main: 0, ax: 0 }; // 다른 방에 새 글이 오면 탭에 뱃지로 표시
+let activeRoom = 'main';               // 지금 보고 있는 방 탭: 'main' | 'ax' | 'gimun'
+const roomUnread = { main: 0, ax: 0, gimun: 0 }; // 다른 방에 새 글이 오면 탭에 뱃지로 표시
 /* ☁️ 드라이브 액세스 토큰 (localStorage 보관 · 로그아웃하면 흔적까지 삭제) */
 let driveAuth = { token:'', exp:0, email:'', last:0 };
 let uploadTargetId = LOCAL_TARGET;
@@ -173,7 +189,7 @@ let fileFilter = 'all';
 let sending = false;
 let staged = [];               // 전송 대기 첨부
 const knownMsgIds = new Set(); // 알림음용
-const lastChatCountByRoom = { main: 0, ax: 0 };
+const lastChatCountByRoom = { main: 0, ax: 0, gimun: 0 };
 
 /* ---------- 유틸 ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -303,11 +319,15 @@ async function http(method, path, body, retried){
 const apiPut    = (p, d) => http('PUT', p, d);
 const apiPatch  = (p, d) => http('PATCH', p, d);
 const apiDelete = (p)    => http('DELETE', p);
-function roomPath(room){ return room === 'ax' ? AX_ROOM : ROOM; }
-function messagesOf(room){ return room === 'ax' ? state.axMessages : state.messages; }
-function filesOfRoom(room){ return room === 'ax' ? state.axFiles : state.files; }
+function roomPath(room){ return (ROOM_DEFS[room] || ROOM_DEFS.main).path; }
+function messagesOf(room){ return state[(ROOM_DEFS[room] || ROOM_DEFS.main).store]; }
+function filesOfRoom(room){ return state[(ROOM_DEFS[room] || ROOM_DEFS.main).files]; }
+function isDedicated(room){ return DEDICATED_ROOMS.includes(room); }
+function allMessagesList(){
+  return [...Object.values(state.messages), ...Object.values(state.axMessages), ...Object.values(state.gimunMessages)];
+}
 function roomMsgQuery(room){ return `${roomPath(room)}/messages.json?orderBy=%22ts%22&limitToLast=${MAX_CHAT_MESSAGES}`; }
-function findMessage(id){ return state.messages[id] || state.axMessages[id] || null; }
+function findMessage(id){ return state.messages[id] || state.axMessages[id] || state.gimunMessages[id] || null; }
 const MSG_QUERY = roomMsgQuery('main');
 
 /* ---------- 데이터 로드 ---------- */
@@ -316,7 +336,7 @@ function normalizeMap(obj){
   return obj;
 }
 function indexMessages(){
-  const all = [...Object.values(state.messages), ...Object.values(state.axMessages)];
+  const all = allMessagesList();
   const byHandle = {};
   all.forEach(m => {
     if (!m || !m.from) return;
@@ -324,20 +344,23 @@ function indexMessages(){
     if (!cur || (Number(m.ts) || 0) > (Number(cur.ts) || 0)) byHandle[m.from] = m;
   });
   state.lastMsgByHandle = byHandle;
-  let newest = 0, newestAx = 0;
+  let newest = 0, newestAx = 0, newestGimun = 0;
   Object.values(state.messages).forEach(m => { const t = Number(m.ts) || 0; if (t > newest) newest = t; });
   Object.values(state.axMessages).forEach(m => { const t = Number(m.ts) || 0; if (t > newestAx) newestAx = t; });
+  Object.values(state.gimunMessages).forEach(m => { const t = Number(m.ts) || 0; if (t > newestGimun) newestGimun = t; });
   state.newestTs = newest;
   state.newestAxTs = newestAx;
+  state.newestGimunTs = newestGimun;
 }
 
 async function loadAll(opts = {}){
   try{
-    const jobs = [http('GET','members'), http('GET', roomMsgQuery('main')), http('GET', roomMsgQuery('ax')), http('GET', `${ROOM}/tasks`), http('GET', `${ROOM}/drive`)];
-    const [members, messages, axMessages, tasks, drive] = await Promise.all(jobs);
+    const jobs = [http('GET','members'), http('GET', roomMsgQuery('main')), http('GET', roomMsgQuery('ax')), http('GET', roomMsgQuery('gimun')), http('GET', `${ROOM}/tasks`), http('GET', `${ROOM}/drive`)];
+    const [members, messages, axMessages, gimunMessages, tasks, drive] = await Promise.all(jobs);
     state.members    = normalizeMap(members);
     state.messages   = normalizeMap(messages);
     state.axMessages = normalizeMap(axMessages);
+    state.gimunMessages = normalizeMap(gimunMessages);
     state.tasks      = normalizeMap(tasks);
     state.drive      = normalizeMap(drive);
     indexMessages();
@@ -363,12 +386,12 @@ async function loadTasks(){
   }catch(e){ console.warn('[tasks]', e); }
 }
 async function loadMessages(room = 'main'){
-  const key = room === 'ax' ? 'axMessages' : 'messages';
+  const key = (ROOM_DEFS[room] || ROOM_DEFS.main).store;
   try{
     state[key] = normalizeMap(await http('GET', roomMsgQuery(room)));
     indexMessages();
     renderChat(); renderPeople(); renderStrip(); renderPersonDetail(); renderFileBox();
-    if (room === 'ax') syncRoomTabs();
+    if (isDedicated(room)) syncRoomTabs();
     maybeNotify();
   }catch(e){ console.warn('[messages]', e); }
 }
@@ -413,7 +436,8 @@ function handleStreamEvent(ev, payload){
   }
   if (path === '/rooms/main/messages'){ loadMessages('main'); return; }
   if (path === '/rooms/ax/messages'){ loadMessages('ax'); return; }
-  m = path.match(/^\/rooms\/(main|ax)\/messages\/([^/]+)$/);
+  if (path === '/rooms/gimun/messages'){ loadMessages('gimun'); return; }
+  m = path.match(/^\/rooms\/(main|ax|gimun)\/messages\/([^/]+)$/);
   if (m){
     const room = m[1];
     const id = m[2];
@@ -423,7 +447,7 @@ function handleStreamEvent(ev, payload){
     else store[id] = { ...(store[id] || {}), ...data };
     indexMessages();
     renderChat(); renderPeople(); renderStrip(); renderPersonDetail(); renderFileBox();
-    if (room === 'ax') syncRoomTabs();
+    if (isDedicated(room)) syncRoomTabs();
     if (Object.keys(store).length !== before){
       if (room !== activeRoom) bumpRoomUnread(room, 1);
       maybeNotify();
@@ -453,6 +477,18 @@ function handleStreamEvent(ev, payload){
     const id = m[1];
     if (ev === 'cancel' || data === null) delete state.axFiles[id];
     else state.axFiles[id] = { ...(state.axFiles[id] || {}), ...data, id };
+    renderFileBox();
+    return;
+  }
+  if (path === '/rooms/gimun/files'){
+    state.gimunFilesStale = true;
+    return;
+  }
+  m = path.match(/^\/rooms\/gimun\/files\/([^/]+)$/);
+  if (m && (data === null || typeof data === 'object')){
+    const id = m[1];
+    if (ev === 'cancel' || data === null) delete state.gimunFiles[id];
+    else state.gimunFiles[id] = { ...(state.gimunFiles[id] || {}), ...data, id };
     renderFileBox();
     return;
   }
@@ -534,26 +570,31 @@ function stopPolling(){
 async function pollTick(){
   if (streaming) { stopPolling(); return; }
   try{
-    const [members, tasks, head, headAx] = await Promise.all([
+    const [members, tasks, head, headAx, headGimun] = await Promise.all([
       http('GET','members'),
       http('GET', `${ROOM}/tasks`),
       http('GET', `${ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
       http('GET', `${AX_ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
+      http('GET', `${GIMUN_ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
     ]);
     state.members = normalizeMap(members);
     state.tasks = normalizeMap(tasks);
     const newestOf = (o) => { const arr = o ? Object.values(o) : []; return arr.length ? (Number(arr[0].ts) || 0) : 0; };
     const newest = newestOf(head);
     const newestAx = newestOf(headAx);
+    const newestGimun = newestOf(headGimun);
     const mainChanged = newest !== state.newestTs;
     const axChanged = newestAx !== state.newestAxTs;
-    if (mainChanged || axChanged || !loadedOnce){
+    const gimunChanged = newestGimun !== state.newestGimunTs;
+    if (mainChanged || axChanged || gimunChanged || !loadedOnce){
       if (mainChanged || !loadedOnce) state.messages = normalizeMap(await http('GET', roomMsgQuery('main')));
       if (axChanged || !loadedOnce) state.axMessages = normalizeMap(await http('GET', roomMsgQuery('ax')));
+      if (gimunChanged || !loadedOnce) state.gimunMessages = normalizeMap(await http('GET', roomMsgQuery('gimun')));
       indexMessages();
       loadedOnce = true;
       renderAll();
       if (axChanged && activeRoom !== 'ax') bumpRoomUnread('ax', 1);
+      if (gimunChanged && activeRoom !== 'gimun') bumpRoomUnread('gimun', 1);
       maybeNotify();
       return;
     }
@@ -565,10 +606,11 @@ function maybeNotify(){
   if (!knownMsgIds.size){ // 첫 렌더는 알림 없음
     Object.keys(state.messages).forEach(id => knownMsgIds.add(id));
     Object.keys(state.axMessages).forEach(id => knownMsgIds.add(id));
+    Object.keys(state.gimunMessages).forEach(id => knownMsgIds.add(id));
     return;
   }
   let fresh = 0, freshFile = false;
-  [...Object.entries(state.messages), ...Object.entries(state.axMessages)].forEach(([id, m]) => {
+  [...Object.entries(state.messages), ...Object.entries(state.axMessages), ...Object.entries(state.gimunMessages)].forEach(([id, m]) => {
     if (knownMsgIds.has(id)) return;
     knownMsgIds.add(id);
     if (!m || m.from === me.handle) return;
@@ -610,10 +652,12 @@ function renderMentionBar(){
   let items = memberList()
     .map(m => ({ m, token: mentionToken(m) }))
     .filter(x => x.token);
-  /* 🧠 AX 전용 방: 호출 칩을 @AX전문가 하나로 좁혀 방이 깔끔하게 보이게 한다 */
-  if (activeRoom === 'ax'){
-    const ax = items.find(x => String(x.m.handle || '') === '@AX전문가' || x.m.id === 'ax_expert');
-    items = ax ? [ax] : [{ m: { id:'ax_expert', name:'AX전문가', handle:'@AX전문가', emoji:'🧠' }, token:'@AX전문가' }];
+  /* 🧠 AX 전용 방 · ☯️ 기문둔갑 전용 방: 호출 칩을 담당 전문가 하나로 좁혀 방이 깔끔하게 보이게 한다 */
+  if (isDedicated(activeRoom)){
+    const rd = ROOM_DEFS[activeRoom];
+    const who = items.find(x => String(x.m.handle || '') === rd.expert || x.m.id === rd.expertKey);
+    const fallbackId = activeRoom === 'ax' ? 'ax_expert' : 'gimun_expert';
+    items = who ? [who] : [{ m: { id:fallbackId, name:rd.expertName, handle:rd.expert, emoji:rd.expertEmoji }, token:rd.expert }];
   }
   items.sort((a, b) => {
     const pa = a.m.id in MENTION_FIRST ? MENTION_FIRST[a.m.id] : 9;
@@ -637,8 +681,8 @@ function renderMentionBar(){
     return `<button type="button" class="chip" data-mention="${esc(token)}" title="${esc(`${name} ${token}`.trim())}">${esc(label)}${sub}</button>`;
   }).join('');
 
-  bar.innerHTML = activeRoom === 'ax'
-    ? chips + `<span class="chip-note">보내면 @AX전문가가 1~2초 안에 답해요</span>`
+  bar.innerHTML = isDedicated(activeRoom)
+    ? chips + `<span class="chip-note">${esc(ROOM_DEFS[activeRoom].placeholderNote)}</span>`
     : chips + `<button type="button" class="chip chip-all" data-mention="@전체" title="전체에게">📢 @전체</button>`;
 }
 
@@ -2600,7 +2644,7 @@ function renderChat(){
   $$('[data-img]', log).forEach(btn => {
     btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-img');
-      const owner = [...Object.values(state.messages), ...Object.values(state.axMessages)]
+      const owner = allMessagesList()
         .find(mm => attachmentsOf(mm).some(a => a.id === id));
       const att = owner ? attachmentsOf(owner).find(a => a.id === id) : null;
       if (att) openLightbox(att);
@@ -2633,8 +2677,8 @@ function syncRoomTabs(){
   const tab = ROOM_TABS[activeRoom] || ROOM_TABS.main;
   const hint = $('#roomHint'); if (hint) hint.textContent = tab.hint;
   const input = $('#chatInput'); if (input) input.placeholder = tab.placeholder;
-  ['main','ax'].forEach(r => {
-    const badge = r === 'ax' ? $('#tabAxBadge') : $('#tabMainBadge');
+  ['main','ax','gimun'].forEach(r => {
+    const badge = $(ROOM_DEFS[r].badge);
     if (!badge) return;
     const n = roomUnread[r] || 0;
     badge.textContent = n > 99 ? '99+' : String(n);
@@ -2663,7 +2707,7 @@ function initRoomTabs(){
    ========================================================= */
 function collectFiles(){
   const seen = new Map();
-  const allMsgs = [...Object.values(state.messages), ...Object.values(state.axMessages)];
+  const allMsgs = allMessagesList();
   allMsgs.forEach(m => {
     attachmentsOf(m).forEach(a => {
       if (!a || !a.id) return;
@@ -2671,7 +2715,7 @@ function collectFiles(){
       if (!prev || (Number(a.ts) || 0) > (Number(prev.ts) || 0)) seen.set(a.id, { ...a, msgFrom: m.from });
     });
   });
-  [...Object.values(state.files), ...Object.values(state.axFiles)].forEach(a => {
+  [...Object.values(state.files), ...Object.values(state.axFiles), ...Object.values(state.gimunFiles)].forEach(a => {
     if (!a || !a.id || seen.has(a.id)) return;
     seen.set(a.id, a);
   });
@@ -2831,18 +2875,28 @@ function renderBoard(){
     const list = tasks.filter(t => (t.status || 'todo') === st);
     if (counter) counter.textContent = String(list.length);
 
-    box.innerHTML = list.length ? list.map(t => `
+    box.innerHTML = list.length ? list.map(t => {
+      const pr = tdProgressOf(t);
+      const bn = tdBottlenecksOf(t);
+      const aw = t.activeWorker || '';
+      return `
       <div class="tcard ${st === 'done' ? 'is-done' : ''}" data-id="${esc(t.id)}">
         <div class="t-title">${esc(t.title)}</div>
+        <div class="t-prog-row">
+          <div class="t-prog ${pr.pct == null ? 'is-na' : ''}"><i style="width:${pr.pct == null ? 0 : pr.pct}%"></i></div>
+          <span class="t-prog-txt">${pr.pct == null ? '진행률 미산정' : pr.pct + '%'}</span>
+        </div>
+        ${bn.length ? `<div class="t-bn-row">${bn.slice(0, 2).map(b => `<span class="t-bn" title="${esc(b.detail || b.reason)}">⛔ ${esc(b.reason)}</span>`).join('')}</div>` : ''}
         <div class="t-foot">
-          <span class="owner" title="${esc(t.owner || '')}">${esc(t.owner || '미지정')}</span>
+          <span class="owner" title="${esc(t.assignee || t.owner || '')}">담당 ${esc(t.assignee || t.owner || '미지정')}${aw ? ` · 작업 ${esc(aw)}` : ''}</span>
           <span class="acts">
             ${st !== 'todo' ? `<button type="button" class="btn btn-tiny" data-act="prev" title="이전 단계">←</button>` : ''}
             ${st !== 'done' ? `<button type="button" class="btn btn-tiny" data-act="next" title="다음 단계">→</button>` : ''}
             <button type="button" class="btn btn-tiny btn-danger" data-act="del" title="삭제">✕</button>
           </span>
         </div>
-      </div>`).join('') : `<div class="empty">비어 있어요</div>`;
+      </div>`;
+    }).join('') : `<div class="empty">비어 있어요</div>`;
 
     $$('.tcard', box).forEach(card => {
       const id = card.getAttribute('data-id');
@@ -2992,20 +3046,83 @@ function tdDueChip(title){
   return m ? `<span class="td-due" title="제목에 적힌 마감 시각">⏰ ${esc(m[1])} 마감</span>` : '';
 }
 
+/* ---------- 진행률 · 병목 · 현재 작업자 판정 (2026-12-20 대시보드 업그레이드) ---------- */
+const TD_WORKING_RX = /working|근무\s*중|작업\s*중|작업중|진행\s*중/i;
+function tdIsWorking(m){ return !!(m && TD_WORKING_RX.test(String(m.status || ''))); }
+function tdWorkingMembers(){
+  return memberList().filter(tdIsWorking).map(m => ({ ...m, _role: m.role || '', _text: m.statusText || '' }));
+}
+function tdProgressOf(t){
+  if (!t) return { pct: null, basis: '미산정' };
+  if ((t.status || 'todo') === 'done') return { pct: 100, basis: '완료' };
+  if (t.progress !== undefined && t.progress !== null && t.progress !== '' && Number.isFinite(Number(t.progress))){
+    return { pct: clamp(Math.round(Number(t.progress)), 0, 100), basis: '입력값' };
+  }
+  const total = Number(t.totalSteps || 0), done = Number(t.doneSteps || 0);
+  if (total > 0) return { pct: clamp(Math.round((done / total) * 100), 0, 100), basis: `단계 ${done}/${total}` };
+  return { pct: null, basis: '미산정' };
+}
+function tdBottlenecksOf(t){
+  const out = [];
+  if (!t) return out;
+  const blocked = (t.status === 'blocked') || !!t.bottleneck || !!t.blockedReason;
+  if (blocked){
+    out.push({
+      type: 'blocked',
+      reason: t.blockedReason || t.bottleneck || '차단 사유 미기재',
+      unblockOwner: t.unblockOwner || '',
+      waitingSince: t.waitingSince || 0,
+      detail: [t.blockedReason || t.bottleneck || '', t.unblockOwner ? `해소 ${t.unblockOwner}` : '', t.waitingSince ? `대기 시작 ${fmtDate(t.waitingSince)}` : ''].filter(Boolean).join(' · '),
+    });
+  }
+  const owner = String(t.assignee || t.owner || '').trim();
+  if (!owner || owner === '@전체' || owner === '미지정'){
+    out.push({ type: 'no-owner', reason: '담당 미지정', detail: '담당 비서가 지정되지 않았어요' });
+  }
+  const deps = Array.isArray(t.blockedBy) ? t.blockedBy : (t.blockedBy ? [t.blockedBy] : []);
+  deps.forEach(id => {
+    const d = state.tasks[id];
+    if (!d || (d.status || 'todo') !== 'done'){
+      out.push({ type: 'dep', reason: `선행 작업 지연: ${String((d && d.title) || id).slice(0, 26)}`, detail: `선행 작업(${id})이 아직 완료되지 않았어요` });
+    }
+  });
+  if (t.dueAt && Number(t.dueAt) < Date.now() && (t.status || 'todo') !== 'done'){
+    out.push({ type: 'overdue', reason: '마감 초과', detail: `마감 ${fmtDate(t.dueAt)} 경과` });
+  }
+  return out;
+}
+function tdProgressHTML(pr){
+  return `<div class="td-prog-wrap">
+    <div class="td-prog ${pr.pct == null ? 'is-na' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr.pct == null ? 0 : pr.pct}"><i style="width:${pr.pct == null ? 0 : pr.pct}%"></i></div>
+    <span class="td-prog-txt">${pr.pct == null ? '진행률 미산정' : pr.pct + '%'} <small>${esc(pr.basis)}</small></span>
+  </div>`;
+}
+
 function tdCardHTML(t, st){
-  const m = tdMemberFor(t.owner);
+  const owner = String(t.assignee || t.owner || '미지정').trim() || '미지정';
+  const m = tdMemberFor(owner) || tdMemberFor(t.owner);
   const emoji = (m && m.emoji) || '🤖';
   const when = fmtAgo(t.updatedAt || t.ts);
-  const owner = t.owner || '미지정';
-  return `<article class="td-card td-${st}" data-id="${esc(t.id)}">
+  const pr = tdProgressOf(t);
+  const bn = tdBottlenecksOf(t);
+  const aw = String(t.activeWorker || '').trim();
+  const awm = aw ? tdMemberFor(aw) : null;
+  const awLive = !!(m && tdIsWorking(m));
+  return `<article class="td-card td-${st} ${bn.length ? 'has-bn' : ''}" data-id="${esc(t.id)}">
     <div class="td-card-top">
       <span class="td-status td-status-${st}"><i></i>${TD_LABEL[st]}</span>
+      ${st === 'doing' && aw ? `<span class="td-status td-status-live" title="지금 실제 작업 중"><i></i>${esc(aw)} 작업 중</span>` : ''}
       ${tdDueChip(t.title)}
       <span class="td-when">${esc(when)}</span>
     </div>
     <div class="td-title">${esc(t.title)}</div>
+    ${tdProgressHTML(pr)}
+    ${bn.length ? `<div class="td-bn-list">${bn.map(b => `<span class="td-bn td-bn-${esc(b.type)}" title="${esc(b.detail || b.reason)}">${b.type === 'overdue' ? '⏰' : (b.type === 'no-owner' ? '👤' : '⛔')} ${esc(b.reason)}${b.unblockOwner ? ` · 해소 ${esc(b.unblockOwner)}` : ''}${b.waitingSince ? ` · 대기 ${esc(fmtAgo(b.waitingSince) || fmtDate(b.waitingSince))}` : ''}</span>`).join('')}</div>` : ''}
     <div class="td-card-foot">
-      <span class="td-badge-owner" title="담당: ${esc(owner)}"><span class="td-emoji">${esc(emoji)}</span>${esc(owner)}</span>
+      <span class="td-people">
+        <span class="td-badge-owner" title="담당: ${esc(owner)}"><span class="td-emoji">${esc(emoji)}</span>담당 ${esc(owner)}</span>
+        ${aw ? `<span class="td-badge-worker ${awLive ? 'is-live' : ''}" title="지금 작업 중인 비서: ${esc(aw)}"><span class="td-emoji">${esc((awm && awm.emoji) || '⚙️')}</span>작업 ${esc(aw)}${awLive ? ' ●' : ''}</span>` : ''}
+      </span>
       <span class="td-acts">
         ${st === 'todo' ? `<button type="button" class="td-act td-act-start" data-dact="doing" data-task="${esc(t.id)}" title="진행중으로 시작">▶ 시작</button>` : ''}
         ${st === 'doing' ? `<button type="button" class="td-act td-act-back" data-dact="todo" data-task="${esc(t.id)}" title="할 일로 되돌리기">← 할 일</button>` : ''}
@@ -3021,13 +3138,20 @@ function renderTaskDash(){
   const tasks = Object.entries(state.tasks)
     .map(([id, t]) => ({ id, ...(t || {}) }))
     .filter(t => t && t.title);
-  const stOf = (t) => (TD_ORDER.includes(t.status) ? t.status : 'todo');
+  const stOf = (t) => (t.status === 'blocked' ? 'doing' : (TD_ORDER.includes(t.status) ? t.status : 'todo'));
   const counts = { todo:0, doing:0, done:0 };
   tasks.forEach(t => { counts[stOf(t)]++; });
   const total = tasks.length;
   const pct = total ? Math.round((counts.done / total) * 100) : 0;
+  /* 진행률(%) 통계 — progress/doneSteps 로 산정되는 업무만 평균에 넣고, 미산정 건수를 함께 밝힌다 */
+  const progList = tasks.map(t => tdProgressOf(t));
+  const rated = progList.filter(p => p.pct != null);
+  const unrated = progList.length - rated.length;
+  const avgPct = rated.length ? Math.round(rated.reduce((s, p) => s + p.pct, 0) / rated.length) : null;
+  const bnCount = tasks.filter(t => stOf(t) !== 'done' && tdBottlenecksOf(t).length).length;
+  const workers = tdWorkingMembers();
 
-  /* 헤더 요약 칩 — 접어 두어도 건수·완료율은 항상 보인다 */
+  /* 헤더 요약 칩 — 접어 두어도 건수·완료율·병목·작업자는 항상 보인다 */
   const sum = $('#dashSummary');
   if (sum){
     sum.innerHTML = `
@@ -3035,13 +3159,32 @@ function renderTaskDash(){
       <span class="td-chip td-chip-doing"><i></i>진행중 <b>${counts.doing}</b></span>
       <span class="td-chip td-chip-todo"><i></i>할 일 <b>${counts.todo}</b></span>
       <span class="td-chip td-chip-done"><i></i>완료 <b>${counts.done}</b></span>
-      <span class="td-chip td-chip-pct">완료율 <b>${pct}%</b></span>`;
+      <span class="td-chip td-chip-pct">완료율 <b>${pct}%</b></span>
+      <span class="td-chip td-chip-avg" title="산정 가능한 ${rated.length}건 평균 · 미산정 ${unrated}건">평균 진행률 <b>${avgPct == null ? '—' : avgPct + '%'}</b>${unrated ? ` <small>(미산정 ${unrated})</small>` : ''}</span>
+      <span class="td-chip td-chip-bn ${bnCount ? 'has' : ''}">⛔ 병목 <b>${bnCount}</b></span>
+      <span class="td-chip td-chip-working" title="${esc(workers.map(w => (w.name || w.handle)).join(', ') || '지금 working 상태인 비서 없음')}">🏃 작업 중 <b>${workers.length}</b></span>`;
   }
   const prog = $('#dashProgress');
   if (prog){
     prog.innerHTML = `
-      <div class="td-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="완료율"><i style="width:${pct}%"></i></div>
-      <span class="td-bar-txt">${counts.done}/${total} 완료 · ${pct}%</span>`;
+      <div class="td-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${avgPct == null ? pct : avgPct}" aria-label="평균 진행률"><i style="width:${avgPct == null ? pct : avgPct}%"></i></div>
+      <span class="td-bar-txt">평균 진행률 ${avgPct == null ? '—' : avgPct + '%'} (${rated.length}/${total}건 산정) · 완료 ${counts.done}/${total} (${pct}%)</span>`;
+  }
+  /* 지금 실제 작업 중인 비서 */
+  const wkBox = $('#dashWorking');
+  if (wkBox){
+    wkBox.innerHTML = `<span class="td-live-label">🏃 지금 작업 중</span>` + (workers.length
+      ? workers.map(w => `<span class="td-live-chip" title="${esc(w.statusText || w.role || '')} · ${esc(w.status || '')}"><span>${esc(w.emoji || '🤖')}</span>${esc(w.name || w.handle || w.id)}<em>${esc(w.statusText || w.role || 'working')}</em></span>`).join('')
+      : `<span class="td-live-none">지금 working 상태인 비서가 없어요</span>`);
+  }
+  /* 병목·차단 목록 */
+  const bnBox = $('#dashBottlenecks');
+  if (bnBox){
+    const bnItems = [];
+    tasks.filter(t => stOf(t) !== 'done').forEach(t => tdBottlenecksOf(t).forEach(b => bnItems.push({ t, b })));
+    bnBox.innerHTML = bnItems.length
+      ? `<span class="td-live-label">⛔ 병목·차단 ${bnItems.length}</span>` + bnItems.map(({ t, b }) => `<span class="td-bn-detail td-bn-${esc(b.type)}" title="${esc(t.title || '')}"><b>${esc(b.reason)}</b>${b.unblockOwner ? ` · 해소 ${esc(b.unblockOwner)}` : ''}${b.waitingSince ? ` · 대기 ${esc(fmtDate(b.waitingSince))}` : ''}<em>${esc(String(t.title || '').slice(0, 28))}</em></span>`).join('')
+      : `<span class="td-live-label">⛔ 병목·차단</span><span class="td-live-none">막힌 업무가 없어요</span>`;
   }
 
   /* 담당 비서별 칩 (진행 중·할 일 기준) — 누르면 그 비서 업무만 모아 본다 */
@@ -3077,7 +3220,7 @@ function renderTaskDash(){
     const cnt = $(`[data-dash-count="${st}"]`);
     if (!box) return;
     const list = shown.filter(t => stOf(t) === st)
-      .sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
+      .sort((a, b) => (tdBottlenecksOf(b).length - tdBottlenecksOf(a).length) || ((Number(a.ts) || 0) - (Number(b.ts) || 0)));
     if (cnt) cnt.textContent = String(list.length);
     const emptyMsg = tdOwner
       ? `${esc(tdOwner)} 담당은 이 칸이 비어 있어요`
@@ -3132,8 +3275,8 @@ async function sendMessage(text){
   const rpath = roomPath(room);
   const store = messagesOf(room);
   let t = String(text || '').trim();
-  /* 🧠 AX 전용 방에서는 @멘션이 없으면 @AX전문가를 자동으로 붙여 호출한다 */
-  if (room === 'ax' && t && !/@[가-힣A-Za-z0-9_]{1,20}/.test(t)) t = '@AX전문가 ' + t;
+  /* 🧠 AX 전용 방 · ☯️ 기문둔갑 전용 방에서는 @멘션이 없으면 담당 전문가를 자동으로 붙여 호출한다 */
+  if (isDedicated(room) && t && !/@[가-힣A-Za-z0-9_]{1,20}/.test(t)) t = ROOM_DEFS[room].expert + ' ' + t;
   const atts = staged.slice();
   if (!t && !atts.length) return;
   if (sending) return;
@@ -3260,10 +3403,11 @@ async function sendMessage(text){
     /* 즉시 화면 반영 */
     store[id] = message;
     const fstore = filesOfRoom(room);
-    outAtts.forEach(a => { if (room === 'ax' && !isDriveAtt(a)) fstore[a.id] = { ...a, msgId: id }; else state.files[a.id] = { ...a, msgId: id }; });
+    outAtts.forEach(a => { if (isDedicated(room) && !isDriveAtt(a)) fstore[a.id] = { ...a, msgId: id }; else state.files[a.id] = { ...a, msgId: id }; });
     indexMessages();
     renderChat(); renderFileBox(); renderPeople();
     if (room === 'ax') toast('🧠 AX 전용 방에 올렸어요 — @AX전문가가 곧 답해요');
+    if (room === 'gimun') toast('☯️ 기문둔갑 전용 방에 올렸어요 — @기문전문가가 곧 답해요');
     loadMessages(room);
   }catch(err){
     console.warn(err);
