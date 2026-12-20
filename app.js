@@ -2996,6 +2996,26 @@ function initTaskDash(){
       const st = act.getAttribute('data-dact');
       if (id && st) tdSetStatus(id, st, act);
     });
+    /* ⚡ 병목 다음 액션 콤보 — data-task-id 기반 위임이라 5초 폴링 리렌더와 무관하게 동작 */
+    panel.addEventListener('click', (e) => {
+      const run = e.target.closest('button[data-td-run]');
+      if (!run) return;
+      const id = run.getAttribute('data-task-id');
+      if (id) tdRunCombo(id, run);
+    });
+    panel.addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-td-combo]');
+      if (!sel) return;
+      const key = sel.getAttribute('data-combo-key') || '';
+      if (key) tdComboPick[key] = sel.value;
+      const wrap = sel.closest('.td-combo');
+      if (!wrap) return;
+      const run = wrap.querySelector('button[data-td-run]');
+      const st = wrap.querySelector('[data-td-combo-status]');
+      const isState = tdComboIsState(sel.value);
+      if (run){ run.textContent = isState ? '실행' : '지시'; run.classList.toggle('is-state', isState); }
+      if (st){ st.textContent = ''; st.classList.remove('is-err'); }
+    });
   }
   const owners = $('#dashOwners');
   if (owners){
@@ -3083,7 +3103,7 @@ function tdBottlenecksOf(t){
   deps.forEach(id => {
     const d = state.tasks[id];
     if (!d || (d.status || 'todo') !== 'done'){
-      out.push({ type: 'dep', reason: `선행 작업 지연: ${String((d && d.title) || id).slice(0, 26)}`, detail: `선행 작업(${id})이 아직 완료되지 않았어요` });
+      out.push({ type: 'dep', reason: `선행 작업 지연: ${String((d && d.title) || id).slice(0, 26)}`, detail: `선행 작업(${id})이 아직 완료되지 않았어요`, depId: id });
     }
   });
   if (t.dueAt && Number(t.dueAt) < Date.now() && (t.status || 'todo') !== 'done'){
@@ -3096,6 +3116,215 @@ function tdProgressHTML(pr){
     <div class="td-prog ${pr.pct == null ? 'is-na' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr.pct == null ? 0 : pr.pct}"><i style="width:${pr.pct == null ? 0 : pr.pct}%"></i></div>
     <span class="td-prog-txt">${pr.pct == null ? '진행률 미산정' : pr.pct + '%'} <small>${esc(pr.basis)}</small></span>
   </div>`;
+}
+
+/* ---------- ⚡ 병목 다음 액션 콤보 (2026-12-20) ----------
+   병목 행(#dashBottlenecks)·병목 카드에서 맥락(해소 담당·담당·작업명·사유)을 읽어
+   바로 실행할 다음 액션(지시 메시지 4종 + 상태 전환 2종)을 골라 실행한다.
+   · 5초 폴링 리렌더에도 고른 선택값이 유지되도록 tdComboPick 에 기억한다.
+   · 이벤트는 #dashPanel 위임(data-task-id / data-combo-key)이라 리렌더와 무관하다. */
+const TD_COMBO_ACTS = [
+  { v:'mention',    ico:'💬', label:'해소·재촉 멘션' },
+  { v:'eta',        ico:'📋', label:'ETA·진행 보고 요청' },
+  { v:'reassign',   ico:'🔁', label:'담당자 재배정 요청' },
+  { v:'reschedule', ico:'🗓️', label:'일정·마감 재조정' },
+  { v:'unblock',    ico:'🔓', label:'병목 해제 (진행중 전환)' },
+  { v:'done',       ico:'✅', label:'완료 처리' },
+];
+const TD_COMBO_STATE = new Set(['unblock','done']);
+const tdComboPick = {};          // comboKey → 사용자가 고른 액션 (리렌더에도 유지)
+const tdComboBusy = new Set();   // comboKey → 전송·처리 중(중복 실행 방지)
+const tdComboKey = (id, scope) => `${id}|${scope}`;
+const tdComboClip = (s, n) => { const v = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return v.length > n ? v.slice(0, n - 1) + '…' : v; };
+function tdComboIsState(v){ return TD_COMBO_STATE.has(v); }
+
+function tdPrimaryBn(bn){
+  const arr = Array.isArray(bn) ? bn : [];
+  for (const type of ['blocked','overdue','dep','no-owner']){
+    const hit = arr.find(b => b.type === type);
+    if (hit) return hit;
+  }
+  return arr[0] || { type:'blocked', reason:'' };
+}
+
+function tdComboCtx(t, b){
+  const title = tdComboClip((t && t.title) || '(제목 없음)', 70);
+  const reason = tdComboClip((b && b.reason) || (t && (t.blockedReason || t.bottleneck)) || '차단 사유 미기재', 50);
+  const handleOf = (raw) => {
+    const s = String(raw || '').trim();
+    if (!s || s === '미지정' || s === '@전체') return '';
+    if (s.startsWith('@')) return s;
+    const m = tdMemberFor(s);
+    return (m && m.handle) || ('@' + s.replace(/\s+/g, ''));
+  };
+  const owner = handleOf(t && (t.assignee || t.owner));
+  let depOwner = '';
+  if (b && b.type === 'dep' && b.depId){
+    const d = state.tasks[b.depId];
+    depOwner = handleOf(d && (d.assignee || d.owner));
+  }
+  const unblock = handleOf((b && b.unblockOwner) || (t && t.unblockOwner));
+  const fallback = '@이브 @하선비서';
+  return {
+    title, reason, owner,
+    unblock: unblock || depOwner || owner || fallback,
+    reportTo: owner || unblock || depOwner || fallback,
+    room: (t && ROOM_DEFS[t.room]) ? t.room : 'main',
+  };
+}
+
+/* 맥락에 맞는 기본 추천 액션 — 담당 미지정→재배정, 마감 초과→일정 재조정, 그 밖의 병목→해소·재촉 멘션 */
+function tdComboRecommended(t, b, allBn){
+  const list = Array.isArray(allBn) ? allBn : tdBottlenecksOf(t);
+  if (list.some(x => x.type === 'no-owner')) return 'reassign';
+  const type = b && b.type;
+  if (type === 'overdue') return 'reschedule';
+  if (type === 'blocked'){
+    const since = Number(t && t.waitingSince) || 0;
+    const unb = String((b && b.unblockOwner) || (t && t.unblockOwner) || '').trim();
+    if (since && Date.now() - since >= 24 * 60 * 60 * 1000 && !unb) return 'reassign';
+  }
+  return 'mention';
+}
+
+function tdComboText(t, b, act){
+  const c = tdComboCtx(t, b);
+  let text = '';
+  if (act === 'mention')         text = `${c.unblock} [${c.title}] 병목('${c.reason}') 현재 상황 확인 후 해소·다음 단계 진행 부탁해요.`;
+  else if (act === 'eta')        text = `${c.reportTo} [${c.title}] 현재 진행률과 완료 예상 시각(ETA), 막힌 지점 알려주세요.`;
+  else if (act === 'reassign')   text = `@이브 @하선비서 [${c.title}] 병목('${c.reason}')이 길어지고 있어요. 이어받을 수 있는 담당자로 재배정 검토 부탁해요.`;
+  else if (act === 'reschedule') text = `@하선비서 [${c.title}] 병목 해소까지 일정·마감 재조정안 제안 부탁해요.`;
+  else if (act === 'unblock')    text = `${c.owner ? c.owner + ' ' : ''}[${c.title}] 🔓 병목('${c.reason}') 해제 — 진행중으로 전환했어요.`;
+  else if (act === 'done')       text = `${c.owner ? c.owner + ' ' : ''}[${c.title}] ✅ 완료(100%) 처리했어요.`;
+  return text.slice(0, 490);
+}
+
+function tdComboHTML(t, b, scope, allBn){
+  const key = tdComboKey(t.id, scope);
+  const rec = tdComboRecommended(t, b, allBn);
+  const picked = tdComboPick[key];
+  const sel = (picked && TD_COMBO_ACTS.some(a => a.v === picked)) ? picked : rec;
+  const acts = [TD_COMBO_ACTS.find(a => a.v === rec), ...TD_COMBO_ACTS.filter(a => a.v !== rec)];
+  const opts = acts.map(a => `<option value="${a.v}"${a.v === sel ? ' selected' : ''}>${a.ico} ${esc(a.label)}${a.v === rec ? ' ★추천' : ''}</option>`).join('');
+  const isState = tdComboIsState(sel);
+  return `<div class="td-combo" data-combo-key="${esc(key)}" data-task-id="${esc(t.id)}">
+    <select class="td-combo-sel" data-td-combo data-task-id="${esc(t.id)}" data-combo-key="${esc(key)}" aria-label="‘${esc(tdComboClip(t.title, 30))}’ 다음 액션 선택" title="맥락에 맞는 추천 액션을 기본으로 골라 두었어요">${opts}</select>
+    <button type="button" class="td-combo-run${isState ? ' is-state' : ''}" data-td-run data-task-id="${esc(t.id)}" data-combo-key="${esc(key)}" title="선택한 다음 액션을 실행">${isState ? '실행' : '지시'}</button>
+    <span class="td-combo-status" data-td-combo-status aria-live="polite"></span>
+  </div>`;
+}
+
+/* 지시 메시지 즉시 전송 — sendMessage 와 같은 저장·웹훅·텔레그램 후속 처리 */
+async function tdSendInstruction(room, text){
+  const r = ROOM_DEFS[room] ? room : 'main';
+  const rpath = roomPath(r);
+  const store = messagesOf(r);
+  let body = String(text || '').trim();
+  if (!body) return null;
+  if (isDedicated(r) && !/@[가-힣A-Za-z0-9_]{1,20}/.test(body)) body = ROOM_DEFS[r].expert + ' ' + body;
+  const ts = Date.now();
+  const id = `m${ts}-${Math.random().toString(36).slice(2, 6)}`;
+  const message = { from: me.handle, name: me.name, text: body, ts, attachments: [] };
+  await apiPut(`${rpath}/messages/${id}`, message);
+  if (r === 'main'){
+    HOOKS.forEach(url => {
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, hasAttachments: false, attachmentCount: 0 }),
+      }).catch(() => {});
+    });
+  } else if (r === 'ax' && AX_HOOK){
+    driveIdToken(false).then(token => {
+      if (!token) return;
+      return fetch(AX_HOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ id, room: 'ax', text: body, from: me.handle, name: me.name }),
+      });
+    }).catch(() => {});
+  }
+  notifyTelegram({ id, room: r, from: me.handle, name: me.name, text: body });
+  store[id] = message;
+  indexMessages();
+  renderChat(); renderPeople(); renderFileBox();
+  loadMessages(r);
+  return message;
+}
+
+function tdComboFeedback(wrap, msg, isErr){
+  const st = wrap && wrap.querySelector('[data-td-combo-status]');
+  if (st){ st.textContent = msg; st.classList.toggle('is-err', !!isErr); }
+}
+
+async function tdRunCombo(taskId, btn){
+  const t = state.tasks[taskId];
+  if (!t){ toast('업무를 찾지 못했어요'); return; }
+  const wrap = btn.closest('.td-combo');
+  const selEl = wrap ? wrap.querySelector('select[data-td-combo]') : null;
+  const key = (wrap && wrap.getAttribute('data-combo-key')) || tdComboKey(taskId, 'card');
+  const act = selEl ? selEl.value : '';
+  const def = TD_COMBO_ACTS.find(a => a.v === act);
+  if (!def) return;
+  if (tdComboBusy.has(key)) return;
+  const bn = tdBottlenecksOf(t);
+  const b = tdPrimaryBn(bn);
+  const title = tdComboClip(t.title || '(제목 없음)', 34);
+  const room = (ROOM_DEFS[t.room]) ? t.room : 'main';
+
+  /* 상태 변경형(병목 해제·완료 처리) — confirm 1회 확인 후 PATCH + 방 알림 */
+  if (tdComboIsState(act)){
+    const isUnblock = act === 'unblock';
+    const ask = isUnblock
+      ? `‘${title}’ 업무의 병목을 해제하고 '진행중'으로 전환할까요?\n\n사유: ${b.reason || '—'}`
+      : `‘${title}’ 업무를 '완료(100%)'로 처리할까요?`;
+    if (!confirm(ask)) return;
+    tdComboBusy.add(key);
+    btn.disabled = true;
+    tdComboFeedback(wrap, isUnblock ? '전환 중…' : '처리 중…');
+    try{
+      const updatedAt = Date.now();
+      const patch = isUnblock
+        ? { status:'doing', bottleneck:'', blockedReason:'', unblockOwner:'', waitingSince:'', updatedAt }
+        : { status:'done', progress:100, bottleneck:'', blockedReason:'', unblockOwner:'', waitingSince:'', updatedAt, completedAt: updatedAt };
+      await apiPatch(`${ROOM}/tasks/${taskId}`, patch);
+      state.tasks[taskId] = { ...(state.tasks[taskId] || {}), ...patch };
+      renderBoard();
+      try{ await tdSendInstruction(room, tdComboText(t, b, act)); }
+      catch(err){ console.warn('[combo notify]', err); toast('상태는 바뀌었어요 — 방 알림은 실패했어요'); }
+      toast(isUnblock ? `🔓 ‘${title}’ 병목 해제 → 진행중` : `✅ ‘${title}’ 완료 처리 (100%)`);
+    }catch(err){
+      console.warn('[combo-state]', err);
+      tdComboFeedback(wrap, isUnblock ? '전환 실패 — 다시 시도' : '처리 실패 — 다시 시도', true);
+      toast('상태를 바꾸지 못했어요');
+    }finally{
+      tdComboBusy.delete(key);
+      if (btn.isConnected) btn.disabled = false;
+    }
+    return;
+  }
+
+  /* 메시지 발송형(멘션·ETA·재배정·일정) — 즉시 전송, 버튼 잠깐 비활성화로 중복 전송 방지 */
+  const text = tdComboText(t, b, act);
+  if (!text) return;
+  tdComboBusy.add(key);
+  btn.disabled = true;
+  tdComboFeedback(wrap, '전송 중…');
+  let ok = false;
+  try{
+    await tdSendInstruction(room, text);
+    ok = true;
+    tdComboFeedback(wrap, '전송됨 ✓');
+    toast(`지시 전송됨 ✓ ${ROOM_DEFS[room].roomName || ''} — ${def.ico} ${def.label}`);
+  }catch(err){
+    console.warn('[combo-send]', err);
+    tdComboFeedback(wrap, '전송 실패 — 다시 시도', true);
+    toast('전송 실패 — 연결을 확인해 주세요');
+  }finally{
+    tdComboBusy.delete(key);
+    if (ok) setTimeout(() => { if (btn.isConnected) btn.disabled = false; }, 900);
+    else if (btn.isConnected) btn.disabled = false;
+  }
 }
 
 function tdCardHTML(t, st){
@@ -3117,7 +3346,7 @@ function tdCardHTML(t, st){
     </div>
     <div class="td-title">${esc(t.title)}</div>
     ${tdProgressHTML(pr)}
-    ${bn.length ? `<div class="td-bn-list">${bn.map(b => `<span class="td-bn td-bn-${esc(b.type)}" title="${esc(b.detail || b.reason)}">${b.type === 'overdue' ? '⏰' : (b.type === 'no-owner' ? '👤' : '⛔')} ${esc(b.reason)}${b.unblockOwner ? ` · 해소 ${esc(b.unblockOwner)}` : ''}${b.waitingSince ? ` · 대기 ${esc(fmtAgo(b.waitingSince) || fmtDate(b.waitingSince))}` : ''}</span>`).join('')}</div>` : ''}
+    ${bn.length ? `<div class="td-bn-list">${bn.map(b => `<span class="td-bn td-bn-${esc(b.type)}" title="${esc(b.detail || b.reason)}">${b.type === 'overdue' ? '⏰' : (b.type === 'no-owner' ? '👤' : '⛔')} ${esc(b.reason)}${b.unblockOwner ? ` · 해소 ${esc(b.unblockOwner)}` : ''}${b.waitingSince ? ` · 대기 ${esc(fmtAgo(b.waitingSince) || fmtDate(b.waitingSince))}` : ''}</span>`).join('')}</div>${tdComboHTML(t, tdPrimaryBn(bn), 'card', bn)}` : ''}
     <div class="td-card-foot">
       <span class="td-people">
         <span class="td-badge-owner" title="담당: ${esc(owner)}"><span class="td-emoji">${esc(emoji)}</span>담당 ${esc(owner)}</span>
@@ -3177,13 +3406,22 @@ function renderTaskDash(){
       ? workers.map(w => `<span class="td-live-chip" title="${esc(w.statusText || w.role || '')} · ${esc(w.status || '')}"><span>${esc(w.emoji || '🤖')}</span>${esc(w.name || w.handle || w.id)}<em>${esc(w.statusText || w.role || 'working')}</em></span>`).join('')
       : `<span class="td-live-none">지금 working 상태인 비서가 없어요</span>`);
   }
-  /* 병목·차단 목록 */
+  /* 병목·차단 목록 — 각 행에 ⚡ 다음 액션 콤보(추천 선택 + 지시/실행 버튼) */
   const bnBox = $('#dashBottlenecks');
   if (bnBox){
     const bnItems = [];
     tasks.filter(t => stOf(t) !== 'done').forEach(t => tdBottlenecksOf(t).forEach(b => bnItems.push({ t, b })));
+    const seenBn = {};
     bnBox.innerHTML = bnItems.length
-      ? `<span class="td-live-label">⛔ 병목·차단 ${bnItems.length}</span>` + bnItems.map(({ t, b }) => `<span class="td-bn-detail td-bn-${esc(b.type)}" title="${esc(t.title || '')}"><b>${esc(b.reason)}</b>${b.unblockOwner ? ` · 해소 ${esc(b.unblockOwner)}` : ''}${b.waitingSince ? ` · 대기 ${esc(fmtDate(b.waitingSince))}` : ''}<em>${esc(String(t.title || '').slice(0, 28))}</em></span>`).join('')
+      ? `<span class="td-live-label">⛔ 병목·차단 ${bnItems.length}</span><div class="td-bn-rows">` + bnItems.map(({ t, b }) => {
+          const k = `${t.id}|${b.type}`;
+          seenBn[k] = (seenBn[k] || 0) + 1;
+          const scope = `bn-${b.type}${seenBn[k] > 1 ? '-' + seenBn[k] : ''}`;
+          return `<div class="td-bn-row td-bn-row-${esc(b.type)}" data-task-id="${esc(t.id)}">
+            <span class="td-bn-detail td-bn-${esc(b.type)}" title="${esc(t.title || '')}"><b>${esc(b.reason)}</b>${b.unblockOwner ? ` · 해소 ${esc(b.unblockOwner)}` : ''}${b.waitingSince ? ` · 대기 ${esc(fmtDate(b.waitingSince))}` : ''}<em>${esc(String(t.title || '').slice(0, 28))}</em></span>
+            ${tdComboHTML(t, b, scope, tdBottlenecksOf(t))}
+          </div>`;
+        }).join('') + `</div>`
       : `<span class="td-live-label">⛔ 병목·차단</span><span class="td-live-none">막힌 업무가 없어요</span>`;
   }
 

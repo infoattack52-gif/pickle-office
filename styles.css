@@ -1173,3 +1173,38 @@ body{overflow-x:hidden}
 .t-prog-txt{font-size:calc(10.5px * var(--fs-unit));font-weight:700;color:var(--ink-soft);white-space:nowrap}
 .t-bn-row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:3px}
 .t-bn{display:inline-flex;border:1px solid #f1c7b3;background:#fff1e8;border-radius:999px;padding:1px 7px;font-size:calc(10px * var(--fs-unit));font-weight:800;color:#8f3a14;line-height:1.5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- 2026-12-20 ⚡ 병목 다음 액션 콤보 (지시/실행) ---------- */
+.td-bn-rows{display:flex;flex-direction:column;gap:6px;margin-top:5px;width:100%}
+.td-bn-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid #f1dccb;border-radius:11px;padding:5px 7px;min-width:0}
+.td-bn-row-overdue{border-color:#f0c3b5}
+.td-bn-row-no-owner{border-color:#ecd9b0}
+.td-bn-row-dep{border-color:#e3d6f0}
+.td-bn-row .td-bn-detail{flex:1 1 220px;min-width:0}
+.td-combo{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.td-combo-sel{
+  font:inherit;font-size:calc(11px * var(--fs-unit));font-weight:700;color:#5c4a7a;
+  background:#fbf7ff;border:1px solid #e2d4f2;border-radius:9px;padding:4px 7px;
+  max-width:min(230px,100%);min-width:0;cursor:pointer;line-height:1.35;
+}
+.td-combo-sel:focus{outline:2px solid #c9a7eb;outline-offset:1px}
+.td-combo-run{
+  font:inherit;font-size:calc(11px * var(--fs-unit));font-weight:800;color:#fff;
+  background:#8f63c9;border:1px solid #8f63c9;border-radius:9px;padding:4px 10px;cursor:pointer;
+  white-space:nowrap;line-height:1.35;box-shadow:0 2px 6px -4px rgba(143,99,201,.6);
+  transition:transform .12s,background .15s,box-shadow .15s;
+}
+.td-combo-run:hover{background:#7f53b9;transform:translateY(-1px)}
+.td-combo-run.is-state{background:#fff4ee;color:#9a4a23;border-color:#efc3ad;box-shadow:none}
+.td-combo-run.is-state:hover{background:#ffe9dc}
+.td-combo-run:disabled{opacity:.55;cursor:wait;transform:none;box-shadow:none}
+.td-combo-status{font-size:calc(10.5px * var(--fs-unit));font-weight:800;color:#2f7d61;white-space:nowrap}
+.td-combo-status.is-err{color:#b5482f}
+.td-card .td-combo{margin-top:6px;padding-top:6px;border-top:1px dashed #f0dccf}
+.td-card .td-combo .td-combo-sel{flex:1 1 150px}
+@media (max-width:640px){
+  .td-bn-row{align-items:flex-start}
+  .td-bn-row .td-bn-detail{flex:1 1 100%}
+  .td-combo{width:100%}
+  .td-combo-sel{flex:1 1 130px;max-width:100%}
+}
