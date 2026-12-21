@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "generated_at": "2026-12-20",
+ "generated_at": "2026-12-21",
  "name": "기문둔갑·홍국기문명리 지식 DB (@기문전문가)",
  "source": "구글 드라이브 '기문둔갑' 폴더(1cVLK2jWf3NybIA2N2wagSy4v-HHB5iRK) 원천 텍스트 추출 + 공개 학술논문·기사",
  "review_standard": {
@@ -40,8 +40,8 @@
   "note": "실제 개인 상담·가족·고객 사례 파일의 원문·실명은 공개 DB(work/pickle-office/gimun-data/)에 올리지 않는다. 지식 항목은 이론·교재·학술·공개 인물 사례만 담는다. (제외 파일의 이름·ID 는 공개본에 적지 않는다.)"
  },
  "stats": {
-  "entries": 52,
-  "public_entries": 49,
+  "entries": 55,
+  "public_entries": 52,
   "by_source_type": {
    "강의교재": 20,
    "학술 논문": 8,
@@ -74,11 +74,15 @@
    "junggungnon": 2,
    "haedan": 11,
    "sinsal_unseong": 4,
-   "decision_application": 6
+   "decision_application": 6,
+   "theory": 2,
+   "interpretation": 1
   },
   "drive_backed": 36,
-  "web_backed": 17,
-  "frameworks": 8
+  "web_backed": 14,
+  "frameworks": 8,
+  "total": 55,
+  "public": 52
  },
  "entries": [
   {
@@ -2743,6 +2747,119 @@
     "박계림",
     "기문둔갑",
     "논문목록"
+   ]
+  },
+  {
+   "id": "web-012",
+   "title": "한국식 奇門書 『홍연진결(洪烟眞訣)』 연구 (서미선, 2024)",
+   "framework": "theory",
+   "category": "학술 연구·문헌",
+   "school": "한국 홍국기문(홍연기문)",
+   "author": "서미선 (원광대학교 대학원 한국문화학과)",
+   "year": 2024,
+   "source_type": "학술 논문(KCI)",
+   "source_name": "동방문화와 사상 제16호, pp.169-199",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://doi.org/10.35203/eact.2024.16.169",
+   "license": "서지·초록 공개 (원문은 학술지 확인)",
+   "public": true,
+   "summary": "조선 중기 서경덕·이지함이 중국 『연파기문법』을 토대로 홍범오행 원리의 홍국수(洪局數)를 창제해 독창적으로 발전시킨 『홍연진결』의 저술 배경과 구성을 분석. 중국 기문둔갑(군사·점사 병법 중심)과 달리 홍국수·팔문·팔괘(洪局)와 육의삼기·구성·팔장(烟局)을 결합해 천문·지리·인사를 추리하는 한국식 '홍연기문(洪烟奇門)'의 차별성을 밝힘.",
+   "key_concepts": [
+    "홍연진결",
+    "홍연기문",
+    "홍국수",
+    "홍범오행",
+    "서경덕·이지함",
+    "연파기문법"
+   ],
+   "poguk_conditions": "홍국(홍국수·팔문·팔괘)과 연국(육의삼기·구성·팔장)의 결합 체계 설명.",
+   "interpretation_basis": "문헌 비교 및 구성 분류(전통 문헌·사상사 연구).",
+   "evidence": "동방문화와 사상 제16호(2024), DOI 10.35203/eact.2024.16.169, KCI 등재.",
+   "verification": "학술 연구(문헌·이론사 검증). 예측 적중률에 대한 통계적·실증적 검증은 미수행.",
+   "conflicts": "중국 식 기문(삼식·병법·점사)과 한국 홍국기문(명리·인사 추리)의 체계 차이를 명시적으로 구분.",
+   "limits": "초록·서지 기반 수록. 본문 세부 도표는 원문 열람 필요.",
+   "tags": [
+    "홍연진결",
+    "홍국기문",
+    "한국기문",
+    "KCI",
+    "2024"
+   ]
+  },
+  {
+   "id": "web-013",
+   "title": "운곡기문에서 순차적 친족 관계에 따른 성별 결정 연구 (이청하·윤기용, 2026)",
+   "framework": "interpretation",
+   "category": "학술 연구·사례",
+   "school": "운곡기문(홍국기문 계열)",
+   "author": "이청하, 윤기용",
+   "year": 2026,
+   "source_type": "학술 논문(KISS)",
+   "source_name": "대한풍수연구 vol.15, pp.55-71 (대한풍수연구학회)",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://kiss.kstudy.com/Detail/Ar?key=4264215",
+   "license": "서지·초록 공개 (유료 원문)",
+   "public": true,
+   "summary": "홍국기문 토대의 운곡기문 육친 개념을 확장해 조부모·외조부모·부모·형제자매·자녀까지 순차적 친족 관계의 성별 구성을 12명 표본 명조의 질적 다중 사례 분석으로 검토한 논문. '상징적 동시성' 관점에서 기문 해석 모델을 제시함.",
+   "key_concepts": [
+    "운곡기문",
+    "육친",
+    "홍국수 배치",
+    "질적 다중 사례 분석",
+    "상징적 동시성"
+   ],
+   "poguk_conditions": "운곡기문 명조 포국상 특정 홍국수 배치와 육친궁 역동성.",
+   "interpretation_basis": "12명 표본 명조 질적 사례 연구(통계적 일반화 한계 명시).",
+   "evidence": "대한풍수연구 vol.15(2026.06), pp.55-71, KISS 등록.",
+   "verification": "학술 연구(소규모 질적 사례 12건). 통계적 일반화·대규모 실증 미검증(저자도 질적 방법론 채택으로 명시).",
+   "conflicts": "예측 적중률 주장과 과학적 재현성 검증은 분리해 읽어야 함.",
+   "limits": "표본 12건의 소규모 질적 연구로 일반화 불가. 원문 비공개(유료).",
+   "tags": [
+    "운곡기문",
+    "육친",
+    "2026",
+    "질적연구",
+    "실증미검증"
+   ]
+  },
+  {
+   "id": "web-014",
+   "title": "Kognitive Divinationskünste im Kaiserlichen China (Sanchez, 2012, FU Berlin 박사논문)",
+   "framework": "theory",
+   "category": "학술 연구·역사",
+   "school": "중국 전통 삼식(三式)·기문둔갑 문헌사",
+   "author": "Alejandro Penataro Sanchez",
+   "year": 2012,
+   "source_type": "박사학위논문(해외)",
+   "source_name": "Freie Universität Berlin (Refubium)",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://doi.org/10.17169/refubium-4358",
+   "license": "오픈 액세스 학위논문",
+   "public": true,
+   "summary": "송·명·청 황실 삼식(태을·기문둔갑·육임) 관점에서 기문둔갑 문헌사를 체계적으로 추적한 박사논문. 송 인종 명으로 양유덕이 편찬한 『경우둔갑부응경』, 명 유백온 『기문둔갑비급전서』·모원의 『무비지』(권177~181), 청 『고금도서집성』·『사고전서』(『둔갑연의』)의 계보를 정리.",
+   "key_concepts": [
+    "삼식(三式)",
+    "경우둔갑부응경",
+    "무비지",
+    "둔갑연의",
+    "고금도서집성",
+    "사고전서"
+   ],
+   "poguk_conditions": "황실 천문·병법용 중국 전통 시가/연월일 기문 문헌사(한국 홍국기문과 구분).",
+   "interpretation_basis": "정사 예문지·사고전서·선본 목록 대조 문헌사 연구.",
+   "evidence": "FU Berlin Refubium DOI 10.17169/refubium-4358.",
+   "verification": "학술 연구(서지·사료 교차 검증). 점술 효용의 실증 연구가 아닌 역사·문헌 연구.",
+   "conflicts": "명·청 사서 예문지 수록 감소 원인은 복수의 가설만 제시되며 단정하지 않음.",
+   "limits": "독일어 박사논문, 중국 전통 기문 중심.",
+   "tags": [
+    "삼식",
+    "문헌사",
+    "경우둔갑부응경",
+    "사고전서",
+    "해외논문"
    ]
   }
  ]
