@@ -164,6 +164,8 @@ const state = {
   axMessages: {},       // rooms/ax/messages — 🧠 AX 전용 방
   gimunMessages: {},    // rooms/gimun/messages — ☯️ 기문둔갑 전용 방
   tasks: {},
+  runtime: {},          // agents/{id}/runtime — 3단계 S1: 사용량·부하 (없으면 members.remainingUsage 폴백)
+  handoffs: {},         // handoffs — 3단계 S1: 인계 계약 레지스트리(+ _meta 정책·폴링 합의)
   files: {},            // DB 파일함에서 직접 읽어 온 것 (지연 로딩)
   axFiles: {},          // rooms/ax/files — AX 전용 방 첨부
   gimunFiles: {},       // rooms/gimun/files — 기문둔갑 전용 방 첨부
@@ -355,14 +357,16 @@ function indexMessages(){
 
 async function loadAll(opts = {}){
   try{
-    const jobs = [http('GET','members'), http('GET', roomMsgQuery('main')), http('GET', roomMsgQuery('ax')), http('GET', roomMsgQuery('gimun')), http('GET', `${ROOM}/tasks`), http('GET', `${ROOM}/drive`)];
-    const [members, messages, axMessages, gimunMessages, tasks, drive] = await Promise.all(jobs);
+    const jobs = [http('GET','members'), http('GET', roomMsgQuery('main')), http('GET', roomMsgQuery('ax')), http('GET', roomMsgQuery('gimun')), http('GET', `${ROOM}/tasks`), http('GET', `${ROOM}/drive`), http('GET','agents'), http('GET','handoffs')];
+    const [members, messages, axMessages, gimunMessages, tasks, drive, agents, handoffs] = await Promise.all(jobs);
     state.members    = normalizeMap(members);
     state.messages   = normalizeMap(messages);
     state.axMessages = normalizeMap(axMessages);
     state.gimunMessages = normalizeMap(gimunMessages);
     state.tasks      = normalizeMap(tasks);
     state.drive      = normalizeMap(drive);
+    state.runtime    = normalizeMap(agents);
+    state.handoffs   = normalizeMap(handoffs);
     indexMessages();
     loadedOnce = true;
     lastFullLoad = Date.now();
@@ -384,6 +388,14 @@ async function loadTasks(){
     state.tasks = normalizeMap(await http('GET', `${ROOM}/tasks`));
     renderBoard();
   }catch(e){ console.warn('[tasks]', e); }
+}
+async function loadStep3(){
+  try{
+    const [agents, handoffs] = await Promise.all([http('GET','agents'), http('GET','handoffs')]);
+    state.runtime = normalizeMap(agents);
+    state.handoffs = normalizeMap(handoffs);
+    renderBoard(); renderPersonDetail();
+  }catch(e){ console.warn('[step3]', e); }
 }
 async function loadMessages(room = 'main'){
   const key = (ROOM_DEFS[room] || ROOM_DEFS.main).store;
@@ -466,6 +478,10 @@ function handleStreamEvent(ev, payload){
   }
   if (path.startsWith('/rooms/main/drive')){
     loadDriveTree();
+    return;
+  }
+  if (path === '/agents' || /^\/agents\/[^/]+\/runtime$/.test(path) || path === '/handoffs' || path.startsWith('/handoffs/')){
+    loadStep3();
     return;
   }
   if (path === '/rooms/ax/files'){
@@ -570,15 +586,19 @@ function stopPolling(){
 async function pollTick(){
   if (streaming) { stopPolling(); return; }
   try{
-    const [members, tasks, head, headAx, headGimun] = await Promise.all([
+    const [members, tasks, head, headAx, headGimun, agents, handoffs] = await Promise.all([
       http('GET','members'),
       http('GET', `${ROOM}/tasks`),
       http('GET', `${ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
       http('GET', `${AX_ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
       http('GET', `${GIMUN_ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
+      http('GET','agents'),
+      http('GET','handoffs'),
     ]);
     state.members = normalizeMap(members);
     state.tasks = normalizeMap(tasks);
+    state.runtime = normalizeMap(agents);
+    state.handoffs = normalizeMap(handoffs);
     const newestOf = (o) => { const arr = o ? Object.values(o) : []; return arr.length ? (Number(arr[0].ts) || 0) : 0; };
     const newest = newestOf(head);
     const newestAx = newestOf(headAx);
@@ -1390,18 +1410,71 @@ function fmtPct(p){
   const r = Math.round(p * 10) / 10;
   return `${Number.isInteger(r) ? r : r.toFixed(1)}%`;
 }
+/* ---------- /agents/{id}/runtime — 사용량·부하 (2026-12-21 3단계 S1·S2) ----------
+   RTDB /agents/{id}/runtime 을 우선 읽고, 수치가 없으면 기존 members.remainingUsage 로 폴백한다.
+   quota_source=unknown 은 값을 지어내지 않고 '미확인'으로 표시한다.
+   65% 사용(주의) / 70% 사용(위임 필요) — 이브 일일 사용량 70% 위임 절대 원칙. */
+function runtimeOf(id){
+  const rec = state.runtime && state.runtime[id];
+  return (rec && rec.runtime && typeof rec.runtime === 'object') ? rec.runtime : null;
+}
+function runtimeVerdict(rt, usedPct){
+  if (!rt) return null;
+  const v = String(rt.verdict || '').trim();
+  if (['OK','CAUTION','DELEGATE_REQUIRED','MANUAL_CHECK_NEEDED'].includes(v)) return v;
+  if (usedPct == null) return 'MANUAL_CHECK_NEEDED';
+  if (usedPct >= 70) return 'DELEGATE_REQUIRED';
+  if (usedPct >= 65) return 'CAUTION';
+  return 'OK';
+}
+function runtimeInfo(id){
+  const rt = runtimeOf(id);
+  if (!rt) return null;
+  const rem = rawNum(rt.remaining_usage_pct);
+  const usedRaw = rawNum(rt.quota_used_pct);
+  const remClamped = rem == null ? null : clamp(rem, 0, 100);
+  const used = usedRaw != null ? clamp(usedRaw, 0, 100) : (rem != null ? clamp(100 - rem, 0, 100) : null);
+  const verdict = runtimeVerdict(rt, used);
+  const source = String(rt.quota_source || (used == null ? 'unknown' : 'self_reported'));
+  return { rt, rem: remClamped, used, verdict, source, load: rt.current_load, fail: rt.fail_rate };
+}
+const RT_VERDICT_LABEL = {
+  OK:'정상', CAUTION:'⚠ 주의(65%)', DELEGATE_REQUIRED:'⛔ 위임 필요(70%)', MANUAL_CHECK_NEEDED:'❔ 수동 확인',
+};
+function rtClassOf(v){
+  return v === 'DELEGATE_REQUIRED' ? 'rt-danger' : v === 'CAUTION' ? 'rt-warn' : v === 'OK' ? 'rt-ok' : 'rt-unknown';
+}
+function runtimeBadgeHTML(id){
+  const info = runtimeInfo(id);
+  if (!info) return '';
+  const cls = rtClassOf(info.verdict);
+  const num = info.used != null ? `사용 ${fmtPct(info.used)}` : '사용량 미확인(unknown)';
+  const loadTxt = info.load != null ? ` · 부하 ${info.load}` : ' · 부하 미보고';
+  return `<span class="badge rt-badge ${cls}" title="quota_source=${esc(info.source)}${esc(loadTxt)} · ${esc(info.verdict)}">${esc(RT_VERDICT_LABEL[info.verdict] || info.verdict)} · ${esc(num)} · 출처 ${esc(info.source)}</span>`;
+}
 /* 말풍선·상세 카드에 쓸 배지. 값이 없으면 null(배지 숨김) */
 function usageBadge(m){
   if (!m || settings.usageShow === false) return null;
-  const u = parseUsage(m);
+  const info = runtimeInfo(m.id);
+  let u = null;
+  if (info && info.rem != null) u = { pct: info.rem };
+  else u = parseUsage(m);                        // 기존 members.remainingUsage 폴백 유지
   if (!u){
     if (USAGE_SKIP_IDS.includes(m.id)) return null;
+    if (info && info.source === 'unknown') return { short: '🔋 미확인', label: '사용량 미확인(unknown) — 수동 확인 필요', level: 'none', has: false, pct: null, verdict: 'MANUAL_CHECK_NEEDED' };
     return { short: '잔여 --', label: '남은 사용량 미보고', level: 'none', has: false, pct: null };
   }
   if (u.pct == null){
     return { short: `🔋 ${u.text}`, label: `남은 사용량 ${u.text}`, level: 'none', has: false, pct: null };
   }
-  return { short: `🔋 ${fmtPct(u.pct)}`, label: `남은 사용량 ${fmtPct(u.pct)}`, level: usageLevel(u.pct), has: true, pct: u.pct };
+  const used = info && info.used != null ? info.used : clamp(100 - u.pct, 0, 100);
+  let level = usageLevel(u.pct);
+  let verdict = info ? info.verdict : null;
+  if (used >= 70){ level = 'low'; verdict = 'DELEGATE_REQUIRED'; }
+  else if (used >= 65){ level = 'warn'; if (!verdict || verdict === 'OK') verdict = 'CAUTION'; }
+  const mark = verdict === 'DELEGATE_REQUIRED' ? '⛔' : verdict === 'CAUTION' ? '⚠' : '';
+  const extra = verdict === 'DELEGATE_REQUIRED' ? ' · ⛔ 70% 위임 필요' : verdict === 'CAUTION' ? ' · ⚠ 65% 주의' : '';
+  return { short: `🔋 ${fmtPct(u.pct)}${mark}`, label: `남은 사용량 ${fmtPct(u.pct)}${extra}`, level, has: true, pct: u.pct, verdict };
 }
 
 function charW(ch, fs){
@@ -1613,6 +1686,7 @@ function renderPersonDetail(){
       <span class="badge ${rest || away ? 'rest' : ''}">${esc(koStatus(m.statusText || m.status) || '상태 없음')}</span>
       ${away ? '<span class="badge stale">자리 비움</span>' : ''}
       ${usageCardBadge(m)}
+      ${runtimeBadgeHTML(m.id)}
       ${m.mode ? `<span class="badge">mode: ${esc(m.mode)}</span>` : ''}
     </div>
     <div class="pd-lines">
@@ -2862,13 +2936,15 @@ async function syncFilesFromDB(){
 /* =========================================================
    업무 보드
    ========================================================= */
+const TASK_STATUSES = ['todo','doing','submitted','verified','rejected','done'];
+const LEGACY_CYCLE = ['todo','doing','done'];
 function renderBoard(){
   const tasks = Object.entries(state.tasks)
     .map(([id, t]) => ({ id, ...t }))
     .filter(t => t && t.title)
     .sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
 
-  ['todo','doing','done'].forEach(st => {
+  TASK_STATUSES.forEach(st => {
     const box = $(`[data-cards="${st}"]`);
     const counter = $(`[data-count="${st}"]`);
     if (!box) return;
@@ -2879,9 +2955,10 @@ function renderBoard(){
       const pr = tdProgressOf(t);
       const bn = tdBottlenecksOf(t);
       const aw = t.activeWorker || '';
+      const legacyNav = LEGACY_CYCLE.includes(st);
       return `
-      <div class="tcard ${st === 'done' ? 'is-done' : ''}" data-id="${esc(t.id)}">
-        <div class="t-title">${esc(t.title)}</div>
+      <div class="tcard ${st === 'done' || st === 'verified' ? 'is-done' : ''}" data-id="${esc(t.id)}">
+        <div class="t-title">${['submitted','verified','rejected'].includes(st) ? `<span class="t-state-badge ts-${esc(st)}">${esc(TD_LABEL[st] || st)}</span> ` : ''}${esc(t.title)}</div>
         <div class="t-prog-row">
           <div class="t-prog ${pr.pct == null ? 'is-na' : ''}"><i style="width:${pr.pct == null ? 0 : pr.pct}%"></i></div>
           <span class="t-prog-txt">${pr.pct == null ? '진행률 미산정' : pr.pct + '%'}</span>
@@ -2890,8 +2967,8 @@ function renderBoard(){
         <div class="t-foot">
           <span class="owner" title="${esc(t.assignee || t.owner || '')}">담당 ${esc(t.assignee || t.owner || '미지정')}${aw ? ` · 작업 ${esc(aw)}` : ''}</span>
           <span class="acts">
-            ${st !== 'todo' ? `<button type="button" class="btn btn-tiny" data-act="prev" title="이전 단계">←</button>` : ''}
-            ${st !== 'done' ? `<button type="button" class="btn btn-tiny" data-act="next" title="다음 단계">→</button>` : ''}
+            ${legacyNav && st !== 'todo' ? `<button type="button" class="btn btn-tiny" data-act="prev" title="이전 단계">←</button>` : ''}
+            ${legacyNav && st !== 'done' ? `<button type="button" class="btn btn-tiny" data-act="next" title="다음 단계">→</button>` : ''}
             <button type="button" class="btn btn-tiny btn-danger" data-act="del" title="삭제">✕</button>
           </span>
         </div>
@@ -2910,7 +2987,7 @@ function renderBoard(){
 
 async function setTaskStatus(id, status){
   const t = state.tasks[id];
-  if (!t || !['todo','doing','done'].includes(status)) return false;
+  if (!t || !TASK_STATUSES.includes(status)) return false;
   if ((t.status || 'todo') === status) return true;
   try{
     const updatedAt = Date.now();
@@ -2953,8 +3030,8 @@ const TD_KEY = 'pickle.office.dash.v1';
 let tdOpen = true;          // 펼침 여부
 let tdTouched = false;      // 사용자가 직접 접고 편 적이 있는지
 let tdOwner = '';           // 담당 필터 ('' = 전체)
-const TD_LABEL = { todo:'할 일', doing:'진행중', done:'완료' };
-const TD_ORDER = ['todo','doing','done'];
+const TD_LABEL = { todo:'할 일', doing:'진행중', submitted:'검수 대기', verified:'검수 완료', rejected:'환송', done:'레거시 완료' };
+const TD_ORDER = ['todo','doing','submitted','verified','rejected','done'];
 
 function tdRenderOpen(){
   const root = $('#taskDash');
@@ -3032,7 +3109,7 @@ function initTaskDash(){
 
 async function tdSetStatus(id, status, btn){
   const t = state.tasks[id];
-  if (!t || !['todo','doing','done'].includes(status)) return;
+  if (!t || !TASK_STATUSES.includes(status)) return;
   if ((t.status || 'todo') === status) return;
   if (btn) btn.disabled = true;
   try{
@@ -3075,6 +3152,7 @@ function tdWorkingMembers(){
 function tdProgressOf(t){
   if (!t) return { pct: null, basis: '미산정' };
   if ((t.status || 'todo') === 'done') return { pct: 100, basis: '완료' };
+  if (t.status === 'verified') return { pct: 100, basis: '검수 완료' };
   if (t.progress !== undefined && t.progress !== null && t.progress !== '' && Number.isFinite(Number(t.progress))){
     return { pct: clamp(Math.round(Number(t.progress)), 0, 100), basis: '입력값' };
   }
@@ -3102,11 +3180,11 @@ function tdBottlenecksOf(t){
   const deps = Array.isArray(t.blockedBy) ? t.blockedBy : (t.blockedBy ? [t.blockedBy] : []);
   deps.forEach(id => {
     const d = state.tasks[id];
-    if (!d || (d.status || 'todo') !== 'done'){
+    if (!d || !['done','verified'].includes(d.status || 'todo')){
       out.push({ type: 'dep', reason: `선행 작업 지연: ${String((d && d.title) || id).slice(0, 26)}`, detail: `선행 작업(${id})이 아직 완료되지 않았어요`, depId: id });
     }
   });
-  if (t.dueAt && Number(t.dueAt) < Date.now() && (t.status || 'todo') !== 'done'){
+  if (t.dueAt && Number(t.dueAt) < Date.now() && !['done','verified'].includes(t.status || 'todo')){
     out.push({ type: 'overdue', reason: '마감 초과', detail: `마감 ${fmtDate(t.dueAt)} 경과` });
   }
   return out;
@@ -3355,7 +3433,7 @@ function tdCardHTML(t, st){
       <span class="td-acts">
         ${st === 'todo' ? `<button type="button" class="td-act td-act-start" data-dact="doing" data-task="${esc(t.id)}" title="진행중으로 시작">▶ 시작</button>` : ''}
         ${st === 'doing' ? `<button type="button" class="td-act td-act-back" data-dact="todo" data-task="${esc(t.id)}" title="할 일로 되돌리기">← 할 일</button>` : ''}
-        <button type="button" class="td-act td-act-done" data-dact="done" data-task="${esc(t.id)}" title="완료로 표시">✓ 완료</button>
+        ${st === 'todo' || st === 'doing' ? `<button type="button" class="td-act td-act-done" data-dact="done" data-task="${esc(t.id)}" title="완료로 표시">✓ 완료</button>` : ''}
       </span>
     </div>
   </article>`;
@@ -3368,36 +3446,44 @@ function renderTaskDash(){
     .map(([id, t]) => ({ id, ...(t || {}) }))
     .filter(t => t && t.title);
   const stOf = (t) => (t.status === 'blocked' ? 'doing' : (TD_ORDER.includes(t.status) ? t.status : 'todo'));
-  const counts = { todo:0, doing:0, done:0 };
+  const isClosed = (st) => st === 'done' || st === 'verified';
+  const counts = { todo:0, doing:0, submitted:0, verified:0, rejected:0, done:0 };
   tasks.forEach(t => { counts[stOf(t)]++; });
   const total = tasks.length;
-  const pct = total ? Math.round((counts.done / total) * 100) : 0;
+  const pct = total ? Math.round((counts.done / total) * 100) : 0;   // 기존 status=done(레거시) 기준 유지 — verified 와 합산하지 않음
   /* 진행률(%) 통계 — progress/doneSteps 로 산정되는 업무만 평균에 넣고, 미산정 건수를 함께 밝힌다 */
   const progList = tasks.map(t => tdProgressOf(t));
   const rated = progList.filter(p => p.pct != null);
   const unrated = progList.length - rated.length;
   const avgPct = rated.length ? Math.round(rated.reduce((s, p) => s + p.pct, 0) / rated.length) : null;
-  const bnCount = tasks.filter(t => stOf(t) !== 'done' && tdBottlenecksOf(t).length).length;
+  const bnCount = tasks.filter(t => !isClosed(stOf(t)) && tdBottlenecksOf(t).length).length;
   const workers = tdWorkingMembers();
+  const hoRecs = Object.entries(state.handoffs || {})
+    .filter(([k, v]) => !k.startsWith('_') && v && typeof v === 'object' && (v.handoff_id || v.request));
+  const hoPending = hoRecs.filter(([, v]) => v.ack_status === 'pending').length;
 
-  /* 헤더 요약 칩 — 접어 두어도 건수·완료율·병목·작업자는 항상 보인다 */
+  /* 헤더 요약 칩 — 접어 두어도 건수·완료율·병목·작업자·인계 대기는 항상 보인다 */
   const sum = $('#dashSummary');
   if (sum){
     sum.innerHTML = `
       <span class="td-chip td-chip-all">전체 <b>${total}</b></span>
       <span class="td-chip td-chip-doing"><i></i>진행중 <b>${counts.doing}</b></span>
       <span class="td-chip td-chip-todo"><i></i>할 일 <b>${counts.todo}</b></span>
-      <span class="td-chip td-chip-done"><i></i>완료 <b>${counts.done}</b></span>
-      <span class="td-chip td-chip-pct">완료율 <b>${pct}%</b></span>
+      <span class="td-chip td-chip-submitted" title="submitted — 완료 주장, 독립 검수 대기">📤 검수 대기 <b>${counts.submitted}</b></span>
+      <span class="td-chip td-chip-verified" title="verified — 독립 검수 PASS">✅ 검수 완료 <b>${counts.verified}</b></span>
+      <span class="td-chip td-chip-rejected" title="rejected — 환송(blocked_reason 필요)">↩️ 환송 <b>${counts.rejected}</b></span>
+      <span class="td-chip td-chip-done" title="기존 status=done 11건 — 검수자 미기록 레거시 완료로 따로 집계"><i></i>레거시 완료 <b>${counts.done}</b></span>
+      <span class="td-chip td-chip-pct" title="status=done(레거시) 기준 · verified 와 합산하지 않음">완료율(레거시) <b>${pct}%</b></span>
       <span class="td-chip td-chip-avg" title="산정 가능한 ${rated.length}건 평균 · 미산정 ${unrated}건">평균 진행률 <b>${avgPct == null ? '—' : avgPct + '%'}</b>${unrated ? ` <small>(미산정 ${unrated})</small>` : ''}</span>
       <span class="td-chip td-chip-bn ${bnCount ? 'has' : ''}">⛔ 병목 <b>${bnCount}</b></span>
-      <span class="td-chip td-chip-working" title="${esc(workers.map(w => (w.name || w.handle)).join(', ') || '지금 working 상태인 비서 없음')}">🏃 작업 중 <b>${workers.length}</b></span>`;
+      <span class="td-chip td-chip-working" title="${esc(workers.map(w => (w.name || w.handle)).join(', ') || '지금 working 상태인 비서 없음')}">🏃 작업 중 <b>${workers.length}</b></span>
+      <span class="td-chip td-chip-handoff ${hoPending ? 'has' : ''}" title="handoffs — ack_status=pending 건수">🤝 인계 대기 <b>${hoPending}</b></span>`;
   }
   const prog = $('#dashProgress');
   if (prog){
     prog.innerHTML = `
       <div class="td-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${avgPct == null ? pct : avgPct}" aria-label="평균 진행률"><i style="width:${avgPct == null ? pct : avgPct}%"></i></div>
-      <span class="td-bar-txt">평균 진행률 ${avgPct == null ? '—' : avgPct + '%'} (${rated.length}/${total}건 산정) · 완료 ${counts.done}/${total} (${pct}%)</span>`;
+      <span class="td-bar-txt">평균 진행률 ${avgPct == null ? '—' : avgPct + '%'} (${rated.length}/${total}건 산정) · 레거시 완료 ${counts.done}/${total} (${pct}%) · 검수 완료 ${counts.verified}</span>`;
   }
   /* 지금 실제 작업 중인 비서 */
   const wkBox = $('#dashWorking');
@@ -3410,7 +3496,7 @@ function renderTaskDash(){
   const bnBox = $('#dashBottlenecks');
   if (bnBox){
     const bnItems = [];
-    tasks.filter(t => stOf(t) !== 'done').forEach(t => tdBottlenecksOf(t).forEach(b => bnItems.push({ t, b })));
+    tasks.filter(t => !isClosed(stOf(t))).forEach(t => tdBottlenecksOf(t).forEach(b => bnItems.push({ t, b })));
     const seenBn = {};
     bnBox.innerHTML = bnItems.length
       ? `<span class="td-live-label">⛔ 병목·차단 ${bnItems.length}</span><div class="td-bn-rows">` + bnItems.map(({ t, b }) => {
@@ -3425,35 +3511,36 @@ function renderTaskDash(){
       : `<span class="td-live-label">⛔ 병목·차단</span><span class="td-live-none">막힌 업무가 없어요</span>`;
   }
 
-  /* 담당 비서별 칩 (진행 중·할 일 기준) — 누르면 그 비서 업무만 모아 본다 */
-  const active = tasks.filter(t => stOf(t) !== 'done');
+  /* 담당 비서별 칩 (진행 중·할 일·검수 대기·환송 기준) — 누르면 그 비서 업무만 모아 본다 */
+  const active = tasks.filter(t => !isClosed(stOf(t)));
   const ownerMap = new Map();
   tasks.forEach(t => {
     const key = String(t.owner || '미지정').trim() || '미지정';
-    if (!ownerMap.has(key)) ownerMap.set(key, { owner:key, doing:0, todo:0, done:0 });
+    if (!ownerMap.has(key)) ownerMap.set(key, { owner:key, doing:0, todo:0, submitted:0, rejected:0, verified:0, done:0 });
     ownerMap.get(key)[stOf(t)]++;
   });
+  const activeN = (o) => o.doing + o.todo + o.submitted + o.rejected;
   const ownerList = Array.from(ownerMap.values())
-    .filter(o => o.doing + o.todo > 0)
-    .sort((a, b) => (b.doing + b.todo) - (a.doing + a.todo) || (b.doing - a.doing) || a.owner.localeCompare(b.owner, 'ko'));
+    .filter(o => activeN(o) > 0)
+    .sort((a, b) => activeN(b) - activeN(a) || (b.doing - a.doing) || a.owner.localeCompare(b.owner, 'ko'));
   if (tdOwner && !ownerList.some(o => o.owner === tdOwner)) tdOwner = '';
 
   const ownersBox = $('#dashOwners');
   if (ownersBox){
-    const totalActive = ownerList.reduce((s, o) => s + o.doing + o.todo, 0);
+    const totalActive = ownerList.reduce((s, o) => s + activeN(o), 0);
     ownersBox.innerHTML = ownerList.length ? [
       `<button type="button" class="td-owner ${!tdOwner ? 'is-on' : ''}" data-td-owner="" aria-pressed="${!tdOwner}">전체 <b>${totalActive}</b></button>`,
       ...ownerList.map(o => {
         const m = tdMemberFor(o.owner);
         const emoji = (m && m.emoji) || '🤖';
         const on = tdOwner === o.owner;
-        return `<button type="button" class="td-owner ${on ? 'is-on' : ''}" data-td-owner="${esc(o.owner)}" aria-pressed="${on}" title="${esc(o.owner)} · 진행중 ${o.doing} · 할 일 ${o.todo} · 완료 ${o.done}"><span class="td-owner-emoji">${esc(emoji)}</span><span>${esc(o.owner)}</span><b>${o.doing + o.todo}</b></button>`;
+        return `<button type="button" class="td-owner ${on ? 'is-on' : ''}" data-td-owner="${esc(o.owner)}" aria-pressed="${on}" title="${esc(o.owner)} · 진행중 ${o.doing} · 할 일 ${o.todo} · 검수 대기 ${o.submitted} · 환송 ${o.rejected} · 검수 완료 ${o.verified} · 레거시 완료 ${o.done}"><span class="td-owner-emoji">${esc(emoji)}</span><span>${esc(o.owner)}</span><b>${activeN(o)}</b></button>`;
       }),
     ].join('') : '';
   }
 
-  const shown = active.filter(t => !tdOwner || (String(t.owner || '미지정').trim() || '미지정') === tdOwner);
-  ['doing','todo'].forEach(st => {
+  const shown = tasks.filter(t => stOf(t) !== 'done' && (!tdOwner || (String(t.owner || '미지정').trim() || '미지정') === tdOwner));
+  ['doing','todo','submitted','verified','rejected'].forEach(st => {
     const box = $(`[data-dash-cards="${st}"]`);
     const cnt = $(`[data-dash-count="${st}"]`);
     if (!box) return;
@@ -3462,10 +3549,102 @@ function renderTaskDash(){
     if (cnt) cnt.textContent = String(list.length);
     const emptyMsg = tdOwner
       ? `${esc(tdOwner)} 담당은 이 칸이 비어 있어요`
-      : (st === 'doing' ? '지금 진행 중인 업무가 없어요' : '대기 중인 업무가 없어요');
+      : (st === 'doing' ? '지금 진행 중인 업무가 없어요' : st === 'todo' ? '대기 중인 업무가 없어요' : `${esc(TD_LABEL[st] || st)} 업무가 없어요`);
     box.innerHTML = list.length ? list.map(t => tdCardHTML(t, st)).join('')
       : `<div class="empty td-empty">${emptyMsg}</div>`;
   });
+  renderHandoffsPanel();
+  renderRuntimePanel();
+}
+
+/* ---------- /handoffs 요약 패널 (3단계 S1·S2) ----------
+   ack_status=pending 건수, 마감초과, 기한 미설정, 재현(@leegwangho82) 비폴링 합의 메타를 표시한다. */
+function renderHandoffsPanel(){
+  const box = $('#dashHandoffs');
+  if (!box) return;
+  const all = state.handoffs || {};
+  const meta = all._meta || {};
+  const recs = Object.entries(all)
+    .filter(([k, v]) => !k.startsWith('_') && v && typeof v === 'object' && (v.handoff_id || v.request))
+    .map(([k, v]) => ({ key: k, ...v }))
+    .sort((a, b) => String(a.handoff_id || a.key).localeCompare(String(b.handoff_id || b.key)));
+  if (!recs.length){
+    box.innerHTML = `<span class="td-live-label">🤝 인계</span><span class="td-live-none">/handoffs 데이터가 없어요</span>`;
+    return;
+  }
+  const pending = recs.filter(r => r.ack_status === 'pending').length;
+  const noDeadline = recs.filter(r => r.ack_status === 'pending' && !r.ack_deadline).length;
+  const overdue = recs.filter(r => {
+    if (r.status === 'verified') return false;
+    const dl = r.deadline_at ? Date.parse(r.deadline_at) : NaN;
+    return !isNaN(dl) && dl < Date.now();
+  }).length;
+  const polling = (meta && meta.policy && meta.policy.polling) || {};
+  const pollNotes = Object.entries(polling).map(([k, p]) => {
+    const label = (p && (p.to_agent || p.owner)) || k;
+    const nonPoll = p && (p.mode === 'on_call_only' || p.auto_polling === false || p.five_min_watch === false);
+    const modeTxt = nonPoll ? '비폴링(on_call_only) — 오케스트레이터가 클론 방 호출로만 깨움 · 5분 자동 폴링 미사용' : '폴링 사용';
+    return `<span class="td-ho-poll" title="${esc((p && p.summary) || '')}">📡 ${esc(label)} ${esc(modeTxt)}</span>`;
+  }).join('');
+  const rows = recs.map(r => {
+    const ack = String(r.ack_status || 'pending');
+    const terminal = r.status === 'verified';
+    const dl = r.deadline_at ? Date.parse(r.deadline_at) : NaN;
+    const isOverdue = !terminal && !isNaN(dl) && dl < Date.now();
+    const ackCls = ack === 'acked' ? 'rt-ok' : ack === 'declined' ? 'rt-danger' : 'rt-warn';
+    const stCls = r.status === 'verified' ? 'rt-ok' : isOverdue ? 'rt-danger' : 'rt-unknown';
+    const ackDl = r.ack_deadline ? `수신확인 ${fmtDate(Date.parse(r.ack_deadline))}` : '수신확인 기한 미설정';
+    const ddl = r.deadline_at ? `마감 ${fmtDate(Date.parse(r.deadline_at))}` : '마감 미설정';
+    return `<div class="td-ho-row">
+      <span class="td-ho-id">${esc(r.handoff_id || r.key)}</span>
+      <span class="td-ho-target">${esc(r.to_agent || r.to_room || '—')}</span>
+      <span class="badge rt-badge ${ackCls}">ack ${esc(ack)}</span>
+      <span class="badge rt-badge ${stCls}">${esc(r.status || '—')}${isOverdue ? ' · 마감초과' : ''}</span>
+      <span class="td-ho-req" title="${esc(r.request || '')}">${esc(r.request || '')}</span>
+      <span class="td-ho-dl">${esc(ackDl)} · ${esc(ddl)}${ack === 'pending' && !r.ack_deadline ? ' · 리마인드 판정 불가' : ''}</span>
+    </div>`;
+  }).join('');
+  box.innerHTML = `<span class="td-live-label">🤝 인계 <small>${recs.length}건 · ack 대기 ${pending} · 마감초과 ${overdue}${noDeadline ? ` · 기한미설정 ${noDeadline}` : ''}</small></span>
+    ${pollNotes ? `<div class="td-ho-polls">${pollNotes}</div>` : ''}
+    <div class="td-ho-rows">${rows}</div>`;
+}
+
+/* ---------- /agents/{id}/runtime 사용량·부하 패널 (3단계 S1·S2) ---------- */
+function renderRuntimePanel(){
+  const box = $('#dashRuntime');
+  if (!box) return;
+  const entries = Object.entries(state.runtime || {})
+    .map(([id, rec]) => ({ id, ...(rec || {}) }))
+    .filter(a => a.runtime && a.runtime.kind !== 'non_agent');
+  if (!entries.length){
+    box.innerHTML = `<span class="td-live-label">🧠 에이전트 런타임</span><span class="td-live-none">/agents/{id}/runtime 데이터가 없어요</span>`;
+    return;
+  }
+  const verdictRank = { DELEGATE_REQUIRED:0, CAUTION:1, MANUAL_CHECK_NEEDED:2, OK:3 };
+  entries.sort((a, b) => {
+    const va = (a.runtime && a.runtime.verdict) || 'MANUAL_CHECK_NEEDED';
+    const vb = (b.runtime && b.runtime.verdict) || 'MANUAL_CHECK_NEEDED';
+    return (verdictRank[va] ?? 2) - (verdictRank[vb] ?? 2) || String(a.runtime.name || a.id).localeCompare(String(b.runtime.name || b.id), 'ko');
+  });
+  const known = entries.filter(a => runtimeInfo(a.id) && runtimeInfo(a.id).used != null).length;
+  const warned = entries.filter(a => ['CAUTION','DELEGATE_REQUIRED'].includes((a.runtime && a.runtime.verdict) || '')).length;
+  box.innerHTML = `<span class="td-live-label">🧠 에이전트 런타임 <small>${entries.length}명 · 수치 확인 ${known} · 경고 ${warned}</small></span><div class="rt-chips">` + entries.map(a => {
+    const info = runtimeInfo(a.id);
+    const v = (info && info.verdict) || 'MANUAL_CHECK_NEEDED';
+    const cls = rtClassOf(v);
+    const mem = state.members[a.id] || {};
+    const rt = a.runtime || {};
+    const emoji = mem.emoji || '🤖';
+    const dispName = rt.name || mem.name || a.id;
+    const usageTxt = info && info.used != null ? `사용 ${fmtPct(info.used)}` : '사용량 unknown';
+    const loadTxt = rt.current_load != null ? `부하 ${rt.current_load}` : '부하 —';
+    const src = rt.quota_source || 'unknown';
+    const statusTxt = rt.status || '—';
+    return `<span class="td-live-chip rt-chip ${cls}" title="${esc(dispName)} · ${esc(rt.role || '')} · 상태 ${esc(statusTxt)} · quota_source=${esc(src)} · ${esc(loadTxt)} · ${esc(v)}">
+      <span>${esc(emoji)}</span>${esc(dispName)}
+      <em>${esc(usageTxt)} · ${esc(loadTxt)} · ${esc(RT_VERDICT_LABEL[v] || v)}</em>
+    </span>`;
+  }).join('') + `</div>`;
 }
 
 function renderOwnerSelects(){
