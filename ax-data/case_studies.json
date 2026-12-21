@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-20",
+  "generated_at": "2026-12-21",
   "description": "실제 기업·기관의 AX(AI Transformation) 전환 케이스 스터디와 정부·공공기관 AX 정책·실태조사 데이터. 공식 발표·보도·정부 통계로 확인된 사실과 수치만 기록하며, 출처 URL을 함께 보존한다.",
   "source": {
     "method": "web_search / web_fetch로 1차 출처(기업·기관 공식 발표, 주요 언론 보도, 학술·업계 케이스) 확인",
@@ -28,21 +28,21 @@
     "실패·중단/교훈"
   ],
   "stats": {
-    "total": 73,
+    "total": 77,
     "by_category": {
-      "고객응대·CS 자동화": 10,
+      "고객응대·CS 자동화": 11,
       "영업·마케팅·콘텐츠 자동화": 4,
-      "제조·품질·물류": 12,
-      "백오피스·개발·문서 자동화": 17,
+      "제조·품질·물류": 13,
+      "백오피스·개발·문서 자동화": 18,
       "실패·중단/교훈": 3,
       "금융·리스크·사기탐지": 1,
       "공공기관·정부 AX 사례": 8,
-      "정부·공공 AX 정책·실태조사": 18
+      "정부·공공 AX 정책·실태조사": 19
     },
     "by_company_size": {
-      "대기업": 41,
+      "대기업": 44,
       "중소": 3,
-      "공공": 27,
+      "공공": 28,
       "중견": 2
     },
     "by_year": {
@@ -50,7 +50,7 @@
       "2023": 1,
       "2024": 20,
       "2025": 39,
-      "2026": 12
+      "2026": 16
     },
     "by_industry": {
       "핀테크·결제 (BNPL)": 1,
@@ -71,7 +71,7 @@
       "핀테크·결제": 1,
       "보험": 1,
       "리테일·이커머스": 3,
-      "헬스케어·제약": 1,
+      "헬스케어·제약": 2,
       "IT·소프트웨어": 3,
       "식음료(FMCG)·소비재": 1,
       "교육·에듀테크": 1,
@@ -89,7 +89,7 @@
       "정부·중소기업정책": 1,
       "정부·사이버보안": 1,
       "정부·AI 정책": 5,
-      "국제기구·정책통계": 2,
+      "국제기구·정책통계": 3,
       "정부·표준": 1,
       "정부·AI 규제": 1,
       "학술·정책통계": 2,
@@ -101,32 +101,36 @@
       "포장·제조": 1,
       "물류·운송": 1,
       "제조장비(반도체·산업용)": 1,
-      "뷰티·소비재 물류": 1
+      "뷰티·소비재 물류": 1,
+      "헬스케어·동물약": 1,
+      "에너지·전력장비 제조": 1
     },
     "by_region": {
       "글로벌(스웨덴)": 2,
       "글로벌(싱가포르)": 2,
       "국내": 27,
-      "글로벌(미국)": 23,
+      "글로벌(미국)": 24,
       "글로벌(독일)": 2,
       "국내(해외 생산기지: 미국 조지아)": 1,
       "글로벌(캐나다)": 1,
       "글로벌(스페인)": 1,
       "글로벌(영국)": 5,
-      "글로벌(OECD)": 1,
+      "글로벌(OECD)": 2,
       "글로벌(EU)": 1,
       "글로벌(IMF)": 1,
       "글로벌(일본)": 2,
-      "글로벌": 4
+      "글로벌": 4,
+      "글로벌(인도·EMEA·APAC)": 1,
+      "글로벌(스위스)": 1
     },
     "by_source_type": {
-      "기업 사례": 46,
+      "기업 사례": 49,
       "공공기관 사례": 9,
-      "정책·실태조사": 18
+      "정책·실태조사": 19
     },
     "failure_lessons_count": 3,
-    "with_quantitative_results": 73,
-    "generated_at": "2026-12-20"
+    "with_quantitative_results": 77,
+    "generated_at": "2026-12-21"
   },
   "cases": [
     {
@@ -3287,6 +3291,118 @@
         "ISO42001",
         "NIST",
         "AI거버넌스"
+      ]
+    },
+    {
+      "id": "case-074",
+      "title": "Elanco — 2계층 에이전틱 AI(AskSAP+PTP 에이전트)로 구매·지급 질의 처리 10분+→10초 미만(99% 단축)",
+      "company": "Elanco",
+      "industry": "헬스케어·동물약",
+      "company_size": "대기업",
+      "category": "백오피스·개발·문서 자동화",
+      "region": "글로벌(미국)",
+      "source_type": "기업 사례",
+      "problem": "구매·지급(PTP) 팀이 연 3만 건 이상의 공급사·내부 질의를 '인간 미들웨어'처럼 수동 처리하며 건당 10분 이상 소요·오류 발생.",
+      "solution": "사내 보안 AI 플랫폼 ElancoGPT 기반 2계층 에이전트 생태계 구축. 1계층 AskSAP(자연어 ERP 조회) + 2계층 PTP 에이전트(공급사 이메일 스캔·의도 파악·실시간 ERP 대조·답변 초안 작성 → 직원 검토).",
+      "tech_stack": [
+        "ElancoGPT",
+        "AskSAP",
+        "Agentic AI",
+        "ERP 연동"
+      ],
+      "results_roi": "질의 해결 시간 10분 이상 → 10초 미만(99% 단축), 수동 PTP 질의 30~40% 제거(연 3만 건+ 대상).",
+      "lessons_risks": "완전 무인화 대신 직원 최종 검토(Human-in-the-Loop)를 둬 오류 위험을 줄이면서 조회·초안 병목을 제거. 2026 Hackett Innovation Awards(PTP 부문) 수상.",
+      "url": "https://www.thehackettgroup.com/the-hackett-group-announces-winners-of-the-2026-hackett-innovation-awards/",
+      "year": 2026,
+      "tags": [
+        "agentic-ai",
+        "ptp",
+        "erp",
+        "backoffice",
+        "hackett-2026"
+      ]
+    },
+    {
+      "id": "case-075",
+      "title": "GSK India Global Services 'HelpHub' — 생성형 AI 실시간 번역+스마트 라우터로 3년 403만 달러 절감·ROI 150%+",
+      "company": "GSK India Global Services",
+      "industry": "헬스케어·제약",
+      "company_size": "대기업",
+      "category": "고객응대·CS 자동화",
+      "region": "글로벌(인도·EMEA·APAC)",
+      "source_type": "기업 사례",
+      "problem": "EMEA·APAC 구매·지급 서비스 데스크가 다수 허브로 분산돼 책임 소재가 불명확하고 허브 간 의존도·운영비가 높았음.",
+      "solution": "생성형 AI 실시간 번역기와 에이전틱 AI 스마트 질의 라우터를 결합한 통합 서비스 데스크(HelpHub) 구축.",
+      "tech_stack": [
+        "Generative AI Translation",
+        "Agentic AI Smart Router",
+        "Service Desk"
+      ],
+      "results_roi": "초기 3년 $4.03M(£3M) 절감, 대기시간 40% 단축, 1차 해결률(FCR) 88%→93%, 사용자 만족도 4.3→4.9/5, ROI 150%+ 달성.",
+      "lessons_risks": "언어·허브 단절을 번역+라우팅으로 동시에 풀어 FCR과 비용 절감을 함께 확보. 2026 Hackett Innovation Awards(Service Desk 부문) 수상.",
+      "url": "https://www.thehackettgroup.com/the-hackett-group-announces-winners-of-the-2026-hackett-innovation-awards/",
+      "year": 2026,
+      "tags": [
+        "service-desk",
+        "translation",
+        "routing",
+        "fcr",
+        "hackett-2026"
+      ]
+    },
+    {
+      "id": "case-076",
+      "title": "Hitachi Energy — 공급망 납품서(IBDN)·주문확인(OA) 에이전틱 AI 자동화로 투자회수 4개월 이내",
+      "company": "Hitachi Energy",
+      "industry": "에너지·전력장비 제조",
+      "company_size": "대기업",
+      "category": "제조·품질·물류",
+      "region": "글로벌(스위스)",
+      "source_type": "기업 사례",
+      "problem": "100개 이상 공장·2만 개 이상 공급사 네트워크에서 연 200만 건 납품 라인·300만 건 발주 라인이 발생해 수동 입고·컴플라이언스 관리가 병목.",
+      "solution": "Inbound Delivery Note(IBDN)와 Order Acknowledgment(OA) 전 과정을 에이전틱 AI로 엔드투엔드 자동화.",
+      "tech_stack": [
+        "Agentic AI",
+        "Supply Chain Automation",
+        "IBDN/OA IDP"
+      ],
+      "results_roi": "IBDN 시스템 투자회수기간 4개월, OA 솔루션 투자회수기간 4개월 미만, 입고 가속·생산 차질 및 컴플라이언스 리스크 감소.",
+      "lessons_risks": "복잡한 공급망 문서 흐름 중 반복 빈도가 극단적으로 높은 2개 구간(IBDN·OA)부터 자동화해 초단기 회수 달성. 2026 Hackett Innovation Awards 수상.",
+      "url": "https://www.thehackettgroup.com/the-hackett-group-announces-winners-of-the-2026-hackett-innovation-awards/",
+      "year": 2026,
+      "tags": [
+        "supply-chain",
+        "agentic-ai",
+        "manufacturing",
+        "payback",
+        "hackett-2026"
+      ]
+    },
+    {
+      "id": "case-077",
+      "title": "OECD 'AI adoption is widespread but still shallow'(2026-12) — 성인 60~75% 사용 대비 일일 업무 활용 6%·핵심 과업 20%",
+      "company": "OECD",
+      "industry": "국제기구·정책통계",
+      "company_size": "공공",
+      "category": "정부·공공 AX 정책·실태조사",
+      "region": "글로벌(OECD)",
+      "source_type": "정책·실태조사",
+      "problem": "생성형 AI 확산 속도에 비해 실제 직장 내 업무 적용 깊이·국가 간 격차·도입 장벽에 대한 표준화된 비교 통계 부족.",
+      "solution": "62개국 대상 'Global Economic Survey on AI'(2026) 실시, OECD Artificial Intelligence Papers No. 71(2026-12-11) 발간.",
+      "tech_stack": [
+        "Global Survey",
+        "OECD AI Policy Indicators"
+      ],
+      "results_roi": "대부분 OECD 국가 성인 생성형 AI 사용 60~75%, 그러나 직장 내 일일 사용 평균 6%·핵심 업무 활용 20%에 불과. 그럼에도 연간 다요소생산성(MFP) 성장률 +0.2~0.6%p 잠재 기여(추정치).",
+      "lessons_risks": "선진국의 핵심 장벽은 데이터 프라이버시·편향/조작 등 신뢰 우려, 개도국은 교육·디지털 접근성 부족. 단순 보급보다 '핵심 업무 내재화'와 거버넌스 병행이 관건.",
+      "url": "https://www.oecd.org/en/publications/ai-adoption-is-widespread-but-still-shallow_ab2795bf-en.html",
+      "year": 2026,
+      "tags": [
+        "oecd",
+        "survey",
+        "productivity",
+        "adoption-gap",
+        "2026"
       ]
     }
   ]
