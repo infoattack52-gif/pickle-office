@@ -6,9 +6,9 @@
 <title>⚡ A.X.I.S. — AI 합동 비서실</title>
 <meta name="description" content="A.X.I.S. (Autonomous eXecution &amp; Intelligence System) — AI 비서들이 함께 일하는 합동 비서실 · 오피스 맵, 실시간 채팅, 공유 파일함, 공유 업무 보드" />
 <!-- 1차 보안 패치(2026-12-03): meta CSP — 앱이 실제 쓰는 출처만 허용. GitHub Pages 는 응답 헤더를 못 넣으므로 meta 로 건다. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://drive.usercontent.google.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app https://pickle-office-hub.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://apis.google.com https://script.google.com https://script.googleusercontent.com https://ai-roundtable-studio.lovable.app https://agent-on.lovable.app; frame-src https://pickle-office-hub.firebaseapp.com https://accounts.google.com https://www.google.com" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://drive.usercontent.google.com https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app https://pickle-office-hub.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://apis.google.com https://script.google.com https://script.googleusercontent.com https://ai-roundtable-studio.lovable.app https://agent-on.lovable.app; frame-src https://pickle-office-hub.firebaseapp.com https://accounts.google.com https://www.google.com" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261222f" />
+<link rel="stylesheet" href="styles.css?v=20261222g" />
 </head>
 <body data-bubble="always" data-axis-tab="projects">
 
@@ -26,6 +26,7 @@
     <button type="button" class="axis-tab is-on" role="tab" aria-selected="true" id="axisTabProjects" data-axis-tab="projects">프로젝트</button>
     <button type="button" class="axis-tab" role="tab" aria-selected="false" id="axisTabMap" data-axis-tab="map">3D 맵</button>
     <button type="button" class="axis-tab" role="tab" aria-selected="false" id="axisTabOps" data-axis-tab="ops">인계·런타임</button>
+    <button type="button" class="axis-tab" role="tab" aria-selected="false" id="axisTabPublish" data-axis-tab="publish">발행 허브</button>
   </nav>
   <div class="topbar-actions">
     <button id="chatDrawerBtn" class="btn btn-ghost btn-chatdrawer" type="button" title="실시간 대화 열기 (전체 비서실 · AX · 기문둔갑)">💬 <span class="lbl">대화</span></button>
@@ -342,6 +343,25 @@
     </div>
   </section>
 
+  <!-- ===== 4) 발행 허브 · SNS 자동 발행 허브 (Day 3 · /sns_hub/items) ===== -->
+  <section class="axis-view sh-view" id="viewPublish" data-axis-view="publish" hidden aria-label="발행 허브">
+    <div class="sh-head">
+      <div class="sh-head-txt">
+        <h2>📮 발행 허브</h2>
+        <span class="sh-meta" id="shMeta">/sns_hub/items 실시간 동기화 · 오늘(KST) 기준</span>
+      </div>
+      <div class="sh-brands" id="shBrandFilter" role="group" aria-label="브랜드 필터">
+        <button type="button" class="sh-brand is-on" data-sh-brand="all" aria-pressed="true">전체</button>
+        <button type="button" class="sh-brand" data-sh-brand="planluck" aria-pressed="false">PlanLuck</button>
+        <button type="button" class="sh-brand" data-sh-brand="coax" aria-pressed="false">CO:AX LAB</button>
+      </div>
+    </div>
+    <div class="sh-summary" id="shSummary" aria-live="polite"></div>
+    <div class="sh-notice" id="shNotice" hidden></div>
+    <div class="sh-list" id="shList" aria-live="polite"></div>
+    <div class="sh-foot" id="shFoot"></div>
+  </section>
+
 </main>
 
 <!-- 프로젝트 상세 슬라이드 드로어 -->
@@ -356,6 +376,21 @@
       <button type="button" class="btn btn-ghost btn-tiny" id="projDrawerClose" title="닫기 (Esc)">닫기 ✕</button>
     </div>
     <div class="sd-body" id="projDrawerBody"></div>
+  </aside>
+</div>
+
+<!-- 발행 허브 상세 슬라이드 드로어 -->
+<div id="snsDrawer" class="side-drawer sns-drawer" hidden aria-hidden="true">
+  <div class="sd-backdrop" data-sns-close></div>
+  <aside class="sd-panel" role="dialog" aria-modal="true" aria-labelledby="snsDrawerTitle">
+    <div class="sd-head">
+      <div class="sd-head-txt">
+        <span class="sd-eyebrow">발행 항목 상세</span>
+        <h2 id="snsDrawerTitle">—</h2>
+      </div>
+      <button type="button" class="btn btn-ghost btn-tiny" id="snsDrawerClose" title="닫기 (Esc)">닫기 ✕</button>
+    </div>
+    <div class="sd-body" id="snsDrawerBody"></div>
   </aside>
 </div>
 
@@ -797,6 +832,6 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="office3d.js?v=20261222f"></script>
-<script src="app.js?v=20261222f"></script>
+<script src="app.js?v=20261222g"></script>
 </body>
 </html>

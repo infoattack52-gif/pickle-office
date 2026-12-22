@@ -416,12 +416,13 @@ async function loadDriveTree(announce){
 }
 
 /* ---------- 실시간 스트림 (SSE) ---------- */
-const pending = { members:false, tasks:false };
+const pending = { members:false, tasks:false, sns:false };
 let pendingTimer = null;
 function flushPending(){
   pendingTimer = null;
   if (pending.members){ pending.members = false; loadMembers(); }
   if (pending.tasks){ pending.tasks = false; loadTasks(); }
+  if (pending.sns){ pending.sns = false; loadSnsHub({ quiet:true }); }
 }
 function queue(kind){
   pending[kind] = true;
@@ -529,6 +530,7 @@ function handleStreamEvent(ev, payload){
     state.filesStale = true;
     return;
   }
+  if (path === '/sns_hub' || path.startsWith('/sns_hub/')){ queue('sns'); return; }
   // 그 밖의 경로(규칙·설정 등) → 가볍게 무시
 }
 
@@ -585,6 +587,8 @@ function stopPolling(){
 }
 async function pollTick(){
   if (streaming) { stopPolling(); return; }
+  /* SSE 가 끊겨 폴링으로 떨어졌을 때도 발행 허브는 30초마다 조용히 맞춘다 (실패해도 다른 폴링에 영향 없음) */
+  if (Date.now() - snsHubState.lastLoadAt > 30000) loadSnsHub({ quiet:true });
   try{
     const [members, tasks, head, headAx, headGimun, agents, handoffs] = await Promise.all([
       http('GET','members'),
@@ -4093,7 +4097,7 @@ function closeChatDrawer(){
 
 /* ---------- 상단 3탭: 프로젝트 · 3D 맵 · 인계·런타임 ---------- */
 function setAxisTab(tab, opts){
-  if (!['projects','map','ops'].includes(tab)) tab = 'projects';
+  if (!['projects','map','ops','publish'].includes(tab)) tab = 'projects';
   axisTab = tab;
   document.body.setAttribute('data-axis-tab', tab);
   $$('#axisTabs .axis-tab').forEach(b => {
@@ -4101,12 +4105,13 @@ function setAxisTab(tab, opts){
     b.classList.toggle('is-on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  const viewIds = { projects:'#viewProjects', map:'#viewMap', ops:'#viewOps' };
+  const viewIds = { projects:'#viewProjects', map:'#viewMap', ops:'#viewOps', publish:'#viewPublish' };
   Object.keys(viewIds).forEach(v => {
     const el = $(viewIds[v]);
     if (el) el.hidden = v !== tab;
   });
   if (tab !== 'map') closeChatDrawer();
+  if (tab !== 'publish' && snsDrawerKey) closeSnsDrawer();
   if (tab === 'map'){
     requestAnimationFrame(() => {
       if (mapView === '3d' && window.Office3D && Office3D.isReady()){
@@ -4127,6 +4132,10 @@ function setAxisTab(tab, opts){
   if (tab === 'projects'){
     projListSig = '';
     renderProjects();
+  }
+  if (tab === 'publish'){
+    renderSnsHub();
+    loadSnsHub({ quiet:true });
   }
   try{ sessionStorage.setItem(AXIS_TAB_KEY, tab); }catch(e){}
 }
@@ -4195,6 +4204,7 @@ function initTimeline(){
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (chatDrawerOpen){ closeChatDrawer(); return; }
+    if (snsDrawerKey){ closeSnsDrawer(); return; }
     if (projDrawerKey) closeProjDrawer();
   });
 
@@ -4790,6 +4800,507 @@ function wireEvents(){
   ['pointerdown','keydown'].forEach(ev => window.addEventListener(ev, armSound, { once:true }));
 }
 
+/* =========================================================
+   📮 SNS 자동 발행 허브 — Day 3 UI 연동 (2026-12-22)
+   - RTDB /sns_hub/items 구독(SSE 이벤트 + 30초 폴링 보완) · 1줄 카드 리스트
+   - 상단 요약(오늘 KST) · 브랜드 필터 · 상세 드로어
+   - 안전 게이트: preflight.passed === true && reviewedBy 존재 && reviewedBy !== createdBy && status === 'reviewed'
+   - 1탭 승인: status/approvedBy/approvedAt 만 최소 PATCH · 보류: status:'draft' 만 PATCH
+   - 모든 DB 텍스트는 esc() 로만, 링크·이미지는 https:// 스킴만 허용
+   ========================================================= */
+const SNS_PATH = 'sns_hub/items';
+const SNS_BRAND_LABEL = { planluck:'PlanLuck', coax:'CO:AX LAB' };
+const SNS_CHANNEL_LABEL = { threads:'Threads', instagram:'Instagram' };
+const SNS_STATUS_LABEL = {
+  draft:'초안', preflight_pass:'사전검수 통과', reviewed:'검수 완료',
+  approved:'예약 완료', publishing:'발행 중', published:'발행 완료', failed:'실패', expired:'만료',
+};
+const SNS_STATUS_PILL = {
+  draft:'sh-pill-draft', preflight_pass:'sh-pill-wait', reviewed:'sh-pill-wait',
+  approved:'sh-pill-indigo', publishing:'sh-pill-indigo', published:'sh-pill-green', failed:'sh-pill-red', expired:'sh-pill-gray',
+};
+const SNS_PRE_STATUS = ['draft', 'preflight_pass', 'reviewed'];
+let snsItems = {};            // /sns_hub/items 스냅샷 { itemId: item }
+let snsHubLoaded = false;     // 한 번이라도 응답을 받았는지
+let snsHubError = '';         // '' | 'forbidden' | 'network'
+let snsBrandFilter = 'all';   // all | planluck | coax
+let snsDrawerKey = '';        // 열려 있는 상세 드로어의 itemId
+let snsDrawerSig = '';        // 드로어 재렌더 서명
+let snsDrawerMsg = '';        // 드로어 안 마지막 동작 결과 문구
+let snsBusyId = '';           // 승인/보류 PATCH 진행 중인 itemId
+const snsHubState = { lastLoadAt: 0, loading: false };
+
+/* https:// 만 통과시키는 링크·이미지 주소 검증 (그 외 스킴은 모두 버린다) */
+function snsHttpsUrl(raw){
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s || s.length > 2048) return '';
+  if (/[\u0000-\u001F\u007F]/.test(s)) return '';
+  return /^https:\/\//i.test(s) ? s : '';
+}
+function snsKstToday(){
+  try{ return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+  catch(e){ return ''; }
+}
+function snsKstDate(iso){
+  const t = Date.parse(String(iso == null ? '' : iso));
+  if (!isFinite(t)) return '';
+  return new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+function snsFmtIso(iso){
+  const raw = String(iso == null ? '' : iso);
+  const t = Date.parse(raw);
+  if (!isFinite(t)) return raw;
+  const d = new Date(t + 9 * 3600 * 1000).toISOString();
+  return `${d.slice(0,10)} ${d.slice(11,16)} KST`;
+}
+function snsTimeLabel(item){
+  const it = item || {};
+  const slot = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(it.slot || '')) ? String(it.slot) : '';
+  const t = Date.parse(String(it.scheduledAt || ''));
+  const day = isFinite(t) ? new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 10) : '';
+  const hhmm = slot || (isFinite(t) ? new Date(t + 9 * 3600 * 1000).toISOString().slice(11, 16) : '--:--');
+  if (!day || day === snsKstToday()) return hhmm;
+  return `${day.slice(5).replace('-', '/')} ${hhmm}`;
+}
+function snsHandleLabel(v){
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  return s.indexOf('@') > 0 ? s : '@' + s.replace(/^@+/, '');
+}
+
+/* UI 단 안전 게이트 — 4개 조건을 모두 만족해야 1탭 승인 가능 */
+function snsGate(item){
+  const reasons = [];
+  const it = item || {};
+  const pre = (it.preflight && typeof it.preflight === 'object') ? it.preflight : {};
+  if (pre.passed !== true) reasons.push('사전검수 미통과 (preflight.passed !== true)');
+  const rb = String(it.reviewedBy || '').trim();
+  const cb = String(it.createdBy || '').trim();
+  if (!rb) reasons.push('검수자 없음 (reviewedBy 비어 있음)');
+  else if (!cb) reasons.push('작성자 없음 (createdBy 비어 있음)');
+  else if (rb === cb) reasons.push(`제작자와 검수자가 같음 (${rb})`);
+  if (it.status !== 'reviewed') reasons.push(`검수 완료 상태가 아님 (status: ${String(it.status || '-')})`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/* 오늘(KST) 요약 카운트 */
+function snsTodayCounts(){
+  const today = snsKstToday();
+  const c = { total:0, wait:0, approved:0, published:0, failed:0 };
+  Object.values(snsItems || {}).forEach(it => {
+    if (!it || typeof it !== 'object' || Array.isArray(it)) return;
+    if (snsKstDate(it.scheduledAt) !== today) return;
+    c.total++;
+    const st = String(it.status || '');
+    if (SNS_PRE_STATUS.includes(st)) c.wait++;
+    else if (st === 'approved' || st === 'publishing') c.approved++;
+    else if (st === 'published') c.published++;
+    else if (st === 'failed') c.failed++;
+  });
+  return c;
+}
+
+function snsCardAction(it){
+  const st = String((it && it.status) || '');
+  if (st === 'published' && snsHttpsUrl(it.publishedUrl)) return { kind:'open', label:'URL 열기' };
+  if (st === 'failed') return { kind:'review', label:'실패 확인' };
+  if (st === 'reviewed') return { kind:'approve', label:'1탭 승인' };
+  return { kind:'review', label:'검토' };
+}
+
+function snsFilteredItems(){
+  const list = Object.entries(snsItems || {})
+    .filter(([id, it]) => it && typeof it === 'object' && !Array.isArray(it))
+    .filter(([, it]) => snsBrandFilter === 'all' || String(it.brand || '') === snsBrandFilter);
+  const tOf = (it) => { const t = Date.parse(String(it.scheduledAt || '')); return isFinite(t) ? t : Number.MAX_SAFE_INTEGER; };
+  list.sort((a, b) => (tOf(a[1]) - tOf(b[1])) || String(a[0]).localeCompare(String(b[0])));
+  return list;
+}
+
+function snsCardHTML(id, it){
+  const gate = snsGate(it);
+  const act = snsCardAction(it);
+  const brandKey = String(it.brand || '');
+  const brand = SNS_BRAND_LABEL[brandKey] || brandKey || '브랜드?';
+  const brandCls = brandKey === 'planluck' ? 'planluck' : brandKey === 'coax' ? 'coax' : 'etc';
+  const chKey = String(it.channel || '');
+  const ch = SNS_CHANNEL_LABEL[chKey] || chKey || '채널?';
+  const st = String(it.status || 'draft');
+  const stLabel = SNS_STATUS_LABEL[st] || st;
+  const pillCls = SNS_STATUS_PILL[st] || 'sh-pill-gray';
+  const bodyStr = String(it.body || '');
+  const firstLine = bodyStr.split(/\r?\n/)[0].trim() || '(본문 없음)';
+  const pre = (it.preflight && typeof it.preflight === 'object') ? it.preflight : {};
+  const chars = Number.isFinite(Number(pre.chars)) ? Number(pre.chars) : bodyStr.length;
+  const preOk = pre.passed === true;
+  const badgeTxt = preOk ? `${chars}자 OK` : '검사 필요';
+  const rb = String(it.reviewedBy || '').trim();
+  const cb = String(it.createdBy || '').trim();
+  let revTxt = '검수 대기', revCls = 'is-wait';
+  if (rb && cb && rb === cb){ revTxt = `${snsHandleLabel(rb)} = 제작자 · 검수 무효`; revCls = 'is-warn'; }
+  else if (rb){ revTxt = `${snsHandleLabel(rb)} 통과`; revCls = 'is-ok'; }
+  const busy = snsBusyId === id;
+  const disabled = busy || (act.kind === 'approve' && !gate.ok);
+  const btnTitle = busy ? '처리 중…'
+    : act.kind === 'approve' ? (gate.ok ? '승인(approved) 처리 — 예약 시각에 발행 워커가 자동 발행합니다' : '승인 불가: ' + gate.reasons.join(' · '))
+    : act.label;
+  const btnCls = act.kind === 'approve' ? 'sh-btn-approve' : act.kind === 'open' ? 'sh-btn-open' : act.kind === 'fail' ? 'sh-btn-fail' : 'sh-btn-review';
+  return `<article class="sh-card${st === 'failed' ? ' is-failed' : ''}" data-sns-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(`${brand} ${ch} ${stLabel}`)} — 눌러서 상세 보기">
+    <div class="sh-left">
+      <span class="sh-time">${esc(snsTimeLabel(it))}</span>
+      <span class="sh-brand-tag sh-b-${esc(brandCls)}">${esc(brand)}</span>
+      <span class="sh-ch">${esc(ch)}</span>
+    </div>
+    <div class="sh-mid">
+      <p class="sh-body1" title="${esc(firstLine)}">${esc(firstLine)}</p>
+      <div class="sh-tags">
+        <span class="sh-pill ${pillCls}"><i></i>${esc(stLabel)}</span>
+        <span class="sh-badge ${preOk ? 'is-ok' : 'is-warn'}" title="${preOk ? '사전검수 통과' : '사전검수 미통과 또는 미실시'}">${esc(badgeTxt)}</span>
+        <span class="sh-rev ${revCls}">${esc(revTxt)}</span>
+      </div>
+      ${act.kind === 'approve' && !gate.ok ? `<p class="sh-reason" title="${esc(gate.reasons.join(' · '))}">⚠ ${esc(gate.reasons.join(' · '))}</p>` : ''}
+    </div>
+    <div class="sh-cta">
+      <button type="button" class="sh-btn ${btnCls}" data-sns-act="${esc(act.kind)}" data-sns-id="${esc(id)}"${disabled ? ' disabled' : ''} title="${esc(btnTitle)}">${esc(busy ? '처리 중…' : act.label)}</button>
+    </div>
+  </article>`;
+}
+
+function renderSnsHub(){
+  const list = $('#shList');
+  if (!list) return;
+  const c = snsTodayCounts();
+  const sum = $('#shSummary');
+  if (sum){
+    sum.innerHTML = [
+      ['전체', c.total, 'sh-sum-all'],
+      ['승인 대기', c.wait, 'sh-sum-wait'],
+      ['예약 완료', c.approved, 'sh-sum-approved'],
+      ['발행 완료', c.published, 'sh-sum-published'],
+      ['실패', c.failed, 'sh-sum-failed'],
+    ].map(([label, n, cls]) => `<span class="sh-sum ${cls}"><b>${esc(label)}</b> <strong>${Number(n) || 0}</strong></span>`).join('');
+  }
+  const meta = $('#shMeta');
+  if (meta) meta.textContent = `${snsKstToday()} (KST) 기준 · /sns_hub/items 실시간 동기화`;
+  $$('#shBrandFilter .sh-brand').forEach(b => {
+    const on = b.getAttribute('data-sh-brand') === snsBrandFilter;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const notice = $('#shNotice');
+  let noticeTxt = '';
+  if (snsHubError === 'forbidden') noticeTxt = '발행 허브 데이터에 접근할 권한이 없어요 — RTDB v5 규칙(/sns_hub) 배포 여부와 로그인 계정(office 허용 계정)을 확인해 주세요. 앱의 다른 화면은 그대로 쓸 수 있어요.';
+  else if (snsHubError === 'network') noticeTxt = '발행 허브 데이터를 불러오지 못했어요 — 잠시 뒤 자동으로 다시 시도합니다.';
+  if (notice){
+    notice.hidden = !noticeTxt;
+    notice.className = noticeTxt ? 'sh-notice is-warn' : 'sh-notice';
+    notice.textContent = noticeTxt;
+  }
+  const rows = snsFilteredItems();
+  if (!rows.length){
+    if (snsHubError === 'forbidden'){
+      list.innerHTML = '<div class="pt-empty">/sns_hub 접근 권한이 없어 발행 항목을 표시할 수 없어요. (RTDB v5 규칙 미배포 또는 권한 없는 계정)</div>';
+    } else if (snsHubError === 'network'){
+      list.innerHTML = '<div class="pt-empty">발행 항목을 불러오는 중 오류가 있었어요. 잠시 뒤 자동으로 다시 시도합니다.</div>';
+    } else if (!snsHubLoaded){
+      list.innerHTML = '<div class="pt-empty">발행 항목을 불러오는 중…</div>';
+    } else if (snsBrandFilter !== 'all'){
+      list.innerHTML = `<div class="pt-empty">${esc(snsBrandFilter === 'planluck' ? 'PlanLuck' : 'CO:AX LAB')} 발행 항목이 아직 없어요.</div>`;
+    } else {
+      list.innerHTML = '<div class="pt-empty">아직 /sns_hub/items 에 발행 항목이 없어요. 초안이 등록되면 여기에 1줄 카드로 표시됩니다.</div>';
+    }
+  } else {
+    list.innerHTML = rows.map(([id, it]) => snsCardHTML(id, it)).join('');
+  }
+  const foot = $('#shFoot');
+  if (foot){
+    const total = Object.values(snsItems || {}).filter(it => it && typeof it === 'object').length;
+    foot.innerHTML = `<span class="pt-foot-lead">발행 허브</span><span>오늘 <b>${c.total}</b>건</span><span>전체 항목 <b>${total}</b>건</span><span class="pt-foot-note">1탭 승인 = status·approvedBy·approvedAt 최소 기록 · 예약 시각이 되면 발행 워커가 자동 발행</span>`;
+  }
+  renderSnsDrawer();
+}
+
+function renderSnsDrawer(){
+  const d = $('#snsDrawer');
+  if (!d || d.hidden || !snsDrawerKey) return;
+  const body = $('#snsDrawerBody');
+  if (!body) return;
+  const id = snsDrawerKey;
+  const it = snsItems[id];
+  if (!it || typeof it !== 'object'){
+    if (snsDrawerSig === 'missing:' + id) return;
+    snsDrawerSig = 'missing:' + id;
+    body.innerHTML = '<div class="pt-empty">이 발행 항목을 찾을 수 없어요. (삭제되었거나 아직 동기화되지 않았어요)</div>';
+    return;
+  }
+  const pre = (it.preflight && typeof it.preflight === 'object') ? it.preflight : null;
+  const gate = snsGate(it);
+  const busy = snsBusyId === id;
+  const logged = !!firebaseUserEmail();
+  const sig = JSON.stringify([id, it.status, it.body, it.preflight, it.reviewedBy, it.approvedBy, it.createdBy,
+    it.error, it.errorMessage, it.publishedUrl, it.publishedId, it.updatedAt, it.utmUrl, it.approvedAt,
+    Array.isArray(it.mediaUrls) ? it.mediaUrls : [], it.retryCount, it.idempotencyKey, it.slot, it.scheduledAt,
+    busy, logged, snsDrawerMsg]);
+  if (sig === snsDrawerSig) return;
+  snsDrawerSig = sig;
+  const brandKey = String(it.brand || '');
+  const brand = SNS_BRAND_LABEL[brandKey] || brandKey || '브랜드?';
+  const chKey = String(it.channel || '');
+  const ch = SNS_CHANNEL_LABEL[chKey] || chKey || '채널?';
+  const st = String(it.status || 'draft');
+  const stLabel = SNS_STATUS_LABEL[st] || st;
+  const pillCls = SNS_STATUS_PILL[st] || 'sh-pill-gray';
+  const titleEl = $('#snsDrawerTitle');
+  if (titleEl) titleEl.innerHTML = `${esc(brand)} ${esc(ch)} · ${esc(snsTimeLabel(it))} <span class="sh-pill ${pillCls}"><i></i>${esc(stLabel)}</span>`;
+
+  const bodyStr = String(it.body || '');
+  const chars = pre && Number.isFinite(Number(pre.chars)) ? Number(pre.chars) : bodyStr.length;
+  const prePassed = !!(pre && pre.passed === true);
+  const preReasons = [];
+  if (pre){
+    ['reasons', 'errors', 'failures'].forEach(k => {
+      if (!Array.isArray(pre[k])) return;
+      pre[k].forEach(x => {
+        const s = typeof x === 'string' ? x : (x && typeof x === 'object' ? String(x.message || x.reason || x.code || '') : '');
+        if (s) preReasons.push(s);
+      });
+    });
+    ['reason', 'message', 'error'].forEach(k => { if (typeof pre[k] === 'string' && pre[k]) preReasons.push(pre[k]); });
+  }
+  const rawMedia = Array.isArray(it.mediaUrls) ? it.mediaUrls : [];
+  const media = rawMedia.map(snsHttpsUrl).filter(Boolean);
+  const mediaSkipped = rawMedia.length - media.length;
+  const utmRaw = String(it.utmUrl || '');
+  const utm = snsHttpsUrl(utmRaw);
+  const pub = snsHttpsUrl(it.publishedUrl);
+  const canApproveRow = ['draft', 'preflight_pass', 'reviewed'].includes(st);
+  const canHold = ['preflight_pass', 'reviewed', 'approved'].includes(st);
+  const rb = String(it.reviewedBy || '').trim();
+  const cb = String(it.createdBy || '').trim();
+  const ab = String(it.approvedBy || '').trim();
+  const approveDisabled = busy || !gate.ok || !logged;
+  const approveTitle = busy ? '처리 중…'
+    : !logged ? '로그인 계정을 확인할 수 없어요'
+    : gate.ok ? '승인(approved) 처리 — 예약 시각에 발행 워커가 자동 발행합니다'
+    : '승인 불가: ' + gate.reasons.join(' · ');
+
+  const actions = `
+    <div class="sh-dw-actions">
+      ${canApproveRow ? `<button type="button" class="btn btn-primary btn-tiny" data-sns-dw-act="approve"${approveDisabled ? ' disabled' : ''} title="${esc(approveTitle)}">${busy ? '처리 중…' : '1탭 승인'}</button>` : ''}
+      ${canHold ? `<button type="button" class="btn btn-ghost btn-tiny" data-sns-dw-act="hold"${busy ? ' disabled' : ''} title="status 를 draft(초안)로 되돌립니다">보류 (draft 되돌리기)</button>` : ''}
+      ${pub ? `<a class="btn btn-ghost btn-tiny" href="${esc(pub)}" target="_blank" rel="noopener noreferrer" title="발행된 게시물 열기">발행 URL 열기 ↗</a>` : ''}
+    </div>`;
+  const gateHTML = gate.ok
+    ? '<div class="sh-dw-box sh-dw-gate is-ok"><p>✅ 승인 가능 — 사전검수 통과 · 검수자 ≠ 제작자 · status: reviewed</p></div>'
+    : `<div class="sh-dw-box sh-dw-gate is-no"><p>⛔ 1탭 승인 불가</p><ul>${gate.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
+
+  const kv = [];
+  kv.push(['항목 ID', `<span class="mono">${esc(id)}</span>`]);
+  kv.push(['브랜드 · 채널', `${esc(brand)} · ${esc(ch)}`]);
+  kv.push(['슬롯', esc(String(it.slot || '—'))]);
+  kv.push(['예약 시각', esc(snsFmtIso(it.scheduledAt))]);
+  kv.push(['작성자', cb ? esc(snsHandleLabel(cb)) : '—']);
+  kv.push(['검수자', rb ? `${esc(snsHandleLabel(rb))}${rb === cb ? ' <span class="sh-dw-err">(제작자와 같음 · 검수 무효)</span>' : ''}` : '검수 대기']);
+  kv.push(['승인자', ab ? esc(snsHandleLabel(ab)) : '—']);
+  if (it.approvedAt) kv.push(['승인 시각', esc(snsFmtIso(it.approvedAt))]);
+  if (it.idempotencyKey) kv.push(['중복 방지 키', `<span class="mono">${esc(String(it.idempotencyKey))}</span>`]);
+  if (it.publishedId) kv.push(['게시물 ID', `<span class="mono">${esc(String(it.publishedId))}</span>`]);
+  if (it.publishedAt) kv.push(['발행 시각', esc(snsFmtIso(it.publishedAt))]);
+  if (it.retryCount != null && it.retryCount !== '') kv.push(['재시도 횟수', esc(String(it.retryCount))]);
+
+  body.innerHTML = `
+    ${snsDrawerMsg ? `<p class="sh-dw-msg">${esc(snsDrawerMsg)}</p>` : ''}
+    ${actions}
+    ${gateHTML}
+    <div class="sh-dw-box">
+      <h3>본문 <small>${esc(`${chars}자 · ${prePassed ? '사전검수 통과' : '사전검수 미통과'}`)}</small></h3>
+      <p class="sh-dw-body">${esc(bodyStr || '(본문 없음)')}</p>
+    </div>
+    ${(media.length || mediaSkipped) ? `<div class="sh-dw-box">
+      <h3>🖼️ 카드뉴스 미리보기 <small>${media.length}장${mediaSkipped ? ` · https 아님 ${mediaSkipped}건 숨김` : ''}</small></h3>
+      ${media.length ? `<div class="sh-dw-media">${media.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="원본 열기"><img class="sh-dw-thumb" src="${esc(u)}" alt="카드뉴스 ${i + 1}" loading="lazy" referrerpolicy="no-referrer" /></a>`).join('')}</div>` : '<p class="sh-dw-note">표시할 수 있는 https:// 이미지가 없어요.</p>'}
+    </div>` : ''}
+    <div class="sh-dw-box">
+      <h3>🔗 링크</h3>
+      ${utm ? `<div class="sh-dw-links"><a class="pdw-link" href="${esc(utm)}" target="_blank" rel="noopener noreferrer">UTM 링크 ↗</a></div><p class="sh-dw-url mono">${esc(utm)}</p>` : `<p class="sh-dw-note">${utmRaw ? 'utmUrl 이 https:// 스킴이 아니어서 링크로 열지 않았어요.' : '등록된 UTM 링크가 없어요.'}</p>`}
+      ${pub ? `<div class="sh-dw-links"><a class="pdw-link" href="${esc(pub)}" target="_blank" rel="noopener noreferrer">발행 URL ↗</a></div><p class="sh-dw-url mono">${esc(pub)}</p>` : ''}
+    </div>
+    <div class="sh-dw-box">
+      <h3>🔎 사전검수 (preflight)</h3>
+      ${pre ? `<dl class="sh-dw-kv">
+        <dt>통과</dt><dd>${prePassed ? '✅ passed: true' : '❌ passed: ' + esc(String(pre.passed))}</dd>
+        <dt>글자 수</dt><dd>${esc(String(chars))}자</dd>
+        <dt>검사 시각</dt><dd>${esc(pre.checkedAt ? snsFmtIso(pre.checkedAt) : '—')}</dd>
+      </dl>${preReasons.length ? `<ul class="sh-dw-reasons">${preReasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : (!prePassed ? '<p class="sh-dw-note">사전검수 미통과 (상세 사유 미기록)</p>' : '')}` : '<p class="sh-dw-note">사전검수 결과(preflight)가 아직 없어요.</p>'}
+    </div>
+    ${(it.error || it.errorMessage) ? `<div class="sh-dw-box sh-dw-gate is-no">
+      <h3>⚠ 오류</h3>
+      <dl class="sh-dw-kv">
+        ${it.error ? `<dt>error 코드</dt><dd><span class="sh-dw-err">${esc(String(it.error))}</span></dd>` : ''}
+        ${it.errorMessage ? `<dt>메시지</dt><dd>${esc(String(it.errorMessage))}</dd>` : ''}
+      </dl>
+    </div>` : ''}
+    <div class="sh-dw-box">
+      <h3>ℹ️ 항목 정보</h3>
+      <dl class="sh-dw-kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>
+    </div>`;
+}
+
+function snsOpenDrawer(id){
+  if (!snsItems[id]) return;
+  snsDrawerKey = id;
+  snsDrawerSig = '';
+  snsDrawerMsg = '';
+  const d = $('#snsDrawer');
+  if (d){ d.hidden = false; d.setAttribute('aria-hidden', 'false'); }
+  renderSnsDrawer();
+  const btn = $('#snsDrawerClose');
+  if (btn){ try{ btn.focus({ preventScroll: true }); }catch(e){} }
+}
+function closeSnsDrawer(){
+  snsDrawerKey = '';
+  snsDrawerSig = '';
+  snsDrawerMsg = '';
+  const d = $('#snsDrawer');
+  if (d){ d.hidden = true; d.setAttribute('aria-hidden', 'true'); }
+}
+function snsAfterMutate(id, msg){
+  if (snsDrawerKey === id){ snsDrawerMsg = msg; snsDrawerSig = ''; }
+  renderSnsHub();
+}
+
+/* 1탭 승인 — status·approvedBy·approvedAt 만 최소 PATCH */
+async function snsApprove(id){
+  const it = snsItems[id];
+  if (!it){ toast('항목을 찾을 수 없어요'); return; }
+  const gate = snsGate(it);
+  if (!gate.ok){ toast('승인 불가: ' + gate.reasons[0]); return; }
+  const email = firebaseUserEmail();
+  if (!email){ toast('먼저 허용된 Google 계정으로 로그인해 주세요'); return; }
+  if (snsBusyId) return;
+  snsBusyId = id;
+  renderSnsHub();
+  try{
+    const patch = { status:'approved', approvedBy: email.slice(0, 64), approvedAt: new Date().toISOString() };
+    await apiPatch(`${SNS_PATH}/${encodeURIComponent(id)}`, patch);
+    snsItems[id] = { ...it, ...patch };
+    snsAfterMutate(id, '✅ 승인 완료 — 예약 시각에 발행 워커가 자동 발행합니다.');
+    toast('승인 완료 — 예약 시각에 자동 발행됩니다');
+  }catch(e){
+    console.warn('[sns approve]', e);
+    const msg = (e && e.status === 401 || e && e.status === 403)
+      ? '승인 권한이 없어요 (RTDB 규칙·로그인 계정 확인)'
+      : ((e && e.message) || '승인에 실패했어요');
+    snsAfterMutate(id, '승인 실패: ' + msg);
+    toast(msg);
+  }finally{
+    snsBusyId = '';
+    snsDrawerSig = '';
+    loadSnsHub({ quiet:true });
+  }
+}
+
+/* 보류 — status 를 draft 로 되돌리기 (승인 전·예약 상태에서만) */
+async function snsHold(id){
+  const it = snsItems[id];
+  if (!it) return;
+  const st = String(it.status || '');
+  if (!['preflight_pass', 'reviewed', 'approved'].includes(st)){ toast('이 상태에서는 draft 로 되돌릴 수 없어요'); return; }
+  if (snsBusyId) return;
+  let ok = true;
+  try{ ok = window.confirm(`이 항목을 draft(초안)로 되돌릴까요?\n현재 상태: ${SNS_STATUS_LABEL[st] || st}`); }catch(e){}
+  if (!ok) return;
+  if (!firebaseUserEmail()){ toast('먼저 허용된 Google 계정으로 로그인해 주세요'); return; }
+  snsBusyId = id;
+  renderSnsHub();
+  try{
+    const patch = { status:'draft', updatedAt: new Date().toISOString() };
+    await apiPatch(`${SNS_PATH}/${encodeURIComponent(id)}`, patch);
+    snsItems[id] = { ...it, ...patch };
+    snsAfterMutate(id, '↩️ draft(초안)로 되돌렸어요.');
+    toast('draft(초안)로 되돌렸어요');
+  }catch(e){
+    console.warn('[sns hold]', e);
+    const msg = (e && e.status === 401 || e && e.status === 403)
+      ? '권한이 없어요 (RTDB 규칙·로그인 계정 확인)'
+      : ((e && e.message) || '보류 처리에 실패했어요');
+    snsAfterMutate(id, '보류 실패: ' + msg);
+    toast(msg);
+  }finally{
+    snsBusyId = '';
+    snsDrawerSig = '';
+    loadSnsHub({ quiet:true });
+  }
+}
+
+async function loadSnsHub(opts = {}){
+  if (snsHubState.loading) return;
+  snsHubState.loading = true;
+  snsHubState.lastLoadAt = Date.now();
+  try{
+    const data = await http('GET', SNS_PATH);
+    const map = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+    snsItems = map;
+    snsHubLoaded = true;
+    snsHubError = '';
+  }catch(e){
+    console.warn('[sns_hub]', e);
+    snsHubError = (e && (e.status === 401 || e.status === 403)) ? 'forbidden' : 'network';
+    if (!snsHubLoaded) snsItems = {};
+  }finally{
+    snsHubState.loading = false;
+    renderSnsHub();
+  }
+}
+
+function initSnsHub(){
+  const bf = $('#shBrandFilter');
+  if (bf) bf.addEventListener('click', (e) => {
+    const b = e.target.closest('.sh-brand[data-sh-brand]');
+    if (!b) return;
+    const v = b.getAttribute('data-sh-brand') || 'all';
+    snsBrandFilter = ['all', 'planluck', 'coax'].includes(v) ? v : 'all';
+    renderSnsHub();
+  });
+  const list = $('#shList');
+  if (list){
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-sns-act][data-sns-id]');
+      if (btn){
+        e.stopPropagation();
+        const id = btn.getAttribute('data-sns-id') || '';
+        const act = btn.getAttribute('data-sns-act') || '';
+        if (act === 'approve') snsApprove(id);
+        else if (act === 'open'){
+          const it = snsItems[id];
+          const u = it && snsHttpsUrl(it.publishedUrl);
+          if (u) window.open(u, '_blank', 'noopener,noreferrer');
+        } else snsOpenDrawer(id);
+        return;
+      }
+      const card = e.target.closest('.sh-card[data-sns-id]');
+      if (card) snsOpenDrawer(card.getAttribute('data-sns-id') || '');
+    });
+    list.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('button')) return;
+      const card = e.target.closest('.sh-card[data-sns-id]');
+      if (!card) return;
+      e.preventDefault();
+      snsOpenDrawer(card.getAttribute('data-sns-id') || '');
+    });
+  }
+  const d = $('#snsDrawer');
+  if (d) d.addEventListener('click', (e) => {
+    if (e.target.closest('[data-sns-close]') || e.target.closest('#snsDrawerClose')){ closeSnsDrawer(); return; }
+    const btn = e.target.closest('button[data-sns-dw-act]');
+    if (!btn || btn.disabled || !snsDrawerKey) return;
+    const act = btn.getAttribute('data-sns-dw-act');
+    if (act === 'approve') snsApprove(snsDrawerKey);
+    else if (act === 'hold') snsHold(snsDrawerKey);
+  });
+}
+
 /* ---------- 시작 ---------- */
 const ALLOWED_EMAILS = ['infoattack52@gmail.com'];
 const firebaseConfig = {
@@ -4820,6 +5331,7 @@ function init(){
   initMap();
   initTaskDash();
   initTimeline();
+  initSnsHub();
   initMap3D();
   wireEvents();
   applySettings();
@@ -4836,6 +5348,7 @@ function init(){
 
   loadAll().then(() => { touchPresence(); });
   openStream();
+  loadSnsHub({ quiet:true });
   setInterval(touchPresence, 120000);
   setInterval(wanderStep, 1500);
 
