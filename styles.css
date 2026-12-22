@@ -1434,6 +1434,10 @@ body[data-axis-tab="projects"] .topbar{ background:rgba(255,255,255,.94); border
 .sd-body-chat #chat .card-head{margin-bottom:8px}
 
 /* ---------- 반응형 ---------- */
+/* 1440px 데스크톱에서도 상단 바가 한 줄에 들어가게 부제를 잠시 감춘다 */
+@media (max-width:1560px){
+  .axis-topbar .brand-text p{display:none}
+}
 @media (max-width:960px){
   .layout.layout-map{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "chat" "files"}
   .axis-topbar .axis-tabs{margin-left:0}
