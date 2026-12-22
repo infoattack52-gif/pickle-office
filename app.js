@@ -3789,7 +3789,10 @@ function projOwnersOf(tasks){
     rawAll.split(/[·,/]+/).map(x => x.trim()).forEach(part => {
       if (!part || part === '미지정' || part === '@전체') return;
       const mm = tdMemberFor(part);
-      const name = (mm && mm.handle) ? mm.handle : part;
+      let name = part;
+      if (!part.startsWith('@') && mm){
+        name = (mm.handle && mm.handle.startsWith('@')) ? mm.handle : '@' + (mm.name || part);
+      }
       const cur = map.get(name) || { name, open: 0, n: 0 };
       cur.n++;
       if (!projIsClosed(t)) cur.open++;
@@ -3932,12 +3935,13 @@ function renderProjects(){
       cnt[st] = (cnt[st] || 0) + 1;
     }));
     foot.innerHTML = `<span class="pt-foot-lead">실시간 요약</span>`
-      + `<span>프로젝트 <b>${models.length}</b></span>`
-      + `<span>막힘 <b>${blockedN}</b></span>`
+      + `<span>프로젝트 <b>${models.length}</b> <small>(막힘 ${blockedN})</small></span>`
+      + `<span>태스크 <b>${total}</b></span>`
       + `<span>진행 중 <b>${cnt.doing}</b></span>`
+      + `<span>막힘 <b>${cnt.blocked}</b></span>`
       + `<span>검수 대기 <b>${cnt.submitted}</b></span>`
       + `<span>할 일 <b>${cnt.todo}</b></span>`
-      + `<span>완료 <b>${cnt.done + cnt.verified}/${total}</b></span>`
+      + `<span>완료 <b>${cnt.done + cnt.verified}</b></span>`
       + `<span class="pt-foot-note">rooms/main/tasks · ${projKstDate()} 기준</span>`;
   }
 
