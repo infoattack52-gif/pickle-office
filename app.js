@@ -1936,7 +1936,9 @@ function renderTray(){
   /* 5MB 넘는 파일을 붙였는데 드라이브 연결이 없으면 미리 알려 준다 */
   const needDrive = staged.some(a => localTooBig(a)) && !driveReady();
   const note = needDrive
-    ? `<div class="at-note">☁️ 5MB가 넘는 파일이 있어요 — 보내기를 누르면 ☁️ 드라이브 연결 창이 뜨고 최대 100MB까지 올라가요</div>`
+    ? (isAgentAccount()
+        ? `<div class="at-note">☁️ ${MAX_FILE_MB}MB가 넘는 파일은 사장님 Google 계정 전용 드라이브로만 올릴 수 있어요 — 이 계정에서는 ${MAX_FILE_MB}MB 이하 파일만 보낼 수 있어요</div>`
+        : `<div class="at-note">☁️ 5MB가 넘는 파일이 있어요 — 보내기를 누르면 ☁️ 드라이브 연결 창이 뜨고 최대 100MB까지 올라가요</div>`)
     : '';
   tray.innerHTML = note + staged.map((a, i) => {
     const over = localTooBig(a);
@@ -2053,6 +2055,12 @@ async function driveIdToken(force){
 /* 중계 웹앱 호출 — 실패하면 {ok:false,...} 를 Error 로 바꿔 던진다 */
 async function driveProxy(payload, opts){
   const quiet = !!(opts && opts.quiet);
+  if (isAgentAccount()){   /* 드라이브 중계(Apps Script)는 사장님 Google 계정만 허용 — 에이전트 계정은 안내만 */
+    const e = new Error(`비서·에이전트 계정에서는 ☁️ 드라이브 업로드를 쓸 수 없어요 — 사장님 Google 계정(${OWNER_EMAIL}) 전용입니다. ${MAX_FILE_MB}MB 이하 파일은 웹 파일함으로 올릴 수 있어요.`);
+    e.code = 'agent_restricted';
+    if (!quiet) showDriveHint(e.message);
+    throw e;
+  }
   if (!DRIVE_PROXY_URL) throw new Error('드라이브 중계 주소가 아직 설정되지 않았어요');
   const body = { ...payload };
   let token = await driveIdToken(false);
@@ -2106,6 +2114,8 @@ async function driveProxy(payload, opts){
 /* 배포 상태 점검(조용히) — 실패해도 업로드 때 다시 시도한다 */
 async function proxyPing(announce){
   if (!proxyMode()) return false;
+  /* 비서·에이전트 계정: 드라이브 중계는 사장님 Google 계정 전용이라 점검을 건너뛴다(오류 소음 방지) */
+  if (isAgentAccount()){ driveProxyState = 'agent'; driveProxyError = ''; syncDriveStatusUI(); return false; }
   try{
     const out = await driveProxy({ action: 'ping' }, { quiet: true });
     driveProxyState = (out && out.ok) ? 'ok' : 'error';
@@ -2120,8 +2130,9 @@ async function proxyPing(announce){
 }
 
 function driveReady(){
-  /* 중계 모드: Firebase 로그인만 되어 있으면 언제나 준비 완료(만료 없음) */
-  if (proxyMode()) return !!firebaseUserEmail();
+  /* 중계 모드: Firebase 로그인만 되어 있으면 언제나 준비 완료(만료 없음).
+     단, 드라이브 중계는 사장님 Google 계정 전용이라 비서·에이전트 계정은 제외한다. */
+  if (proxyMode()) return !!firebaseUserEmail() && !isAgentAccount();
   return !!driveAuth.token && Number(driveAuth.exp) > Date.now() + 30000;
 }
 /* 팝업 로그인 결과의 credential.accessToken 을 곧바로 드라이브 토큰으로 채택한다 */
@@ -2147,6 +2158,20 @@ function syncDriveStatusUI(){
   const note = $('#driveNote');
   const ready = driveReady();
   const email = driveAuth.email || '';
+  /* 비서·에이전트 계정 — 드라이브 중계(Apps Script)는 사장님 Google 계정만 허용하므로 비활성 안내 */
+  const agentWho = firebaseUserEmail();
+  if (agentWho && isAgentAccount(agentWho)){
+    if (el){
+      el.classList.remove('is-on');
+      el.classList.add('is-warn');
+      el.title = `비서·에이전트 계정(${agentWho})으로 로그인했어요\n☁️ 드라이브 업로드는 사장님 Google 계정(${OWNER_EMAIL}) 전용이라 이 계정에서는 쓸 수 없어요. ${MAX_FILE_MB}MB 이하 파일은 웹 파일함에 올릴 수 있어요.`;
+      const alabel = el.querySelector('span');
+      if (alabel) alabel.textContent = '에이전트 계정 · 드라이브 비활성';
+    }
+    if (btn) btn.hidden = true;
+    if (note){ note.hidden = false; note.textContent = `☁️ 드라이브 업로드는 사장님 Google 계정(${OWNER_EMAIL}) 전용이에요. 채팅 파일은 ${MAX_FILE_MB}MB 이하까지 웹 파일함에 올릴 수 있어요.`; }
+    return;
+  }
   /* 중계 모드 — 팝업 재연결이 필요 없으므로 상태만 알려 준다 */
   if (proxyMode()){
     const who = firebaseUserEmail();
@@ -2219,6 +2244,11 @@ function drivePopupProvider(){
 async function connectDrive(opts){
   const quiet = !!(opts && opts.quiet);
   if (driveReady()) return true;
+  if (isAgentAccount()){
+    const msg = `비서·에이전트 계정(@pickle-office.local)에서는 ☁️ 드라이브 업로드를 쓸 수 없어요 — 드라이브는 사장님 Google 계정(${OWNER_EMAIL}) 전용입니다. ${MAX_FILE_MB}MB 이하 파일은 웹 파일함으로 올릴 수 있어요.`;
+    if (!quiet){ showDriveHint(msg); toast('드라이브 업로드는 사장님 Google 계정 전용이에요'); }
+    return false;
+  }
   if (driveConnectPromise) return driveConnectPromise;
   driveConnectPromise = (async () => {
     if (typeof firebase === 'undefined' || !firebase.auth){
@@ -2371,6 +2401,7 @@ async function uploadToDrive(blob, fileMeta, folderId, onProgress){
     };
   }
   if (!driveReady()){
+    if (isAgentAccount()) throw new Error(`비서·에이전트 계정에서는 ☁️ 드라이브 업로드를 쓸 수 없어요 — 사장님 Google 계정(${OWNER_EMAIL}) 전용입니다`);
     const ok = await connectDrive();
     if (!ok) throw new Error('드라이브 연결이 필요해요 — ☁️ 드라이브 연결을 눌러 주세요');
   }
@@ -2496,11 +2527,13 @@ function openDriveUploadModal(){
   if (!modal) return;
   renderDuProjects();
   const st = $('#duStatus');
-  if (st) st.textContent = proxyMode()
-    ? (driveReady() ? '' : '먼저 Google 로그인해 주세요 — 로그인만 되면 팝업 없이 바로 올릴 수 있어요.')
-    : (driveReady() ? '' : (hadDriveBefore()
-      ? '드라이브 토큰이 만료됐어요(구글 정책상 1시간). 올리기를 누르면 팝업 한 번으로 바로 다시 연결해 이어서 올려요.'
-      : '먼저 ☁️ 드라이브 연결(구글 동의 1회)이 필요해요. 올리기를 누르면 바로 연결 창이 떠요.'));
+  if (st) st.textContent = isAgentAccount()
+    ? `비서·에이전트 계정에서는 ☁️ 드라이브 업로드를 쓸 수 없어요 — 사장님 Google 계정(${OWNER_EMAIL}) 전용입니다. ${MAX_FILE_MB}MB 이하 파일은 채팅의 웹 파일함으로 올려 주세요.`
+    : (proxyMode()
+      ? (driveReady() ? '' : '먼저 Google 로그인해 주세요 — 로그인만 되면 팝업 없이 바로 올릴 수 있어요.')
+      : (driveReady() ? '' : (hadDriveBefore()
+        ? '드라이브 토큰이 만료됐어요(구글 정책상 1시간). 올리기를 누르면 팝업 한 번으로 바로 다시 연결해 이어서 올려요.'
+        : '먼저 ☁️ 드라이브 연결(구글 동의 1회)이 필요해요. 올리기를 누르면 바로 연결 창이 떠요.')));
   modal.hidden = false;
 }
 function closeDriveUploadModal(){
@@ -2513,6 +2546,10 @@ async function runDriveUpload(){
   const files = Array.from(($('#duFile') && $('#duFile').files) || []);
   const say = (t) => { if (st) st.textContent = t; };
   if (!files.length){ say('올릴 파일을 골라 주세요.'); return; }
+  if (isAgentAccount()){
+    say(`비서·에이전트 계정에서는 ☁️ 드라이브 업로드를 쓸 수 없어요 — 사장님 Google 계정(${OWNER_EMAIL}) 전용입니다. ${MAX_FILE_MB}MB 이하 파일은 채팅의 웹 파일함으로 올려 주세요.`);
+    return;
+  }
   const pSel = $('#duProject');
   const dSel = $('#duDate');
   const newInput = $('#duNewDate');
@@ -4276,13 +4313,21 @@ async function sendMessage(text){
 
   /* 드라이브로 올릴 때 권한이 없으면 연결을 시도하고, 실패하면 소용량 파일은 웹 파일함으로 폴백 */
   if (atts.length && mode === 'drive' && !driveReady()){
-    const ok = await connectDrive();
-    if (!ok){
+    if (isAgentAccount()){
       if (atts.some(a => localTooBig(a))){
-        toast('☁️ 드라이브 연결이 필요해요 — ‘☁️ 드라이브 연결’을 한 번 눌러 구글 동의만 해 주세요. 그 뒤로는 100MB까지 바로 올라가요');
+        toast(`☁️ ${MAX_FILE_MB}MB가 넘는 파일은 사장님 Google 계정(${OWNER_EMAIL}) 전용 드라이브로만 올릴 수 있어요`);
         return;
       }
       mode = 'local';
+    } else {
+      const ok = await connectDrive();
+      if (!ok){
+        if (atts.some(a => localTooBig(a))){
+          toast('☁️ 드라이브 연결이 필요해요 — ‘☁️ 드라이브 연결’을 한 번 눌러 구글 동의만 해 주세요. 그 뒤로는 100MB까지 바로 올라가요');
+          return;
+        }
+        mode = 'local';
+      }
     }
   }
   if (atts.length && mode === 'local'){
@@ -5303,6 +5348,18 @@ function initSnsHub(){
 
 /* ---------- 시작 ---------- */
 const ALLOWED_EMAILS = ['infoattack52@gmail.com'];
+const OWNER_EMAIL = 'infoattack52@gmail.com';
+/* 비서·에이전트 계정(@pickle-office.local) — Firebase Auth 이메일·비밀번호 로그인 전용.
+   실제 데이터 접근 경계는 RTDB v5 규칙(사장님 Google 계정 또는 @pickle-office.local)이 지킨다. */
+const AGENT_EMAIL_DOMAIN = '@pickle-office.local';
+function isAgentAccount(email){
+  const e = String(email == null ? firebaseUserEmail() : email).trim().toLowerCase();
+  return !!e && e.slice(-AGENT_EMAIL_DOMAIN.length) === AGENT_EMAIL_DOMAIN;
+}
+function isAllowedOfficeEmail(email){
+  const e = String(email || '').trim().toLowerCase();
+  return ALLOWED_EMAILS.includes(e) || isAgentAccount(e);
+}
 const firebaseConfig = {
   apiKey: "AIzaSyDjZMP17EbEgLMQHWGMp0Wf6_9rB2d86y0",
   authDomain: "pickle-office-hub.firebaseapp.com",
@@ -5379,9 +5436,11 @@ function bootAuthFail(message){
   const btn = $('#googleLoginBtn');
   const err = $('#authError');
   const logoutBtn = $('#logoutBtn');
+  const emailBox = $('#emailLoginBox');
   if (gate) gate.hidden = false;
   if (desc) desc.textContent = '보안 연결을 확인하지 못해 비서실을 열지 않았어요.';
   if (logoutBtn) logoutBtn.hidden = true;
+  if (emailBox) emailBox.hidden = true;   /* 로그인 모듈을 못 불러오면 이메일 폼도 숨긴다 */
   if (btn){
     btn.hidden = false;
     btn.textContent = '다시 시도';
@@ -5399,6 +5458,7 @@ function bootAuth(){
   const btn = $('#googleLoginBtn');
   const err = $('#authError');
   const logoutBtn = $('#logoutBtn');
+  const emailBox = $('#emailLoginBox');
 
   if (typeof firebase === 'undefined' || !firebase.auth){
     bootAuthFail('');   // fail-closed — 로그인 확인 없이 init() 으로 넘기지 않는다
@@ -5433,8 +5493,9 @@ function bootAuth(){
 
   const showLogin = (message) => {
     if (gate) gate.hidden = false;
-    if (desc) desc.textContent = '허용된 Google 계정으로 1단계 로그인해 주세요.';
+    if (desc) desc.textContent = '허용된 Google 계정 또는 비서·에이전트 계정으로 로그인해 주세요.';
     if (btn) btn.hidden = false;
+    if (emailBox) emailBox.hidden = false;
     if (logoutBtn) logoutBtn.hidden = true;
     if (err){
       err.textContent = message || '';
@@ -5445,10 +5506,10 @@ function bootAuth(){
   auth.onAuthStateChanged(async (user) => {
     if (user){
       const email = (user.email || '').toLowerCase();
-      if (!ALLOWED_EMAILS.includes(email)){
+      if (!isAllowedOfficeEmail(email)){
         await auth.signOut();
         clearDriveAuthAll();
-        showLogin(`허용되지 않은 계정입니다 (${user.email || '알 수 없음'}). 허용된 Google 계정으로 로그인해 주세요.`);
+        showLogin(`허용되지 않은 계정입니다 (${user.email || '알 수 없음'}). 사장님 Google 계정 또는 비서·에이전트 계정으로 로그인해 주세요.`);
         return;
       }
       if (gate) gate.hidden = true;
@@ -5497,6 +5558,55 @@ function bootAuth(){
         }else if (code !== 'auth/popup-closed-by-user'){
           showLogin('로그인 중 오류가 발생했어요: ' + (e.message || code || '다시 시도해 주세요'));
         }
+      }
+    });
+  }
+
+  /* 비서·에이전트 계정 — Firebase Auth 이메일·비밀번호 로그인 (로그인 전용 · 회원가입 UI 없음) */
+  const emailForm = $('#emailLoginForm');
+  const emailId = $('#emailLoginId');
+  const emailPw = $('#emailLoginPw');
+  const emailBtn = $('#emailLoginBtn');
+  const emailErrText = (code) => {
+    switch (String(code || '')){
+      case 'auth/invalid-credential':
+      case 'auth/invalid-login-credentials':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+      case 'auth/invalid-email':
+        return '이메일 또는 비밀번호가 올바르지 않아요. 다시 확인해 주세요.';
+      case 'auth/user-disabled':
+        return '이 계정은 사용 중지됐어요. 관리자에게 문의해 주세요.';
+      case 'auth/too-many-requests':
+        return '로그인 시도가 너무 많아요. 잠시 후 다시 시도해 주세요.';
+      case 'auth/network-request-failed':
+        return '네트워크 연결을 확인한 뒤 다시 시도해 주세요.';
+      case 'auth/operation-not-allowed':
+        return '이메일 로그인이 꺼져 있어요. 관리자에게 문의해 주세요.';
+      default:
+        return '로그인하지 못했어요. 이메일·비밀번호를 확인하고 다시 시도해 주세요.';
+    }
+  };
+  if (emailForm){
+    emailForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (err) err.hidden = true;
+      const mail = String((emailId && emailId.value) || '').trim().toLowerCase();
+      const pw = String((emailPw && emailPw.value) || '');
+      if (!mail || !pw){
+        if (err){ err.textContent = '이메일과 비밀번호를 모두 입력해 주세요.'; err.hidden = false; }
+        return;
+      }
+      if (emailBtn){ emailBtn.disabled = true; emailBtn.textContent = '로그인 중…'; }
+      try{
+        await auth.signInWithEmailAndPassword(mail, pw);
+        /* 성공하면 onAuthStateChanged 가 게이트를 닫고 앱을 연다 — 비밀번호 입력칸은 비운다 */
+        if (emailPw) emailPw.value = '';
+      }catch(e){
+        console.warn('[auth email]', e && e.code);
+        showLogin(emailErrText(e && e.code));
+      }finally{
+        if (emailBtn){ emailBtn.disabled = false; emailBtn.textContent = '이메일로 로그인'; }
       }
     });
   }

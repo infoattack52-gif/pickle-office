@@ -478,6 +478,18 @@ body{
 }
 .btn-google:hover{background:#faf7ff}
 .auth-error{margin:14px 0 0;font-size:calc(13.5px * var(--fs-unit));color:#b64a34;line-height:1.45}
+.auth-email-wrap[hidden]{display:none}
+.auth-sep{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:calc(12px * var(--fs-unit));color:var(--muted);white-space:nowrap}
+.auth-sep::before,.auth-sep::after{content:'';flex:1;height:1px;background:var(--line)}
+.auth-email{display:flex;flex-direction:column;gap:9px;text-align:left}
+.auth-email label{display:flex;flex-direction:column;gap:4px;font-size:calc(11.5px * var(--fs-unit));color:var(--muted)}
+.auth-email input{
+  font:inherit;font-size:calc(14px * var(--fs-unit));color:var(--ink);padding:10px 12px;border-radius:12px;
+  border:1px solid var(--line);background:#fff;width:100%;box-sizing:border-box;min-height:42px;
+}
+.auth-email input:focus{outline:none;border-color:#b79be0;box-shadow:0 0 0 3px rgba(183,155,224,.18)}
+.auth-email-btn{width:100%;padding:12px 16px;font-size:calc(14.5px * var(--fs-unit));font-weight:700;border-radius:14px;margin-top:2px}
+.auth-email-btn[disabled]{opacity:.6;cursor:default}
 
 /* ---------- 토스트 ---------- */
 .toast{
