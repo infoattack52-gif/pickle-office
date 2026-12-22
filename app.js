@@ -3759,7 +3759,8 @@ function projGroupOf(t){
     if (hit) return hit;
     return { key: 'custom:' + raw.toLowerCase().replace(/\s+/g, '-'), name: raw, order: 6 };
   }
-  const hay = `${t.id || ''} ${t.title || ''} ${t.note || ''} ${t.nextAction || ''}`;
+  /* 제목·ID만 본다 — note 문장에 섞인 다른 프로젝트 낱말(예: '비서실 공유')로 잘못 묶이지 않게 */
+  const hay = `${t.id || ''} ${t.title || ''}`;
   for (const r of PROJ_RULES) if (r.rx.test(hay)) return r;
   return PROJ_FALLBACK;
 }
@@ -3782,12 +3783,18 @@ function projSortTasks(a, b){
 function projOwnersOf(tasks){
   const map = new Map();
   tasks.forEach(t => {
-    const raw = String(t.assignee || t.owner || '').trim();
-    if (!raw || raw === '미지정' || raw === '@전체') return;
-    const cur = map.get(raw) || { name: raw, open: 0, n: 0 };
-    cur.n++;
-    if (!projIsClosed(t)) cur.open++;
-    map.set(raw, cur);
+    const rawAll = String(t.assignee || t.owner || '').trim();
+    if (!rawAll) return;
+    /* '이브 · 재현' 같은 복수 표기와 '이브'/'@이브' 혼용을 멤버 핸들로 정규화한다 */
+    rawAll.split(/[·,/]+/).map(x => x.trim()).forEach(part => {
+      if (!part || part === '미지정' || part === '@전체') return;
+      const mm = tdMemberFor(part);
+      const name = (mm && mm.handle) ? mm.handle : part;
+      const cur = map.get(name) || { name, open: 0, n: 0 };
+      cur.n++;
+      if (!projIsClosed(t)) cur.open++;
+      map.set(name, cur);
+    });
   });
   const arr = Array.from(map.values()).sort((a, b) => (b.open - a.open) || (b.n - a.n) || a.name.localeCompare(b.name, 'ko'));
   const list = arr.map(x => x.name);
