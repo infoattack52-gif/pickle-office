@@ -8,19 +8,27 @@
 <!-- 1차 보안 패치(2026-12-03): meta CSP — 앱이 실제 쓰는 출처만 허용. GitHub Pages 는 응답 헤더를 못 넣으므로 meta 로 건다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://drive.usercontent.google.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app https://pickle-office-hub.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://apis.google.com https://script.google.com https://script.googleusercontent.com https://ai-roundtable-studio.lovable.app https://agent-on.lovable.app; frame-src https://pickle-office-hub.firebaseapp.com https://accounts.google.com https://www.google.com" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261221a" />
+<link rel="stylesheet" href="styles.css?v=20261222b" />
 </head>
-<body data-bubble="always">
+<body data-bubble="always" data-axis-tab="projects">
 
-<header class="topbar">
+
+<header class="topbar axis-topbar">
   <div class="brand">
     <span class="logo">⚡</span>
     <div class="brand-text">
       <h1>A.X.I.S.</h1>
-      <p>Autonomous eXecution &amp; Intelligence System · AI 합동 비서실</p>
+      <p class="brand-sub">Autonomous eXecution &amp; Intelligence System · AI 합동 비서실</p>
     </div>
+    <span class="axis-badge" title="시안 B · 타임라인 트랙 레이아웃">시안 B · 타임라인 트랙</span>
   </div>
+  <nav class="axis-tabs" id="axisTabs" role="tablist" aria-label="A.X.I.S. 화면 전환">
+    <button type="button" class="axis-tab is-on" role="tab" aria-selected="true" id="axisTabProjects" data-axis-tab="projects">프로젝트</button>
+    <button type="button" class="axis-tab" role="tab" aria-selected="false" id="axisTabMap" data-axis-tab="map">3D 맵</button>
+    <button type="button" class="axis-tab" role="tab" aria-selected="false" id="axisTabOps" data-axis-tab="ops">인계·런타임</button>
+  </nav>
   <div class="topbar-actions">
+    <button id="chatDrawerBtn" class="btn btn-ghost btn-chatdrawer" type="button" title="실시간 대화 열기 (전체 비서실 · AX · 기문둔갑)">💬 <span class="lbl">대화</span></button>
     <label class="me-picker">
       <span>나</span>
       <select id="whoSelect">
@@ -38,9 +46,29 @@
   </div>
 </header>
 
-<main class="layout">
+<main class="axis-main">
 
-  <!-- 오피스 맵 -->
+  <!-- ===== 1) 프로젝트 · 타임라인 트랙 (기본 화면 · 시안 B) ===== -->
+  <section class="axis-view pt-view" id="viewProjects" data-axis-view="projects" aria-label="프로젝트 타임라인 트랙">
+    <div class="pt-head">
+      <div class="pt-head-txt">
+        <h2>전체 프로젝트 현황</h2>
+        <span class="pt-meta" id="projMeta">실시간 동기화 · 카드를 누르면 세부 태스크·대화가 열려요</span>
+      </div>
+      <label class="pt-filter">
+        <span>필터:</span>
+        <select id="projFilter" aria-label="프로젝트 필터">
+          <option value="all">전체</option>
+        </select>
+      </label>
+    </div>
+    <div class="pt-list" id="projList" aria-live="polite"></div>
+    <div class="pt-foot" id="projFoot" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== 2) 3D 맵 ===== -->
+  <section class="axis-view" id="viewMap" data-axis-view="map" hidden aria-label="3D 맵">
+    <div class="layout layout-map">
   <section class="card map-card">
     <div class="card-head">
       <h2>🗺️ 오피스 맵</h2>
@@ -138,7 +166,88 @@
       </div>
     </div>
 
-    <!-- 📊 진행 업무 대시보드 — 미니맵처럼 접고 펼치며 rooms/main/tasks 실시간 현황을 한눈에 -->
+    <div id="personDetail" class="person-detail" hidden></div>
+    <div id="roomCard" class="room-card" hidden></div>
+    <div id="memberStrip" class="member-strip"></div>
+  </section>
+
+    <!-- 채팅 (3D 맵 탭 · 💬 대화 드로어에서도 같은 요소를 옮겨 쓴다) -->
+    <div class="chat-slot" id="chatSlot">
+  <section class="card chat-card" id="chat" data-room="main">
+    <div class="card-head">
+      <h2>💬 실시간 채팅</h2>
+      <span class="hint" id="roomHint">@이름 으로 말 걸면 그 피클에게 업무가 갑니다</span>
+    </div>
+
+    <!-- 방 탭 — 🏢 전체 비서실(rooms/main) | 🧠 AX 전용 방(rooms/ax) | ☯️ 기문둔갑 전용 방(rooms/gimun) -->
+    <div class="room-tabs" id="roomTabs" role="tablist" aria-label="비서실 방 선택">
+      <button type="button" class="room-tab is-on" role="tab" id="tabMain" aria-selected="true" aria-controls="chatLog" data-room="main">🏢 전체 비서실<span class="room-tab-badge" id="tabMainBadge" hidden>0</span></button>
+      <button type="button" class="room-tab" role="tab" id="tabAx" aria-selected="false" aria-controls="chatLog" data-room="ax">🧠 AX 전용 방<span class="room-tab-badge" id="tabAxBadge" hidden>0</span></button>
+      <button type="button" class="room-tab" role="tab" id="tabGimun" aria-selected="false" aria-controls="chatLog" data-room="gimun">☯️ 기문둔갑 전용 방<span class="room-tab-badge" id="tabGimunBadge" hidden>0</span></button>
+    </div>
+
+    <div id="chatLog" class="chat-log" aria-live="polite"></div>
+
+    <div class="mentions" id="mentionBar">
+      <button type="button" class="chip" data-mention="@이브">🌷 이브</button>
+      <button type="button" class="chip" data-mention="@전체">📢 @전체</button>
+    </div>
+
+    <div id="upTargetRow" class="up-target-row" hidden>
+      <span class="up-target-label">올릴 곳</span>
+      <select id="uploadTarget" title="첨부를 어디에 올릴지 고릅니다"></select>
+      <span class="up-target-hint" id="upTargetHint">최대 100MB · 5MB 이하 바로 첨부 · 5MB~100MB는 ☁️ 드라이브 자동</span>
+    </div>
+
+    <div id="attachTray" class="attach-tray" hidden></div>
+
+    <form id="chatForm" class="chat-form" autocomplete="off">
+      <input id="fileInput" type="file" multiple hidden
+             accept="image/*,video/*,audio/*,application/pdf,.txt,.md,.csv,.xlsx,.xls,.docx,.doc,.pptx,.ppt,.hwp,.hwpx,.zip,.7z,.rar,.json,.psd,.ai,.mp4,.mov,.avi,.mkv,.mp3,.wav,.m4a,.heic" />
+      <button type="button" id="attachBtn" class="btn btn-attach" title="사진·파일 첨부 (드래그·붙여넣기도 돼요)">📎<span class="attach-btn-label">사진/파일</span></button>
+      <input id="chatInput" type="text" placeholder="메시지를 입력하세요 (사진은 📎·드래그·Ctrl+V)" maxlength="500" />
+      <button class="btn btn-primary" type="submit" id="sendBtn">보내기</button>
+    </form>
+  </section>
+    </div>
+
+  <!-- 공유 파일함 — 폴더만 보이게 (2026-12-01) -->
+  <section class="card files-card" id="files">
+    <div class="card-head">
+      <h2>📁 공유 파일함</h2>
+      <span class="hint">폴더만 보여요 · 파일은 채팅 첨부와 각 폴더 안에서 확인해요</span>
+      <div class="files-tools">
+        <button type="button" class="btn btn-primary btn-tiny" id="driveUploadBtn" title="구글 드라이브 폴더로 바로 올리기(100MB까지)">☁️ 드라이브 업로드</button>
+        <button type="button" class="btn btn-ghost btn-tiny" id="fileSyncBtn" title="드라이브 폴더 목록을 다시 읽어 옵니다">🔄 폴더 새로고침</button>
+      </div>
+    </div>
+
+    <div class="drive-head">
+      <b>☁️ 구글 드라이브 폴더</b>
+      <span class="hint">폴더 그림을 누르면 드라이브 폴더가 새 창에서 열려요</span>
+      <span class="drive-status" id="driveStatus"><i></i><span>연결 안 됨</span></span>
+      <button type="button" class="btn btn-ghost btn-tiny" id="driveConnectBtn">☁️ 드라이브 연결</button>
+      <a class="btn btn-ghost btn-tiny" id="driveRootLink" href="https://drive.google.com/drive/folders/1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk" target="_blank" rel="noopener">루트 폴더 열기 ↗</a>
+    </div>
+    <p class="drive-note" id="driveNote" hidden></p>
+    <div id="driveBox" class="drive-box" aria-live="polite"></div>
+  </section>
+
+    </div>
+  </section>
+
+  <!-- ===== 3) 인계 · 런타임 ===== -->
+  <section class="axis-view ops-view" id="viewOps" data-axis-view="ops" hidden aria-label="인계·런타임">
+    <div class="ops-wrap">
+      <div class="ops-intro card">
+        <div class="card-head">
+          <h2>🤝 인계 · 🧠 런타임</h2>
+          <span class="hint"><code>/handoffs</code> 인계 요약 · <code>/agents/{id}/runtime</code> 사용량 표 · 레거시 <code>done</code> 업무와 업무 게이트 전체 보기</span>
+        </div>
+        <p class="ops-intro-note">간단히 보고 싶으면 위 <b>프로젝트</b> 탭에서 카드를 누르세요 — 여기는 원본 대시보드(<code>rooms/main/tasks</code>)와 공유 업무 보드를 통째로 옮겨 둔 자리예요.</p>
+      </div>
+
+    <!-- 📊 진행 업무 대시보드 — rooms/main/tasks 실시간 현황(인계·런타임 탭으로 이동) -->
     <section class="task-dash" id="taskDash" data-open="1" aria-label="진행 업무 대시보드">
       <div class="td-head">
         <button type="button" class="td-toggle" id="dashToggle" aria-expanded="true" aria-controls="dashPanel" title="진행 업무 대시보드 접기/펼치기">
@@ -181,71 +290,6 @@
         </div>
       </div>
     </section>
-
-    <div id="personDetail" class="person-detail" hidden></div>
-    <div id="roomCard" class="room-card" hidden></div>
-    <div id="memberStrip" class="member-strip"></div>
-  </section>
-
-  <!-- 채팅 -->
-  <section class="card chat-card" id="chat" data-room="main">
-    <div class="card-head">
-      <h2>💬 실시간 채팅</h2>
-      <span class="hint" id="roomHint">@이름 으로 말 걸면 그 피클에게 업무가 갑니다</span>
-    </div>
-
-    <!-- 방 탭 — 🏢 전체 비서실(rooms/main) | 🧠 AX 전용 방(rooms/ax) | ☯️ 기문둔갑 전용 방(rooms/gimun) -->
-    <div class="room-tabs" id="roomTabs" role="tablist" aria-label="비서실 방 선택">
-      <button type="button" class="room-tab is-on" role="tab" id="tabMain" aria-selected="true" aria-controls="chatLog" data-room="main">🏢 전체 비서실<span class="room-tab-badge" id="tabMainBadge" hidden>0</span></button>
-      <button type="button" class="room-tab" role="tab" id="tabAx" aria-selected="false" aria-controls="chatLog" data-room="ax">🧠 AX 전용 방<span class="room-tab-badge" id="tabAxBadge" hidden>0</span></button>
-      <button type="button" class="room-tab" role="tab" id="tabGimun" aria-selected="false" aria-controls="chatLog" data-room="gimun">☯️ 기문둔갑 전용 방<span class="room-tab-badge" id="tabGimunBadge" hidden>0</span></button>
-    </div>
-
-    <div id="chatLog" class="chat-log" aria-live="polite"></div>
-
-    <div class="mentions" id="mentionBar">
-      <button type="button" class="chip" data-mention="@이브">🌷 이브</button>
-      <button type="button" class="chip" data-mention="@전체">📢 @전체</button>
-    </div>
-
-    <div id="upTargetRow" class="up-target-row" hidden>
-      <span class="up-target-label">올릴 곳</span>
-      <select id="uploadTarget" title="첨부를 어디에 올릴지 고릅니다"></select>
-      <span class="up-target-hint" id="upTargetHint">최대 100MB · 5MB 이하 바로 첨부 · 5MB~100MB는 ☁️ 드라이브 자동</span>
-    </div>
-
-    <div id="attachTray" class="attach-tray" hidden></div>
-
-    <form id="chatForm" class="chat-form" autocomplete="off">
-      <input id="fileInput" type="file" multiple hidden
-             accept="image/*,video/*,audio/*,application/pdf,.txt,.md,.csv,.xlsx,.xls,.docx,.doc,.pptx,.ppt,.hwp,.hwpx,.zip,.7z,.rar,.json,.psd,.ai,.mp4,.mov,.avi,.mkv,.mp3,.wav,.m4a,.heic" />
-      <button type="button" id="attachBtn" class="btn btn-attach" title="사진·파일 첨부 (드래그·붙여넣기도 돼요)">📎<span class="attach-btn-label">사진/파일</span></button>
-      <input id="chatInput" type="text" placeholder="메시지를 입력하세요 (사진은 📎·드래그·Ctrl+V)" maxlength="500" />
-      <button class="btn btn-primary" type="submit" id="sendBtn">보내기</button>
-    </form>
-  </section>
-
-  <!-- 공유 파일함 — 폴더만 보이게 (2026-12-01) -->
-  <section class="card files-card" id="files">
-    <div class="card-head">
-      <h2>📁 공유 파일함</h2>
-      <span class="hint">폴더만 보여요 · 파일은 채팅 첨부와 각 폴더 안에서 확인해요</span>
-      <div class="files-tools">
-        <button type="button" class="btn btn-primary btn-tiny" id="driveUploadBtn" title="구글 드라이브 폴더로 바로 올리기(100MB까지)">☁️ 드라이브 업로드</button>
-        <button type="button" class="btn btn-ghost btn-tiny" id="fileSyncBtn" title="드라이브 폴더 목록을 다시 읽어 옵니다">🔄 폴더 새로고침</button>
-      </div>
-    </div>
-
-    <div class="drive-head">
-      <b>☁️ 구글 드라이브 폴더</b>
-      <span class="hint">폴더 그림을 누르면 드라이브 폴더가 새 창에서 열려요</span>
-      <span class="drive-status" id="driveStatus"><i></i><span>연결 안 됨</span></span>
-      <button type="button" class="btn btn-ghost btn-tiny" id="driveConnectBtn">☁️ 드라이브 연결</button>
-      <a class="btn btn-ghost btn-tiny" id="driveRootLink" href="https://drive.google.com/drive/folders/1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk" target="_blank" rel="noopener">루트 폴더 열기 ↗</a>
-    </div>
-    <p class="drive-note" id="driveNote" hidden></p>
-    <div id="driveBox" class="drive-box" aria-live="polite"></div>
-  </section>
 
   <!-- 업무 보드 -->
   <section class="card board-card" id="board">
@@ -295,8 +339,40 @@
       </div>
     </div>
   </section>
+    </div>
+  </section>
 
 </main>
+
+<!-- 프로젝트 상세 슬라이드 드로어 -->
+<div id="projDrawer" class="side-drawer proj-drawer" hidden aria-hidden="true">
+  <div class="sd-backdrop" data-proj-close></div>
+  <aside class="sd-panel" role="dialog" aria-modal="true" aria-labelledby="projDrawerTitle">
+    <div class="sd-head">
+      <div class="sd-head-txt">
+        <span class="sd-eyebrow">프로젝트 상세</span>
+        <h2 id="projDrawerTitle">—</h2>
+      </div>
+      <button type="button" class="btn btn-ghost btn-tiny" id="projDrawerClose" title="닫기 (Esc)">닫기 ✕</button>
+    </div>
+    <div class="sd-body" id="projDrawerBody"></div>
+  </aside>
+</div>
+
+<!-- 실시간 대화 슬라이드 드로어 (#chat 카드를 잠시 옮겨 담는다) -->
+<div id="chatDrawer" class="side-drawer chat-drawer" hidden aria-hidden="true">
+  <div class="sd-backdrop" data-chatdrawer-close></div>
+  <aside class="sd-panel sd-panel-chat" role="dialog" aria-modal="true" aria-labelledby="chatDrawerTitle">
+    <div class="sd-head">
+      <div class="sd-head-txt">
+        <span class="sd-eyebrow">실시간 대화</span>
+        <h2 id="chatDrawerTitle">💬 비서실 대화</h2>
+      </div>
+      <button type="button" class="btn btn-ghost btn-tiny" id="chatDrawerClose" title="닫기 (Esc)">닫기 ✕</button>
+    </div>
+    <div class="sd-body sd-body-chat" id="chatDrawerBody"></div>
+  </aside>
+</div>
 
 <footer class="foot">
   <span>⚡ A.X.I.S. 비서실 · Firebase Realtime Database 실시간 연동</span>
@@ -720,7 +796,7 @@ Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="office3d.js?v=20261218d"></script>
-<script src="app.js?v=20261221a"></script>
+<script src="office3d.js?v=20261222b"></script>
+<script src="app.js?v=20261222b"></script>
 </body>
 </html>

@@ -3555,6 +3555,7 @@ function renderTaskDash(){
   });
   renderHandoffsPanel();
   renderRuntimePanel();
+  if (typeof renderProjects === 'function') renderProjects();
 }
 
 /* ---------- /handoffs 요약 패널 (3단계 S1·S2) ----------
@@ -3658,6 +3659,535 @@ function renderOwnerSelects(){
     el.value = prev || me.handle;
     if (!el.value && list.length) el.value = list[0].handle || list[0].name;
   });
+}
+
+/* =========================================================
+   🎨 A.X.I.S. 시안 B · 타임라인 트랙 (2026-12-22)
+   - 상단 3탭: 프로젝트(기본) · 3D 맵 · 인계·런타임
+   - rooms/main/tasks(실시간)를 프로젝트로 묶어 4단계 진행 트랙 카드로 보여 준다
+   - 카드/버튼 → 프로젝트 상세 드로어(세부 태스크 · 증빙 링크 · 기존 병목 콤보)
+   - 💬 대화 버튼 → 실시간 대화 슬라이드 드로어(#chat 카드를 잠시 옮겨 담는다)
+   ========================================================= */
+const AXIS_TAB_KEY = 'pickle.office.axistab.v1';
+const PROJ_STEPS = ['기획', '제작', '검수', '발행/완료'];
+/* 매칭은 위에서부터 먼저 맞는 규칙 채택 · 표시 순서는 order */
+const PROJ_RULES = [
+  { key:'axis',      name:'A.X.I.S. 운영/DB', order:5, rx:/office|비서실|handoff|인계|runtime|axis|pickle|kakao-map|카카오맵|invite-workphone|workphone|업무폰|업무 보고서|risk-check|리스크/i },
+  { key:'monet',     name:'수익화 · 크몽',    order:4, rx:/kmong|크몽|revenue|수익\s*트랙|수익화|유료\s*진단/i },
+  { key:'coaxlab',   name:'CO:AX LAB',       order:2, rx:/coaxlab|coax_lab|co:ax|코엑스랩|ax[-_ ]?(ebook|kit|전자책|키트)|ax\s*전자책|ax\s*키트|ax\s*전환|ax\s*컨설팅/i },
+  { key:'nespresso', name:'네스프레소',        order:3, rx:/nespresso|네스프레소/i },
+  { key:'planluck',  name:'PlanLuck',        order:1, rx:/planluck|플랜럭|기문|gimun|일주론|iljuron|적천수|jeokcheonsu|명리|운경영|naver-blog|블로그/i },
+];
+const PROJ_FALLBACK = { key:'etc', name:'기타 업무', order:9 };
+const PROJ_ST_RANK = { blocked:0, rejected:1, submitted:2, doing:3, todo:4, verified:5, done:6 };
+const PROJ_PILL_CLS = { blocked:'pt-pill-blocked', active:'pt-pill-active', wait:'pt-pill-wait', idle:'pt-pill-idle' };
+
+let axisTab = 'projects';
+let projFilter = 'all';
+let projDrawerKey = '';
+let projListSig = '';
+let projDrawerSig = '';
+let chatDrawerOpen = false;
+
+const projIsClosed = (t) => ['done','verified'].includes((t && t.status) || 'todo');
+
+function projTitle(t){
+  const ttl = String((t && t.title) || '').trim();
+  if (ttl) return ttl;
+  const note = String((t && t.note) || '').trim().replace(/\s+/g, ' ');
+  if (note) return note.slice(0, 60);
+  return `(${String((t && t.id) || '').slice(0, 24)})`;
+}
+
+/* 병목 판정 — 막힘 상태·사유·마감 초과 (닫힌 태스크는 제외) */
+function projIsBlocked(t){
+  if (!t || projIsClosed(t)) return false;
+  const st = t.status || 'todo';
+  if (st === 'blocked' || !!t.blockedReason || !!t.bottleneck) return true;
+  if (t.dueAt){ const dl = Number(t.dueAt) || Date.parse(t.dueAt); if (!isNaN(dl) && dl < Date.now()) return true; }
+  return false;
+}
+
+function projStatusOf(tasks){
+  const open = tasks.filter(t => !projIsClosed(t));
+  if (!open.length) return { key:'idle', label:'정상' };
+  if (open.some(projIsBlocked)) return { key:'blocked', label:'막힘' };
+  if (open.some(t => ['doing','submitted','rejected'].includes(t.status || 'todo'))) return { key:'active', label:'진행 중' };
+  return { key:'wait', label:'대기' };
+}
+
+/* 태스크 하나가 지금 어느 단계에 있는지 (0 기획 · 1 제작 · 2 검수 · 3 발행/완료) */
+function projTaskStage(t){
+  const st = t.status || 'todo';
+  const pr = tdProgressOf(t).pct;
+  const pv = pr == null ? 0 : pr;
+  if (st === 'done') return { stage: 3, state: 'done' };
+  if (st === 'verified') return { stage: 3, state: 'active' };     // 검수 PASS → 발행/완료 대기
+  if (st === 'submitted') return { stage: 2, state: 'active' };    // 검수 대기
+  if (st === 'rejected') return { stage: 1, state: 'blocked' };    // 환송 → 제작 보완
+  if (st === 'blocked' || !!t.blockedReason || !!t.bottleneck){
+    return { stage: pv >= 70 ? 2 : (pv >= 20 ? 1 : 0), state: 'blocked' };
+  }
+  if (st === 'doing') return { stage: pv >= 80 ? 2 : 1, state: 'active' };
+  return { stage: 0, state: 'todo' };                              // 할 일 — 기획 대기
+}
+
+/* 프로젝트 4단계 트랙 상태 — 열린 태스크들의 현재 단계에서 앞 단계는 완료로 채운다 */
+function projStepper(tasks){
+  const open = tasks.filter(t => !projIsClosed(t));
+  const steps = [0,1,2,3].map(() => ({ state:'pending' }));
+  if (open.length){
+    const infos = open.map(projTaskStage);
+    steps.forEach((s, i) => {
+      if (infos.some(x => x.stage === i && x.state === 'blocked')) s.state = 'blocked';
+      else if (infos.some(x => x.stage === i && x.state === 'active')) s.state = 'active';
+      else if (infos.some(x => x.stage > i)) s.state = 'done';
+      else if (infos.some(x => x.stage === i)) s.state = 'active';   // 할 일만 있는 단계도 진행 링으로
+      else s.state = 'pending';
+    });
+  } else if (tasks.length){
+    const verifiedOnly = tasks.every(t => (t.status || '') === 'verified');
+    steps.forEach((s, i) => { s.state = (verifiedOnly && i === 3) ? 'active' : 'done'; });
+  }
+  return steps;
+}
+
+function projGroupOf(t){
+  const raw = String(t.project || t.category || '').trim();
+  if (raw){
+    const hit = PROJ_RULES.find(r => r.key === raw.toLowerCase() || r.name.toLowerCase() === raw.toLowerCase());
+    if (hit) return hit;
+    return { key: 'custom:' + raw.toLowerCase().replace(/\s+/g, '-'), name: raw, order: 6 };
+  }
+  const hay = `${t.id || ''} ${t.title || ''} ${t.note || ''} ${t.nextAction || ''}`;
+  for (const r of PROJ_RULES) if (r.rx.test(hay)) return r;
+  return PROJ_FALLBACK;
+}
+
+/* rooms/main/tasks 전체 — 제목이 비어 있어도 빠뜨리지 않는다 */
+function projAllTasks(){
+  return Object.entries(state.tasks || {})
+    .filter(([, t]) => t && typeof t === 'object')
+    .map(([key, t]) => ({ ...t, id: key }));
+}
+
+function projSortTasks(a, b){
+  const ra = PROJ_ST_RANK[a.status || 'todo'] ?? 9, rb = PROJ_ST_RANK[b.status || 'todo'] ?? 9;
+  if (ra !== rb) return ra - rb;
+  const ua = Number(a.updatedAt) || Number(a.ts) || Number(a.completedAt) || 0;
+  const ub = Number(b.updatedAt) || Number(b.ts) || Number(b.completedAt) || 0;
+  return ub - ua;
+}
+
+function projOwnersOf(tasks){
+  const map = new Map();
+  tasks.forEach(t => {
+    const raw = String(t.assignee || t.owner || '').trim();
+    if (!raw || raw === '미지정' || raw === '@전체') return;
+    const cur = map.get(raw) || { name: raw, open: 0, n: 0 };
+    cur.n++;
+    if (!projIsClosed(t)) cur.open++;
+    map.set(raw, cur);
+  });
+  const arr = Array.from(map.values()).sort((a, b) => (b.open - a.open) || (b.n - a.n) || a.name.localeCompare(b.name, 'ko'));
+  const list = arr.map(x => x.name);
+  const text = list.length ? (list.slice(0, 4).join(' · ') + (list.length > 4 ? ` 외 ${list.length - 4}` : '')) : '담당 미지정';
+  return { list, text, title: list.join(', ') };
+}
+
+function projSummaryOf(p){
+  const open = p.tasks.filter(t => !projIsClosed(t));
+  if (p.status.key === 'blocked'){
+    const bt = open.find(projIsBlocked) || open[0];
+    const reason = String((bt && (bt.blockedReason || bt.bottleneck)) || '차단 사유 미기재').replace(/\s+/g, ' ').trim();
+    const unb = String((bt && bt.unblockOwner) || '').trim();
+    return `⛔ ${reason}${unb ? ` · 해소 ${unb}` : ''}`;
+  }
+  if (open.length){
+    const sorted = open.slice().sort((a, b) => ((tdProgressOf(b).pct || 0) - (tdProgressOf(a).pct || 0)) || ((Number(b.updatedAt) || Number(b.ts) || 0) - (Number(a.updatedAt) || Number(a.ts) || 0)));
+    const top = sorted[0];
+    const pr = tdProgressOf(top).pct;
+    const extra = open.length > 1 ? ` 외 ${open.length - 1}건` : '';
+    return `${projTitle(top)}${pr == null ? '' : ` · ${pr}%`}${extra}`;
+  }
+  const last = p.tasks.slice().sort((a, b) => ((Number(b.completedAt) || Number(b.updatedAt) || Number(b.ts) || 0) - (Number(a.completedAt) || Number(a.updatedAt) || Number(a.ts) || 0)))[0];
+  return `전체 ${p.tasks.length}건 완료 · 최근 ${projTitle(last)}`;
+}
+
+function projModels(){
+  const groups = new Map();
+  projAllTasks().forEach(t => {
+    const rule = projGroupOf(t);
+    if (!groups.has(rule.key)) groups.set(rule.key, { key: rule.key, name: rule.name, order: rule.order || 50, tasks: [] });
+    groups.get(rule.key).tasks.push(t);
+  });
+  const rank = { blocked:0, active:1, wait:2, idle:3 };
+  const models = Array.from(groups.values()).map(g => {
+    const tasks = g.tasks.slice().sort(projSortTasks);
+    const m = { ...g, tasks };
+    m.status = projStatusOf(tasks);
+    m.steps = projStepper(tasks);
+    m.owners = projOwnersOf(tasks);
+    m.summary = projSummaryOf(m);
+    return m;
+  });
+  models.sort((a, b) => (rank[a.status.key] - rank[b.status.key]) || (a.order - b.order) || a.name.localeCompare(b.name, 'ko'));
+  return models;
+}
+
+function projKstDate(){
+  try{ return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+  catch(e){ return ''; }
+}
+
+function projTrackHTML(steps){
+  const svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const stateTxt = { done:'완료', active:'진행 중', blocked:'막힘', pending:'대기' };
+  return `<ol class="pt-track" aria-label="진행 단계">` + steps.map((s, i) =>
+    `<li class="pt-step is-${s.state}" title="${PROJ_STEPS[i]} · ${stateTxt[s.state] || s.state}">
+      <span class="pt-dot" aria-hidden="true">${svg}</span>
+      <span class="pt-label">${PROJ_STEPS[i]}</span>
+    </li>`).join('') + `</ol>`;
+}
+
+function projCardHTML(p){
+  const blocked = p.status.key === 'blocked';
+  return `<article class="pt-card${blocked ? ' is-blocked' : ''}" data-proj="${esc(p.key)}" tabindex="0" role="button" aria-label="${esc(p.name)} — ${esc(p.status.label)}. 눌러서 세부 태스크 보기">
+    <div class="pt-id">
+      <h3 class="pt-name">${esc(p.name)}</h3>
+      <span class="pt-pill ${PROJ_PILL_CLS[p.status.key] || 'pt-pill-idle'}"><i></i>${esc(p.status.label)}</span>
+      <div class="pt-owners" title="담당 ${esc(p.owners.title)}">${esc(p.owners.text)}</div>
+    </div>
+    <div class="pt-progress">
+      ${projTrackHTML(p.steps)}
+      <p class="pt-summary" title="${esc(p.summary)}">${esc(p.summary)}</p>
+    </div>
+    <div class="pt-cta">
+      <button type="button" class="pt-btn ${blocked ? 'pt-btn-blocked' : 'pt-btn-detail'}" data-proj-cta="${esc(p.key)}">${blocked ? '조치하기' : '상세 보기'}</button>
+    </div>
+  </article>`;
+}
+
+function projSigOf(models){
+  return JSON.stringify([projFilter, models.map(p => [p.key, p.name, p.status.key, p.summary,
+    p.owners.text, p.steps.map(s => s.state).join(''),
+    p.tasks.map(t => [t.id, t.status || '', t.title || '', t.updatedAt || t.ts || 0, t.progress == null ? '' : t.progress, t.blockedReason || '', t.bottleneck || ''])])]);
+}
+
+function renderProjects(){
+  const list = $('#projList');
+  if (!list) return;
+  const models = projModels();
+  const meta = $('#projMeta');
+  if (meta) meta.textContent = models.length
+    ? `${projKstDate()} 기준 · rooms/main/tasks 실시간 · 카드를 누르면 세부 태스크·대화가 열려요`
+    : '실시간 동기화 · 카드를 누르면 세부 태스크·대화가 열려요';
+
+  const blockedN = models.filter(p => p.status.key === 'blocked').length;
+  const sel = $('#projFilter');
+  if (sel){
+    if (projFilter.startsWith('proj:') && !models.some(p => 'proj:' + p.key === projFilter)) projFilter = 'all';
+    const opts = [
+      `<option value="all">전체 ${models.length}개</option>`,
+      `<option value="blocked">막힘만 ${blockedN}개</option>`,
+      ...models.map(p => `<option value="proj:${esc(p.key)}">${esc(p.name)} (${p.tasks.length})</option>`),
+    ].join('');
+    if (sel.dataset.opts !== opts){
+      sel.innerHTML = opts;
+      sel.dataset.opts = opts;
+    }
+    sel.value = projFilter;
+  }
+
+  let shown = models;
+  if (projFilter === 'blocked') shown = models.filter(p => p.status.key === 'blocked');
+  else if (projFilter.startsWith('proj:')) shown = models.filter(p => 'proj:' + p.key === projFilter);
+
+  const sig = projSigOf(models) + '|' + projFilter;
+  if (sig !== projListSig){
+    projListSig = sig;
+    if (!models.length){
+      list.innerHTML = `<div class="pt-empty">아직 불러온 업무가 없어요 — 연결되면 rooms/main/tasks 가 프로젝트별로 여기에 나타납니다.</div>`;
+    } else if (!shown.length){
+      list.innerHTML = `<div class="pt-empty">${projFilter === 'blocked' ? '지금 막힌 프로젝트가 없어요 — 모두 순조롭게 진행 중이에요.' : '해당 프로젝트가 없어요.'}</div>`;
+    } else {
+      list.innerHTML = shown.map(projCardHTML).join('');
+    }
+  }
+
+  const foot = $('#projFoot');
+  if (foot){
+    const cnt = { todo:0, doing:0, submitted:0, verified:0, rejected:0, done:0, blocked:0 };
+    let total = 0;
+    models.forEach(p => p.tasks.forEach(t => {
+      total++;
+      const st = t.status || 'todo';
+      cnt[st] = (cnt[st] || 0) + 1;
+    }));
+    foot.innerHTML = `<span class="pt-foot-lead">실시간 요약</span>`
+      + `<span>프로젝트 <b>${models.length}</b></span>`
+      + `<span>막힘 <b>${blockedN}</b></span>`
+      + `<span>진행 중 <b>${cnt.doing}</b></span>`
+      + `<span>검수 대기 <b>${cnt.submitted}</b></span>`
+      + `<span>할 일 <b>${cnt.todo}</b></span>`
+      + `<span>완료 <b>${cnt.done + cnt.verified}/${total}</b></span>`
+      + `<span class="pt-foot-note">rooms/main/tasks · ${projKstDate()} 기준</span>`;
+  }
+
+  renderProjDrawer();
+}
+
+/* ---------- 프로젝트 상세 드로어 ---------- */
+function projEvidenceLinks(t){
+  const out = [];
+  const push = (v) => {
+    if (!v) return;
+    if (Array.isArray(v)){ v.forEach(push); return; }
+    if (typeof v === 'object'){ if (v.url) push(v.url); return; }
+    const s = String(v).trim();
+    if (/^https?:\/\//i.test(s) && !out.includes(s)) out.push(s);
+  };
+  ['evidenceUrl','evidenceUrls','evidence','proofUrl','proof','resultUrl','deliverableUrl','link','url','driveUrl'].forEach(k => push(t[k]));
+  const scan = String(t.note || '').match(/https?:\/\/[^\s)<>"]+/g) || [];
+  scan.forEach(push);
+  return out;
+}
+
+function pdwTaskHTML(t){
+  const st = t.status || 'todo';
+  const closed = projIsClosed(t);
+  const bn = closed ? [] : tdBottlenecksOf(t);
+  const blocked = !closed && projIsBlocked(t);
+  const pr = tdProgressOf(t);
+  const owner = String(t.assignee || t.owner || '미지정').trim() || '미지정';
+  const m = tdMemberFor(owner) || tdMemberFor(t.owner);
+  const emoji = (m && m.emoji) || '🤖';
+  const aw = String(t.activeWorker || '').trim();
+  const badgeCls = blocked ? 'td-status-blocked' : ('td-status-' + (TD_ORDER.includes(st) ? st : 'doing'));
+  const badgeTxt = blocked ? '막힘' : (TD_LABEL[st] || st);
+  const when = fmtAgo(t.updatedAt || t.ts || t.completedAt);
+  const dlRaw = t.dueAt ? (Number(t.dueAt) || Date.parse(t.dueAt)) : NaN;
+  const dueTxt = !isNaN(dlRaw) ? fmtDate(dlRaw) : '';
+  const links = projEvidenceLinks(t);
+  const note = String(t.note || '').trim();
+  const nextAction = String(t.nextAction || '').trim();
+  const stepsArr = Array.isArray(t.steps) ? t.steps.filter(Boolean) : [];
+  const doneSteps = Number(t.doneSteps) || 0;
+
+  return `<article class="pdw-task${blocked ? ' is-blocked' : ''} is-${esc(st)}" data-task-id="${esc(t.id)}">
+    <div class="pdw-task-top">
+      <span class="td-status ${badgeCls}"><i></i>${esc(badgeTxt)}</span>
+      ${dueTxt ? `<span class="td-due" title="마감 ${esc(dueTxt)}">⏰ ${esc(dueTxt)} 마감</span>` : ''}
+      ${when ? `<span class="pdw-when">${esc(when)}</span>` : ''}
+    </div>
+    <div class="pdw-task-title">${esc(projTitle(t))}</div>
+    ${tdProgressHTML(pr)}
+    <div class="pdw-meta">
+      <span class="td-badge-owner"><span class="td-emoji">${esc(emoji)}</span>담당 ${esc(owner)}</span>
+      ${aw ? `<span class="td-badge-worker"><span class="td-emoji">⚙️</span>작업 ${esc(aw)}</span>` : ''}
+      <span class="pdw-id" title="rooms/main/tasks/${esc(t.id)}">#${esc(String(t.id).slice(0, 22))}</span>
+    </div>
+    ${bn.length ? `<div class="td-bn-list">${bn.map(b => `<span class="td-bn td-bn-${esc(b.type)}" title="${esc(b.detail || b.reason)}">${b.type === 'overdue' ? '⏰' : (b.type === 'no-owner' ? '👤' : '⛔')} ${esc(b.reason)}${b.unblockOwner ? ` · 해소 ${esc(b.unblockOwner)}` : ''}${b.waitingSince ? ` · 대기 ${esc(fmtAgo(b.waitingSince) || fmtDate(b.waitingSince))}` : ''}</span>`).join('')}</div>` : ''}
+    ${note ? `<p class="pdw-note">${esc(note)}</p>` : ''}
+    ${nextAction && nextAction !== note ? `<p class="pdw-note pdw-next"><b>다음 액션</b> ${esc(nextAction)}</p>` : ''}
+    ${links.length ? `<div class="pdw-links">${links.map((u, i) => `<a class="pdw-link" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">🔗 증빙${links.length > 1 ? ' ' + (i + 1) : ''} ↗</a>`).join('')}</div>` : ''}
+    ${stepsArr.length ? `<details class="pdw-steps"><summary>단계 ${doneSteps}/${Number(t.totalSteps) || stepsArr.length} 보기</summary><ol>${stepsArr.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>` : ''}
+    ${bn.length ? tdComboHTML(t, tdPrimaryBn(bn), 'proj', bn) : ''}
+  </article>`;
+}
+
+function projDrawerSigOf(p){
+  return JSON.stringify([p.key, p.name, p.status.key, p.summary, p.owners.text, p.steps.map(s => s.state).join(''),
+    p.tasks.map(t => [t.id, t.status || '', t.title || '', t.note || '', t.nextAction || '', t.updatedAt || t.ts || 0, t.progress == null ? '' : t.progress, t.blockedReason || '', t.bottleneck || '', t.activeWorker || '', t.owner || t.assignee || '', (t.steps || []).length, t.doneSteps || 0])]);
+}
+
+function renderProjDrawer(){
+  const d = $('#projDrawer');
+  if (!d || d.hidden || !projDrawerKey) return;
+  const p = projModels().find(x => x.key === projDrawerKey);
+  if (!p){ closeProjDrawer(); return; }
+  const sig = projDrawerSigOf(p);
+  if (sig === projDrawerSig) return;
+  projDrawerSig = sig;
+  const titleEl = $('#projDrawerTitle');
+  if (titleEl) titleEl.innerHTML = `${esc(p.name)} <span class="pt-pill ${PROJ_PILL_CLS[p.status.key] || 'pt-pill-idle'}"><i></i>${esc(p.status.label)}</span>`;
+  const body = $('#projDrawerBody');
+  if (!body) return;
+  const openN = p.tasks.filter(t => !projIsClosed(t)).length;
+  body.innerHTML = `
+    <div class="pdw-top">
+      <button type="button" class="btn btn-primary btn-tiny" id="pdwChatBtn" title="실시간 대화 드로어 열기">💬 대화 열기</button>
+      <span class="pdw-top-txt">담당 ${esc(p.owners.title || p.owners.text)}</span>
+    </div>
+    <div class="pdw-track-card">
+      ${projTrackHTML(p.steps)}
+      <p class="pdw-track-summary">${esc(p.summary)}</p>
+    </div>
+    <div class="pdw-sec">
+      <h3>세부 태스크 <small>${p.tasks.length}건 · 진행 ${openN}건 · 완료 ${p.tasks.length - openN}건</small></h3>
+      <small>막힘 → 진행 순</small>
+    </div>
+    ${p.tasks.map(pdwTaskHTML).join('') || '<div class="pt-empty">이 프로젝트에 태스크가 없어요.</div>'}`;
+}
+
+function openProjDrawer(key){
+  projDrawerKey = key;
+  projDrawerSig = '';
+  const d = $('#projDrawer');
+  if (d){ d.hidden = false; d.setAttribute('aria-hidden', 'false'); }
+  renderProjDrawer();
+  const btn = $('#projDrawerClose');
+  if (btn) { try{ btn.focus({ preventScroll: true }); }catch(e){} }
+}
+
+function closeProjDrawer(){
+  projDrawerKey = '';
+  projDrawerSig = '';
+  const d = $('#projDrawer');
+  if (d){ d.hidden = true; d.setAttribute('aria-hidden', 'true'); }
+}
+
+/* ---------- 실시간 대화 드로어 — #chat 카드를 옮겨 담았다 돌려놓는다 ---------- */
+function openChatDrawer(){
+  const d = $('#chatDrawer');
+  const body = $('#chatDrawerBody');
+  const chat = $('#chat');
+  if (!d || !body || !chat) return;
+  if (!chatDrawerOpen){
+    body.appendChild(chat);
+    chat.classList.add('is-in-drawer');
+    chatDrawerOpen = true;
+  }
+  d.hidden = false;
+  d.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => {
+    const log = $('#chatLog');
+    if (log) log.scrollTop = log.scrollHeight;
+  });
+  const inp = $('#chatInput');
+  if (inp) setTimeout(() => { try{ inp.focus({ preventScroll: true }); }catch(e){} }, 120);
+}
+
+function closeChatDrawer(){
+  const d = $('#chatDrawer');
+  const slot = $('#chatSlot');
+  const chat = $('#chat');
+  if (chat && slot && chat.parentElement !== slot){
+    slot.appendChild(chat);
+    chat.classList.remove('is-in-drawer');
+  }
+  if (d){ d.hidden = true; d.setAttribute('aria-hidden', 'true'); }
+  chatDrawerOpen = false;
+}
+
+/* ---------- 상단 3탭: 프로젝트 · 3D 맵 · 인계·런타임 ---------- */
+function setAxisTab(tab, opts){
+  if (!['projects','map','ops'].includes(tab)) tab = 'projects';
+  axisTab = tab;
+  document.body.setAttribute('data-axis-tab', tab);
+  $$('#axisTabs .axis-tab').forEach(b => {
+    const on = b.getAttribute('data-axis-tab') === tab;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const viewIds = { projects:'#viewProjects', map:'#viewMap', ops:'#viewOps' };
+  Object.keys(viewIds).forEach(v => {
+    const el = $(viewIds[v]);
+    if (el) el.hidden = v !== tab;
+  });
+  if (tab !== 'map') closeChatDrawer();
+  if (tab === 'map'){
+    requestAnimationFrame(() => {
+      if (mapView === '3d' && window.Office3D && Office3D.isReady()){
+        Office3D.resize();
+        Office3D.setActive(true);
+      } else if (mapView === '2d'){
+        syncPeople();
+        mapLayer.nodes.forEach(n => updateBubble(n));
+      }
+    });
+  } else if (mapView === '3d' && window.Office3D && Office3D.isReady() && map3dState === 'ready'){
+    Office3D.setActive(false);
+  }
+  if (tab === 'ops'){
+    if (!tdOpen){ tdOpen = true; tdRenderOpen(); }
+    renderTaskDash();
+  }
+  if (tab === 'projects'){
+    projListSig = '';
+    renderProjects();
+  }
+  try{ sessionStorage.setItem(AXIS_TAB_KEY, tab); }catch(e){}
+}
+
+function initTimeline(){
+  const tabs = $('#axisTabs');
+  if (tabs) tabs.addEventListener('click', (e) => {
+    const b = e.target.closest('.axis-tab[data-axis-tab]');
+    if (b) setAxisTab(b.getAttribute('data-axis-tab'));
+  });
+
+  const sel = $('#projFilter');
+  if (sel) sel.addEventListener('change', () => {
+    projFilter = sel.value || 'all';
+    renderProjects();
+  });
+
+  const list = $('#projList');
+  if (list){
+    list.addEventListener('click', (e) => {
+      const card = e.target.closest('.pt-card[data-proj]');
+      if (card) openProjDrawer(card.getAttribute('data-proj'));
+    });
+    list.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target.closest('.pt-card[data-proj]');
+      if (!card || e.target.closest('button')) return;
+      e.preventDefault();
+      openProjDrawer(card.getAttribute('data-proj'));
+    });
+  }
+
+  const pd = $('#projDrawer');
+  if (pd){
+    pd.addEventListener('click', (e) => {
+      if (e.target.closest('[data-proj-close]') || e.target.closest('#projDrawerClose')){ closeProjDrawer(); return; }
+      if (e.target.closest('#pdwChatBtn')){ closeProjDrawer(); openChatDrawer(); return; }
+      const run = e.target.closest('button[data-td-run]');
+      if (run){
+        const id = run.getAttribute('data-task-id');
+        if (id) tdRunCombo(id, run);
+      }
+    });
+    pd.addEventListener('change', (e) => {
+      const combo = e.target.closest('select[data-td-combo]');
+      if (!combo) return;
+      const key = combo.getAttribute('data-combo-key') || '';
+      if (key) tdComboPick[key] = combo.value;
+      const wrap = combo.closest('.td-combo');
+      if (!wrap) return;
+      const rb = wrap.querySelector('button[data-td-run]');
+      const stt = wrap.querySelector('[data-td-combo-status]');
+      const isState = tdComboIsState(combo.value);
+      if (rb){ rb.textContent = isState ? '실행' : '지시'; rb.classList.toggle('is-state', isState); }
+      if (stt){ stt.textContent = ''; stt.classList.remove('is-err'); }
+    });
+  }
+
+  const cd = $('#chatDrawer');
+  if (cd) cd.addEventListener('click', (e) => {
+    if (e.target.closest('[data-chatdrawer-close]') || e.target.closest('#chatDrawerClose')) closeChatDrawer();
+  });
+  const cdb = $('#chatDrawerBtn');
+  if (cdb) cdb.addEventListener('click', () => { if (chatDrawerOpen) closeChatDrawer(); else openChatDrawer(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (chatDrawerOpen){ closeChatDrawer(); return; }
+    if (projDrawerKey) closeProjDrawer();
+  });
+
+  setAxisTab('projects');
 }
 
 /* =========================================================
@@ -4278,6 +4808,7 @@ function init(){
   initRoomTabs();
   initMap();
   initTaskDash();
+  initTimeline();
   initMap3D();
   wireEvents();
   applySettings();
