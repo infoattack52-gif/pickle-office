@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "generated_at": "2026-12-21",
+ "generated_at": "2026-12-23",
  "name": "기문둔갑·홍국기문명리 지식 DB (@기문전문가)",
  "source": "구글 드라이브 '기문둔갑' 폴더(1cVLK2jWf3NybIA2N2wagSy4v-HHB5iRK) 원천 텍스트 추출 + 공개 학술논문·기사",
  "review_standard": {
@@ -40,8 +40,8 @@
   "note": "실제 개인 상담·가족·고객 사례 파일의 원문·실명은 공개 DB(work/pickle-office/gimun-data/)에 올리지 않는다. 지식 항목은 이론·교재·학술·공개 인물 사례만 담는다. (제외 파일의 이름·ID 는 공개본에 적지 않는다.)"
  },
  "stats": {
-  "entries": 55,
-  "public_entries": 52,
+  "entries": 61,
+  "public_entries": 58,
   "by_source_type": {
    "강의교재": 20,
    "학술 논문": 8,
@@ -50,10 +50,15 @@
    "학술 논문(미확인)": 1,
    "강의자료": 2,
    "도식": 1,
-   "웹 논문": 7,
+   "웹 논문": 10,
    "웹 기사": 2,
    "문서(PDF)": 1,
-   "웹 서지": 1
+   "웹 서지": 1,
+   "학술 논문(KCI)": 1,
+   "학술 논문(KISS)": 1,
+   "박사학위논문(해외)": 1,
+   "학술논문(국내)": 2,
+   "프리프린트(해외)": 1
   },
   "by_school": {
    "홍국기문명리 에너지리딩 교재(我回堂)": 26,
@@ -64,7 +69,16 @@
    "학술 연구(원광대·동방문화대학원대·국제뇌교육종합대학원대 계열)": 5,
    "학술(제목 기준)": 1,
    "학술": 8,
-   "홍국기문명리": 2
+   "홍국기문명리": 2,
+   "한국 홍국기문(홍연기문)": 1,
+   "운곡기문(홍국기문 계열)": 1,
+   "중국 전통 삼식(三式)·기문둔갑 문헌사": 1,
+   "한국 전통 홍국기문 문헌사 (비슬산 계통)": 1,
+   "한국식 홍국기문(홍연학)": 1,
+   "중국 전통 기문둔갑(전반·비반) 계산 유산·온톨로지": 1,
+   "한국 종교사·근대 민간역학 연구": 1,
+   "동아시아 술수 인류학·전승사 연구": 1,
+   "중국 전통 기문둔갑(전반법) 통계 검증 연구": 1
   },
   "by_framework": {
    "poguk": 11,
@@ -75,14 +89,14 @@
    "haedan": 11,
    "sinsal_unseong": 4,
    "decision_application": 6,
-   "theory": 2,
-   "interpretation": 1
+   "theory": 7,
+   "interpretation": 2
   },
   "drive_backed": 36,
-  "web_backed": 14,
+  "web_backed": 20,
   "frameworks": 8,
-  "total": 55,
-  "public": 52
+  "total": 61,
+  "public": 58
  },
  "entries": [
   {
@@ -2980,6 +2994,114 @@
     "천금성기탁",
     "문헌교차검증",
     "해외연구"
+   ]
+  },
+  {
+   "id": "web-018",
+   "title": "기문둔갑, 그리고 강증산의 종교적 세계 (차선근·박용철, 2017, KCI)",
+   "framework": "theory",
+   "category": "학술 연구·역사",
+   "school": "한국 종교사·근대 민간역학 연구",
+   "author": "차선근, 박용철",
+   "year": 2017,
+   "source_type": "웹 논문",
+   "source_name": "종교연구 (KCI)",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://doi.org/10.21457/kars.77.3.201712.193",
+   "license": "KCI 서지·초록 공개",
+   "public": true,
+   "summary": "한국 도교사 및 근대 신종교 맥락에서 기문둔갑이 강증산의 종교적 세계관·실천 개념과 어떻게 교차했는지를 고찰한 동료검토 논문. 제도 교단 없는 한국 도교 전통 속에서 기문둔갑 등 방술·술수 관념이 수행과 구원 서사에 수용된 양상을 분석.",
+   "key_concepts": [
+    "한국 도교사",
+    "강증산",
+    "근대 신종교",
+    "기문둔갑 수용사"
+   ],
+   "poguk_conditions": "종교사·사상사 문헌 연구(개별 포국 계산 다루지 않음).",
+   "interpretation_basis": "한국 종교학계 1차 문헌 비교·분석.",
+   "evidence": "DOI 10.21457/kars.77.3.201712.193 (종교연구 77권 3호, 2017-12-01).",
+   "verification": "학술 연구(동료검토). 예측 효용 주장이 아닌 종교사·문화사 분석.",
+   "conflicts": "",
+   "limits": "초록·서지 중심 반영. 현대 홍국기문 포국 규칙과는 직접 연결되지 않음.",
+   "tags": [
+    "한국종교사",
+    "강증산",
+    "KCI",
+    "문화사",
+    "기문둔갑수용"
+   ]
+  },
+  {
+   "id": "web-019",
+   "title": "La relation de maître à disciple en question : transmission orale et écrite des savoirs divinatoires en Chine et à Taïwan (Homola, 2013)",
+   "framework": "theory",
+   "category": "학술 연구·역사",
+   "school": "동아시아 술수 인류학·전승사 연구",
+   "author": "Stéphanie Homola",
+   "year": 2013,
+   "source_type": "웹 논문",
+   "source_name": "Extrême-Orient Extrême-Occident",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://doi.org/10.4000/extremeorient.276",
+   "license": "학술 공개(OpenEdition Journals)",
+   "public": true,
+   "summary": "현대 중국과 대만의 연역적 술수(術數) 전승 방식—구전 사승(師承) 모델과 대학식 문헌 전승 모델—을 비교 연구. 태을(太乙)·육임(六壬)·기문둔갑(奇門遁甲)이 송대 천문관서(司天台)의 삼식(三式)으로 황제 독점 기법이었다가 민간으로 확산된 역사적 맥락을 다룸.",
+   "key_concepts": [
+    "삼식(三式)",
+    "구전 사승 vs 문헌 전승",
+    "송대 천문관서",
+    "연역적 술수(shushu)"
+   ],
+   "poguk_conditions": "포국 계산 규칙이 아닌 전승 방식·역사 맥락 연구.",
+   "interpretation_basis": "대만·중국 현지 조사 및 역사 문헌 분석.",
+   "evidence": "DOI 10.4000/extremeorient.276 (Extrême-Orient Extrême-Occident, 2013).",
+   "verification": "학술 연구(동료검토). 예측 적중 주장이 아닌 지식 전승 인류학 연구.",
+   "conflicts": "",
+   "limits": "중국·대만 중심 현장 연구이며 한국 홍국기문 전승 사례는 별도 연구 필요.",
+   "tags": [
+    "삼식",
+    "전승사",
+    "인류학",
+    "해외연구",
+    "동료검토"
+   ]
+  },
+  {
+   "id": "web-020",
+   "title": "Das chinesische Prognosesystem Qimen Dunjia und der Wahrheitsgehalt seiner Aussagen hinsichtlich heilkundlicher/medizinischer Fragestellungen (Dollhausen, 2016)",
+   "framework": "interpretation",
+   "category": "학술 연구·검증",
+   "school": "중국 전통 기문둔갑(전반법) 통계 검증 연구",
+   "author": "Nick Dollhausen",
+   "year": 2016,
+   "source_type": "웹 논문",
+   "source_name": "Europa-Universität Viadrina Frankfurt (Dissertation)",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://nbn-resolving.org/urn:nbn:de:kobv:521-opus4-2113",
+   "license": "대학 리포지터리 공개 학위논문",
+   "public": true,
+   "summary": "전반법(轉盤方法) 기문둔갑의 예후 진술을 의학적 경과와 대조한 학위논문. 2012년 10월~2013년 9월 12개월간 매월 무작위 선정한 환자 10명(총 120명: 후향 6개월·전향 6개월)을 대상으로 기문둔갑 호전/악화 판정과 실제 환자·치료자 평가의 일치 확률을 통계적으로 검증 설계.",
+   "key_concepts": [
+    "전반법(轉盤方法)",
+    "무작위 120례 통계 검증",
+    "후향·전향 설계",
+    "예측 일치율"
+   ],
+   "poguk_conditions": "만년력 기반 중국 전통 전반법(zhuan pan fang fa) 사용.",
+   "interpretation_basis": "12개월 무작위 표본 120명 대상 통계적 일치 확률 검증.",
+   "evidence": "URN nbn:de:kobv:521-opus4-2113 (Europa-Universität Viadrina Frankfurt, 2016).",
+   "verification": "학위논문(실증 검증 설계). 단, 본 요약은 초록 기준이며 의료 진단·예후 예측 근거로 사용 불가(PlanLuck 기준 유지).",
+   "conflicts": "전통 술수 문헌의 예후 해석을 현대 통계 검증 틀에 올려 시험한 사례로, 결과의 일반화 가능성은 초록만으로 미확정.",
+   "limits": "초록·서론 기준 반영; 최종 통계 유의성 수치는 원문 확인 전까지 미기재. 의료적 효능으로 인용 금지.",
+   "tags": [
+    "전반법",
+    "통계검증",
+    "학위논문",
+    "해외연구",
+    "주의필요"
    ]
   }
  ]
