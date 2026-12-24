@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "generated_at": "2026-12-23",
+ "generated_at": "2026-12-24",
  "name": "기문둔갑·홍국기문명리 지식 DB (@기문전문가)",
  "source": "구글 드라이브 '기문둔갑' 폴더(1cVLK2jWf3NybIA2N2wagSy4v-HHB5iRK) 원천 텍스트 추출 + 공개 학술논문·기사",
  "review_standard": {
@@ -40,21 +40,21 @@
   "note": "실제 개인 상담·가족·고객 사례 파일의 원문·실명은 공개 DB(work/pickle-office/gimun-data/)에 올리지 않는다. 지식 항목은 이론·교재·학술·공개 인물 사례만 담는다. (제외 파일의 이름·ID 는 공개본에 적지 않는다.)"
  },
  "stats": {
-  "entries": 61,
-  "public_entries": 58,
+  "entries": 64,
+  "public_entries": 61,
   "by_source_type": {
    "강의교재": 20,
-   "학술 논문": 8,
+   "학술 논문": 9,
    "교재(보충)": 1,
    "요약": 8,
    "학술 논문(미확인)": 1,
    "강의자료": 2,
    "도식": 1,
-   "웹 논문": 10,
+   "웹 논문": 11,
    "웹 기사": 2,
    "문서(PDF)": 1,
    "웹 서지": 1,
-   "학술 논문(KCI)": 1,
+   "학술 논문(KCI)": 2,
    "학술 논문(KISS)": 1,
    "박사학위논문(해외)": 1,
    "학술논문(국내)": 2,
@@ -76,27 +76,29 @@
    "한국 전통 홍국기문 문헌사 (비슬산 계통)": 1,
    "한국식 홍국기문(홍연학)": 1,
    "중국 전통 기문둔갑(전반·비반) 계산 유산·온톨로지": 1,
-   "한국 종교사·근대 민간역학 연구": 1,
+   "한국 종교사·근대 민간역학 연구": 2,
    "동아시아 술수 인류학·전승사 연구": 1,
-   "중국 전통 기문둔갑(전반법) 통계 검증 연구": 1
+   "중국 전통 기문둔갑(전반법) 통계 검증 연구": 1,
+   "중국·한국 전통 상수학(九宮·洛書·後天八卦)": 1,
+   "중국 전통 삼식(三式)·낙서 수리 모델링": 1
   },
   "by_framework": {
    "poguk": 11,
    "gyeokguk_48": 6,
-   "gugung_8mun_9seong": 9,
+   "gugung_8mun_9seong": 11,
    "yukui_samgi": 3,
    "junggungnon": 2,
    "haedan": 11,
    "sinsal_unseong": 4,
    "decision_application": 6,
-   "theory": 7,
+   "theory": 8,
    "interpretation": 2
   },
   "drive_backed": 36,
-  "web_backed": 20,
+  "web_backed": 23,
   "frameworks": 8,
-  "total": 61,
-  "public": 58
+  "total": 64,
+  "public": 61
  },
  "entries": [
   {
@@ -3102,6 +3104,120 @@
     "학위논문",
     "해외연구",
     "주의필요"
+   ]
+  },
+  {
+   "id": "web-021",
+   "title": "The Transformation of Astronomical and Divinatory Knowledge in ｢Sijeol-ga｣ and the Subject-Centered Soteriology (이주현, 2026, KCI)",
+   "framework": "theory",
+   "category": "학술 연구·문헌사",
+   "school": "한국 종교사·근대 민간역학 연구",
+   "author": "이주현 (Joo Hyun LEE)",
+   "year": 2026,
+   "source_type": "학술 논문(KCI)",
+   "source_name": "『종교연구』 86권 2호",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://doi.org/10.21457/kars.2026.6.86.2.411",
+   "license": "KCI 등재지 공개 서지·초록",
+   "public": true,
+   "summary": "일제강점기 비결가사 ｢시절가(時節歌)｣ 후반부(274-302행)에 등장하는 이십팔수(二十八宿)·기문둔갑(奇門遁甲) 역학 지식을 분석한 연구. 고정된 명당 담론 대신 시운(時運)을 읽고 최적의 시점(timing)을 포착하는 주체적 대응·생존 전략과 윤도(輪圖) 체계를 고찰.",
+   "key_concepts": [
+    "시절가(時節歌)",
+    "시운(時運)과 최적 시점(timing)",
+    "이십팔수·기문둔갑 결합",
+    "윤도(輪圖) 실용 체계",
+    "주체적 역학 해석"
+   ],
+   "poguk_conditions": "직접 포국 공식이 아니라 근대 가사 문학 속 천문·방위·기문 용어의 수용 맥락 분석.",
+   "interpretation_basis": "가사문학관본 ｢시절가｣ 텍스트 분석 및 동학계 신종교 사상과의 비교.",
+   "evidence": "DOI 10.21457/kars.2026.6.86.2.411 (『종교연구』 86권 2호, 2026-06-30).",
+   "verification": "학술 연구(문헌·사상사 분석). 기문둔갑의 예측 적중률을 검증한 연구가 아니라 역사적 수용과 '타이밍 읽기' 관점의 전환을 규명.",
+   "conflicts": "정감록 식 결정론적 명당론과 달리 변화하는 시간 조건에 대한 능동적 판단을 강조하는 점에서 해석 차이가 있음.",
+   "limits": "서지·초록 기준 반영; 274-302행 원문 인용은 추후 원문 대조 필요.",
+   "tags": [
+    "시절가",
+    "한국민간역학",
+    "시운",
+    "타이밍",
+    "KCI",
+    "2026"
+   ]
+  },
+  {
+   "id": "web-022",
+   "title": "A Study on the Combination Principle of the Later Heaven Eight Trigrams and the Luo Shu: Focusing on the Structure of the Nine Palaces (박서연, 2026)",
+   "framework": "gugung_8mun_9seong",
+   "category": "학술 연구·상수학",
+   "school": "중국·한국 전통 상수학(九宮·洛書·後天八卦)",
+   "author": "박서연 (Seoyeon Park)",
+   "year": 2026,
+   "source_type": "학술 논문",
+   "source_name": "Barun Academy of History (JKHC 32)",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://doi.org/10.55793/jkhc.2026.32.141",
+   "license": "공개 서지·초록",
+   "public": true,
+   "summary": "후천팔괘(後天八卦)와 낙서(洛書)가 구궁(九宮) 좌표계로 결합된 원리를 역사·수리적으로 분석한 논문. 명대 『기문둔갑원령경(奇門遁甲元靈經)』의 '합낙서지수(合洛書之數)' 기록을 근거로 감1·곤2·진3·손4·중5·건6·태7·간8·리9 배속의 논리와 상수합일(象數合一) 구조를 도출.",
+   "key_concepts": [
+    "후천팔괘·낙서 결합",
+    "구궁(九宮) 좌표계",
+    "합낙서지수(合洛書之數)",
+    "『기문둔갑원령경』",
+    "상수합일(象數合一)"
+   ],
+   "poguk_conditions": "기문둔갑 포국의 기저 격자인 낙서 구궁(1~9수, 행·열·대각선 합 15, 총합 45)과 후천팔괘 배속.",
+   "interpretation_basis": "『역위건착도』 정현 주석, 『영추』 구궁팔풍, 당대 구궁귀신단, 송대 주희 하도낙서도, 명대 『기문둔갑원령경』 계보 분석.",
+   "evidence": "DOI 10.55793/jkhc.2026.32.141 (2026-06-30).",
+   "verification": "학술 연구(문헌사·수리구조 분석). 점술 적중 검증이 아닌 전통 상수학·우주론 좌표계의 형성사 연구.",
+   "conflicts": "단순 마방진·점술 도구로 환원하는 시각과 달리 동아시아 상수학의 핵심 좌표계로 해석.",
+   "limits": "초록 기준 반영; 『기문둔갑원령경』 원문 조항의 세부 교차검증 필요.",
+   "tags": [
+    "낙서",
+    "후천팔괘",
+    "구궁",
+    "기문둔갑원령경",
+    "상수학",
+    "2026"
+   ]
+  },
+  {
+   "id": "web-023",
+   "title": "Luo Shu: Ancient Chinese Magic Square on Linear Algebra (So et al., 2015, SAGE Open)",
+   "framework": "gugung_8mun_9seong",
+   "category": "학술 연구·수리모델",
+   "school": "중국 전통 삼식(三式)·낙서 수리 모델링",
+   "author": "Albert T. P. So, Eric Lee, Kin Lun Li, Dickson Koon Sing Leung",
+   "year": 2015,
+   "source_type": "웹 논문",
+   "source_name": "SAGE Open",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://doi.org/10.1177/2158244015585828",
+   "license": "Open Access (SAGE Open)",
+   "public": true,
+   "summary": "삼식(태을·둔갑·육임)과 나침반파 풍수·기문둔갑에서 쓰는 낙서(洛書) 3×3 마방진 확장판 18~36개 표준 차트를 현대 선형대수학 행렬로 정식화한 논문. 기문둔갑의 천·지·인·신 4반 중첩 및 중앙궁 고정 ±90° 회전 36차트 중 27개가 9개 순비(順飛) 행렬에서 생성됨을 증명.",
+   "key_concepts": [
+    "낙서 3×3 행렬 모델",
+    "삼식(太乙·遁甲·六壬)",
+    "18~36 표준 차트",
+    "순비·역비(順飛·逆飛)",
+    "±90° 회전 대칭성"
+   ],
+   "poguk_conditions": "기문둔갑 일부 학파에서 사용하는 36개 표준 구궁 차트(중궁 기준 회전 변환 포함).",
+   "interpretation_basis": "현대 선형대수학(행렬 연산)으로 고전 낙서 차트 간 대수적 일관성을 검증.",
+   "evidence": "DOI 10.1177/2158244015585828 (SAGE Open, 2015-04-01).",
+   "verification": "동료심사 오픈액세스 논문(수학적 구조 분석). 행렬 대칭성은 증명했으나 길흉 예측의 인과적 효능을 검증한 것은 아님.",
+   "conflicts": "수학적 구조의 일관성은 전통 체계의 계산 규칙 정교함을 보여줄 뿐 점술 적중 증거와 동일시할 수 없음.",
+   "limits": "중국 전통 전반/비반 계통 중심이며 한국식 홍국수(洪局數) 배속은 별도 모델링 필요.",
+   "tags": [
+    "낙서",
+    "선형대수",
+    "삼식",
+    "구궁행렬",
+    "오픈액세스",
+    "해외연구"
    ]
   }
  ]
