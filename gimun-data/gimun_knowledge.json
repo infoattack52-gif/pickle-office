@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "generated_at": "2026-12-24",
+ "generated_at": "2026-12-25",
  "name": "기문둔갑·홍국기문명리 지식 DB (@기문전문가)",
  "source": "구글 드라이브 '기문둔갑' 폴더(1cVLK2jWf3NybIA2N2wagSy4v-HHB5iRK) 원천 텍스트 추출 + 공개 학술논문·기사",
  "review_standard": {
@@ -40,11 +40,11 @@
   "note": "실제 개인 상담·가족·고객 사례 파일의 원문·실명은 공개 DB(work/pickle-office/gimun-data/)에 올리지 않는다. 지식 항목은 이론·교재·학술·공개 인물 사례만 담는다. (제외 파일의 이름·ID 는 공개본에 적지 않는다.)"
  },
  "stats": {
-  "entries": 64,
-  "public_entries": 61,
+  "entries": 67,
+  "public_entries": 64,
   "by_source_type": {
    "강의교재": 20,
-   "학술 논문": 9,
+   "학술 논문": 11,
    "교재(보충)": 1,
    "요약": 8,
    "학술 논문(미확인)": 1,
@@ -54,7 +54,7 @@
    "웹 기사": 2,
    "문서(PDF)": 1,
    "웹 서지": 1,
-   "학술 논문(KCI)": 2,
+   "학술 논문(KCI)": 3,
    "학술 논문(KISS)": 1,
    "박사학위논문(해외)": 1,
    "학술논문(국내)": 2,
@@ -80,25 +80,28 @@
    "동아시아 술수 인류학·전승사 연구": 1,
    "중국 전통 기문둔갑(전반법) 통계 검증 연구": 1,
    "중국·한국 전통 상수학(九宮·洛書·後天八卦)": 1,
-   "중국 전통 삼식(三式)·낙서 수리 모델링": 1
+   "중국 전통 삼식(三式)·낙서 수리 모델링": 1,
+   "동아시아 삼식(三式)·기문둔갑 전파사 연구": 1,
+   "중국 수리천문학·삼식(三式) 과학사 연구": 1,
+   "구성기학·하도낙서·구궁(九宮) 비교 연구": 1
   },
   "by_framework": {
    "poguk": 11,
    "gyeokguk_48": 6,
-   "gugung_8mun_9seong": 11,
+   "gugung_8mun_9seong": 12,
    "yukui_samgi": 3,
    "junggungnon": 2,
    "haedan": 11,
    "sinsal_unseong": 4,
    "decision_application": 6,
-   "theory": 8,
+   "theory": 10,
    "interpretation": 2
   },
   "drive_backed": 36,
-  "web_backed": 23,
+  "web_backed": 26,
   "frameworks": 8,
-  "total": 64,
-  "public": 61
+  "total": 67,
+  "public": 64
  },
  "entries": [
   {
@@ -3218,6 +3221,113 @@
     "구궁행렬",
     "오픈액세스",
     "해외연구"
+   ]
+  },
+  {
+   "id": "web-024",
+   "title": "Astrology and Hemerology in Traditional Vietnam (Volkov, 2013)",
+   "framework": "theory",
+   "category": "동아시아 삼식(三式) 문헌사·전파",
+   "school": "동아시아 삼식(三式)·기문둔갑 전파사 연구",
+   "author": "Alexeï K. Volkov (National Tsing Hua University)",
+   "year": 2013,
+   "source_type": "학술 논문",
+   "source_name": "Extrême-Orient Extrême-Occident (DOI: 10.4000/extremeorient.282)",
+   "drive_file_id": null,
+   "source_file": null,
+   "url": "https://doi.org/10.4000/extremeorient.282",
+   "license": "Open Access / Academic",
+   "public": true,
+   "summary": "중국 송대 삼식(太乙·奇門遁甲·六壬)의 제도적 형성과 베트남 수용사를 비교한 학술 논문. 당·송 이전 '기문'과 '둔갑'이 별개 체계였다가 늦어도 8세기경 결합된 것으로 분석한다.",
+   "key_concepts": [
+    "삼식(三式)",
+    "기문과 둔갑의 결합(8세기 이전)",
+    "『포박자』·『운급칠첨』",
+    "베트남 사본 수용사"
+   ],
+   "poguk_conditions": "전통 천문·역법 기관의 삼식(式盤) 문헌사 분석 (개별 포국 실습 없음)",
+   "interpretation_basis": "『포박자(抱樸子)』·『후한서』·『수서』·『운급칠첨』 및 베트남 잔존 사본(Độn Giáp Kỳ Môn A13 등) 서지 고증",
+   "evidence": "학술 논문(문헌사): 베트남에서는 육임에 비해 기문둔갑 사본이 2종(A13, A36)만 확인됨.",
+   "verification": "학술 연구(실증 예측 미검증)",
+   "conflicts": null,
+   "limits": "문헌사·전파사 연구로 개별 포국이나 현대 적중률 검증과 무관",
+   "tags": [
+    "삼식",
+    "기문둔갑사",
+    "베트남수용",
+    "포박자",
+    "DOI"
+   ]
+  },
+  {
+   "id": "web-025",
+   "title": "Qimen Dunjia: Strange Gates Escaping Techniques (Ho Peng Yoke, 2003)",
+   "framework": "theory",
+   "category": "중국 수리천문학·삼식 과학사",
+   "school": "중국 수리천문학·삼식(三式) 과학사 연구",
+   "author": "Ho Peng Yoke",
+   "year": 2003,
+   "source_type": "학술 논문",
+   "source_name": "Chinese Mathematical Astrology, Ch. 4 (Routledge, 2003, ISBN 978-0-203-63363-2)",
+   "drive_file_id": null,
+   "source_file": "ISBN 978-0-203-63363-2 (Taylor & Francis / Routledge)",
+   "url": null,
+   "license": "Academic (abstract/metadata)",
+   "public": true,
+   "summary": "『포박자 내편』에 나타난 초기 '둔갑(遁甲)' 용례를 고찰하여, 둔갑이 후대의 마술적 은신술뿐 아니라 시대별로 상이한 택일·방위 방법을 포괄했음을 정리한 과학사 연구.",
+   "key_concepts": [
+    "『포박자 내편』 둔갑 용례",
+    "입산 채약 길일 선택",
+    "삼식(三式) 수리천문학"
+   ],
+   "poguk_conditions": "고대 문헌 용어·역사적 기록 고찰 (현대 포국 적중률 검증 없음)",
+   "interpretation_basis": "『Chinese Mathematical Astrology』 제4장(30쪽), 『포박자 내편』 대조",
+   "evidence": "학술 연구(과학사): 『포박자』는 은신술 자체보다 약초·광물 채취를 위한 길일 선택 용례를 전함.",
+   "verification": "학술 연구(실증 예측 미검증)",
+   "conflicts": null,
+   "limits": "초록·서지 기준 반영. 본문 세부 도표 미확인.",
+   "tags": [
+    "과학사",
+    "포박자",
+    "택일",
+    "HoPengYoke",
+    "Routledge"
+   ]
+  },
+  {
+   "id": "web-026",
+   "title": "구성기학(九星氣學)의 일시반 점술에 관한 연구 (원영재, 2020, KCI)",
+   "framework": "gugung_8mun_9seong",
+   "category": "구성기학·구궁(九宮) 비교 이론",
+   "school": "구성기학·하도낙서·구궁(九宮) 비교 연구",
+   "author": "원영재 (공주대학교)",
+   "year": 2020,
+   "source_type": "학술 논문(KCI)",
+   "source_name": "인문사회 21, 11(5), pp. 1905-1918 (KCI ART002638857)",
+   "drive_file_id": null,
+   "source_file": null,
+   "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002638857",
+   "license": "KCI Academic",
+   "public": true,
+   "summary": "하도·낙서·구궁 구성(九星) 기반 일시반 해석에서 생년 중심 일본식 연명성 관법의 한계를 짚고, 명대 서자평 일주 중심(연·월·일·시명성 4분리) 관법을 제안한 연구.",
+   "key_concepts": [
+    "구궁·구성(九星)",
+    "연명성 vs 일주 중심",
+    "근묘화실",
+    "연·월·일·시명성 4분리"
+   ],
+   "poguk_conditions": "『주역』 설괘전·하도낙서 구궁 배속과 명대 서자평 일주 중심 근묘화실 원리 결합",
+   "interpretation_basis": "KCI 등재지 『인문사회 21』 11(5), pp. 1905–1918 (박계림 2009·오청식 2009·정혜승 2016 참고)",
+   "evidence": "전통 이론/학술 연구: 연명성 단일 해석의 모순을 지적하고 4분리 도표를 제시.",
+   "verification": "학술 연구(실증 예측 미검증)",
+   "conflicts": null,
+   "limits": "정량적 적중률 통계 검증 없음. 구성기학과 기문둔갑은 별도 체계로 교차 참고용.",
+   "tags": [
+    "구성기학",
+    "구궁구성",
+    "KCI",
+    "일주중심",
+    "하도낙서"
    ]
   }
  ]
