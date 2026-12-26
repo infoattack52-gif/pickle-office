@@ -16,7 +16,7 @@ const ROOM = 'rooms/main';
 const AX_ROOM = 'rooms/ax';
 /* ☯️ 기문둔갑 전용 방 (2026-12-20 신설) — @기문전문가(홍국기문명리·기문둔갑 지식 DB) 전용. */
 const GIMUN_ROOM = 'rooms/gimun';
-/* 🧭 명리학 전용 방 (2026-12-26 신설) — @명리전문가(사주명리 지식 DB) 전용. */
+/* 🧭 명리학 전용 방 (2026-12-26 신설) — @명리대가(사주명리 지식 DB) 전용. 2026-12-27 @명리전문가 → @명리대가 개명. */
 const MYEONGRI_ROOM = 'rooms/myeongri';
 const ROOM_DEFS = {
   main:  { path:ROOM,       store:'messages',      files:'files',      ts:'newestTs',     badge:'#tabMainBadge',  roomName:'전체 비서실' },
@@ -25,7 +25,7 @@ const ROOM_DEFS = {
   gimun: { path:GIMUN_ROOM, store:'gimunMessages', files:'gimunFiles', ts:'newestGimunTs',badge:'#tabGimunBadge', roomName:'기문둔갑 전용 방',
            expert:'@기문전문가', expertKey:'gimun_expert', expertName:'기문전문가', expertEmoji:'☯️', placeholderNote:'보내면 @기문전문가가 지식 DB 근거로 답해요' },
   myeongri:{ path:MYEONGRI_ROOM, store:'myeongriMessages', files:'myeongriFiles', ts:'newestMyeongriTs', badge:'#tabMyeongriBadge', roomName:'명리학 전용 방',
-           expert:'@명리전문가', expertKey:'myeongri_expert', expertName:'명리전문가', expertEmoji:'🧭', placeholderNote:'보내면 @명리전문가가 사주명리 지식 DB 근거로 답해요' },
+           expert:'@명리대가', expertKey:'myeongri_expert', expertName:'명리대가', expertEmoji:'🧭', placeholderNote:'보내면 @명리대가가 사주명리 지식 DB 근거로 답해요' },
 };
 const DEDICATED_ROOMS = ['ax','gimun','myeongri'];
 const ROOM_TABS = {
@@ -38,9 +38,9 @@ const ROOM_TABS = {
   gimun:{ id:'gimun', path:GIMUN_ROOM, hint:'☯️ 홍국기문명리·기문둔갑 전용 방 · 보내면 @기문전문가가 지식 DB 근거로 답합니다',
           placeholder:'기문둔갑·홍국기문명리 질문을 입력하세요 — 보내면 @기문전문가에게 전달돼요',
           empty:'아직 기문둔갑 전용 방에 글이 없어요. 홍국기문명리·기문둔갑 질문을 남겨 보세요 — <b>@기문전문가</b>가 교재·논문·사례 근거로 답합니다.' },
-  myeongri:{ id:'myeongri', path:MYEONGRI_ROOM, hint:'🧭 사주명리 전용 방 · 보내면 @명리전문가가 지식 DB 근거로 답합니다',
-          placeholder:'사주명리 질문을 입력하세요 (천간·지지·십성·격국·용신·대운 등) — 보내면 @명리전문가에게 전달돼요',
-          empty:'아직 명리학 전용 방에 글이 없어요. 사주명리 질문을 남겨 보세요 — <b>@명리전문가</b>가 전통 이론·학술 서지·가상 사례 근거로 답합니다.' },
+  myeongri:{ id:'myeongri', path:MYEONGRI_ROOM, hint:'🧭 사주명리 전용 방 · 보내면 @명리대가가 지식 DB 근거로 답합니다',
+          placeholder:'사주명리 질문을 입력하세요 (천간·지지·십성·격국·용신·대운 등) — 보내면 @명리대가에게 전달돼요',
+          empty:'아직 명리학 전용 방에 글이 없어요. 사주명리 질문을 남겨 보세요 — <b>@명리대가</b>가 전통 이론·학술 서지·가상 사례 근거로 답합니다.' },
 };
 const ROOM_PREF_KEY = 'pickle.office.room.v1';
 /* 메시지를 남기면 함께 알릴 러버블 비서 웹훅 */
@@ -2772,7 +2772,7 @@ function renderChat(){
     const mem = memberByHandle(m.from);
     const who = m.name || (mem || {}).name || String(m.from || '').replace('@', '');
     const color = safeColor(mem && mem.color);
-    const emoji = (mem && mem.emoji) || (m.from === '@AX전문가' ? '🧠' : m.from === '@기문전문가' ? '☯️' : m.from === '@명리전문가' ? '🧭' : '🙂');
+    const emoji = (mem && mem.emoji) || (m.from === '@AX전문가' ? '🧠' : m.from === '@기문전문가' ? '☯️' : (m.from === '@명리대가' || m.from === '@명리전문가') ? '🧭' : '🙂');
     const isMe = m.from === me.handle;
     return `<div class="msg ${isMe ? 'is-me' : ''}" data-msgid="${esc(m.id)}">
       <span class="av" style="background:${esc(color)}">${esc(emoji)}</span>
@@ -4453,7 +4453,7 @@ async function sendMessage(text){
     renderChat(); renderFileBox(); renderPeople();
     if (room === 'ax') toast('🧠 AX 전용 방에 올렸어요 — @AX전문가가 곧 답해요');
     if (room === 'gimun') toast('☯️ 기문둔갑 전용 방에 올렸어요 — @기문전문가가 곧 답해요');
-    if (room === 'myeongri') toast('🧭 명리학 전용 방에 올렸어요 — @명리전문가가 곧 답해요');
+    if (room === 'myeongri') toast('🧭 명리학 전용 방에 올렸어요 — @명리대가가 곧 답해요');
     loadMessages(room);
   }catch(err){
     console.warn(err);
