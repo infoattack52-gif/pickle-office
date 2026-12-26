@@ -302,6 +302,7 @@ body{
 .room-tab.is-on{background:#fff;color:#5b3f86;border-color:#dfcdf2;box-shadow:0 1px 3px rgba(90,60,130,.12)}
 .room-tab[data-room="ax"].is-on{background:#eef7ff;color:#1d5a8a;border-color:#c9e2f7}
 .room-tab[data-room="gimun"].is-on{background:#f3f1e4;color:#6b5310;border-color:#e2d7a8}
+.room-tab[data-room="myeongri"].is-on{background:#edf4fb;color:#27506f;border-color:#c8dcee}
 .room-tab-badge{
   display:inline-block;margin-left:5px;min-width:17px;padding:1px 5px;border-radius:999px;
   background:#e0607e;color:#fff;font-size:calc(11px * var(--fs-unit));font-weight:700;line-height:1.35;vertical-align:middle;
@@ -311,6 +312,8 @@ body{
 .chat-card[data-room="ax"] .msg .text{background:#f2f8ff;border-color:#d8e8f8}
 .chat-card[data-room="gimun"] .chat-log{background:linear-gradient(180deg,#fbf9ee 0%,#fff 65%);border-radius:12px;padding-left:6px;padding-right:6px}
 .chat-card[data-room="gimun"] .msg .text{background:#fbf8ea;border-color:#e8dfb8}
+.chat-card[data-room="myeongri"] .chat-log{background:linear-gradient(180deg,#f3f8fd 0%,#fff 65%);border-radius:12px;padding-left:6px;padding-right:6px}
+.chat-card[data-room="myeongri"] .msg .text{background:#f2f8fd;border-color:#d3e2f0}
 .chip-note{flex:0 0 auto;display:inline-flex;align-items:center;font-size:calc(12px * var(--fs-unit));color:#5d7f9e;padding:6px 4px}
 
 .chat-log{

@@ -16,14 +16,18 @@ const ROOM = 'rooms/main';
 const AX_ROOM = 'rooms/ax';
 /* ☯️ 기문둔갑 전용 방 (2026-12-20 신설) — @기문전문가(홍국기문명리·기문둔갑 지식 DB) 전용. */
 const GIMUN_ROOM = 'rooms/gimun';
+/* 🧭 명리학 전용 방 (2026-12-26 신설) — @명리전문가(사주명리 지식 DB) 전용. */
+const MYEONGRI_ROOM = 'rooms/myeongri';
 const ROOM_DEFS = {
   main:  { path:ROOM,       store:'messages',      files:'files',      ts:'newestTs',     badge:'#tabMainBadge',  roomName:'전체 비서실' },
   ax:    { path:AX_ROOM,    store:'axMessages',    files:'axFiles',    ts:'newestAxTs',   badge:'#tabAxBadge',    roomName:'AX 전용 방',
            expert:'@AX전문가', expertKey:'ax_expert', expertName:'AX전문가', expertEmoji:'🧠', placeholderNote:'보내면 @AX전문가가 1~2초 안에 답해요' },
   gimun: { path:GIMUN_ROOM, store:'gimunMessages', files:'gimunFiles', ts:'newestGimunTs',badge:'#tabGimunBadge', roomName:'기문둔갑 전용 방',
            expert:'@기문전문가', expertKey:'gimun_expert', expertName:'기문전문가', expertEmoji:'☯️', placeholderNote:'보내면 @기문전문가가 지식 DB 근거로 답해요' },
+  myeongri:{ path:MYEONGRI_ROOM, store:'myeongriMessages', files:'myeongriFiles', ts:'newestMyeongriTs', badge:'#tabMyeongriBadge', roomName:'명리학 전용 방',
+           expert:'@명리전문가', expertKey:'myeongri_expert', expertName:'명리전문가', expertEmoji:'🧭', placeholderNote:'보내면 @명리전문가가 사주명리 지식 DB 근거로 답해요' },
 };
-const DEDICATED_ROOMS = ['ax','gimun'];
+const DEDICATED_ROOMS = ['ax','gimun','myeongri'];
 const ROOM_TABS = {
   main: { id:'main', path:ROOM, hint:'@이름 으로 말 걸면 그 피클에게 업무가 갑니다',
           placeholder:'메시지를 입력하세요 (사진은 📎·드래그·Ctrl+V)',
@@ -34,6 +38,9 @@ const ROOM_TABS = {
   gimun:{ id:'gimun', path:GIMUN_ROOM, hint:'☯️ 홍국기문명리·기문둔갑 전용 방 · 보내면 @기문전문가가 지식 DB 근거로 답합니다',
           placeholder:'기문둔갑·홍국기문명리 질문을 입력하세요 — 보내면 @기문전문가에게 전달돼요',
           empty:'아직 기문둔갑 전용 방에 글이 없어요. 홍국기문명리·기문둔갑 질문을 남겨 보세요 — <b>@기문전문가</b>가 교재·논문·사례 근거로 답합니다.' },
+  myeongri:{ id:'myeongri', path:MYEONGRI_ROOM, hint:'🧭 사주명리 전용 방 · 보내면 @명리전문가가 지식 DB 근거로 답합니다',
+          placeholder:'사주명리 질문을 입력하세요 (천간·지지·십성·격국·용신·대운 등) — 보내면 @명리전문가에게 전달돼요',
+          empty:'아직 명리학 전용 방에 글이 없어요. 사주명리 질문을 남겨 보세요 — <b>@명리전문가</b>가 전통 이론·학술 서지·가상 사례 근거로 답합니다.' },
 };
 const ROOM_PREF_KEY = 'pickle.office.room.v1';
 /* 메시지를 남기면 함께 알릴 러버블 비서 웹훅 */
@@ -163,20 +170,23 @@ const state = {
   messages: {},
   axMessages: {},       // rooms/ax/messages — 🧠 AX 전용 방
   gimunMessages: {},    // rooms/gimun/messages — ☯️ 기문둔갑 전용 방
+  myeongriMessages: {}, // rooms/myeongri/messages — 🧭 명리학 전용 방
   tasks: {},
   runtime: {},          // agents/{id}/runtime — 3단계 S1: 사용량·부하 (없으면 members.remainingUsage 폴백)
   handoffs: {},         // handoffs — 3단계 S1: 인계 계약 레지스트리(+ _meta 정책·폴링 합의)
   files: {},            // DB 파일함에서 직접 읽어 온 것 (지연 로딩)
   axFiles: {},          // rooms/ax/files — AX 전용 방 첨부
   gimunFiles: {},       // rooms/gimun/files — 기문둔갑 전용 방 첨부
+  myeongriFiles: {},    // rooms/myeongri/files — 명리학 전용 방 첨부
   drive: {},            // rooms/main/drive — 구글 드라이브 폴더 트리
   lastMsgByHandle: {},
   newestTs: 0,
   newestAxTs: 0,
   newestGimunTs: 0,
+  newestMyeongriTs: 0,
 };
-let activeRoom = 'main';               // 지금 보고 있는 방 탭: 'main' | 'ax' | 'gimun'
-const roomUnread = { main: 0, ax: 0, gimun: 0 }; // 다른 방에 새 글이 오면 탭에 뱃지로 표시
+let activeRoom = 'main';               // 지금 보고 있는 방 탭: 'main' | 'ax' | 'gimun' | 'myeongri'
+const roomUnread = { main: 0, ax: 0, gimun: 0, myeongri: 0 }; // 다른 방에 새 글이 오면 탭에 뱃지로 표시
 /* ☁️ 드라이브 액세스 토큰 (localStorage 보관 · 로그아웃하면 흔적까지 삭제) */
 let driveAuth = { token:'', exp:0, email:'', last:0 };
 let uploadTargetId = LOCAL_TARGET;
@@ -191,7 +201,7 @@ let fileFilter = 'all';
 let sending = false;
 let staged = [];               // 전송 대기 첨부
 const knownMsgIds = new Set(); // 알림음용
-const lastChatCountByRoom = { main: 0, ax: 0, gimun: 0 };
+const lastChatCountByRoom = { main: 0, ax: 0, gimun: 0, myeongri: 0 };
 
 /* ---------- 유틸 ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -326,10 +336,10 @@ function messagesOf(room){ return state[(ROOM_DEFS[room] || ROOM_DEFS.main).stor
 function filesOfRoom(room){ return state[(ROOM_DEFS[room] || ROOM_DEFS.main).files]; }
 function isDedicated(room){ return DEDICATED_ROOMS.includes(room); }
 function allMessagesList(){
-  return [...Object.values(state.messages), ...Object.values(state.axMessages), ...Object.values(state.gimunMessages)];
+  return [...Object.values(state.messages), ...Object.values(state.axMessages), ...Object.values(state.gimunMessages), ...Object.values(state.myeongriMessages)];
 }
 function roomMsgQuery(room){ return `${roomPath(room)}/messages.json?orderBy=%22ts%22&limitToLast=${MAX_CHAT_MESSAGES}`; }
-function findMessage(id){ return state.messages[id] || state.axMessages[id] || state.gimunMessages[id] || null; }
+function findMessage(id){ return state.messages[id] || state.axMessages[id] || state.gimunMessages[id] || state.myeongriMessages[id] || null; }
 const MSG_QUERY = roomMsgQuery('main');
 
 /* ---------- 데이터 로드 ---------- */
@@ -346,23 +356,26 @@ function indexMessages(){
     if (!cur || (Number(m.ts) || 0) > (Number(cur.ts) || 0)) byHandle[m.from] = m;
   });
   state.lastMsgByHandle = byHandle;
-  let newest = 0, newestAx = 0, newestGimun = 0;
+  let newest = 0, newestAx = 0, newestGimun = 0, newestMyeongri = 0;
   Object.values(state.messages).forEach(m => { const t = Number(m.ts) || 0; if (t > newest) newest = t; });
   Object.values(state.axMessages).forEach(m => { const t = Number(m.ts) || 0; if (t > newestAx) newestAx = t; });
   Object.values(state.gimunMessages).forEach(m => { const t = Number(m.ts) || 0; if (t > newestGimun) newestGimun = t; });
+  Object.values(state.myeongriMessages).forEach(m => { const t = Number(m.ts) || 0; if (t > newestMyeongri) newestMyeongri = t; });
   state.newestTs = newest;
   state.newestAxTs = newestAx;
   state.newestGimunTs = newestGimun;
+  state.newestMyeongriTs = newestMyeongri;
 }
 
 async function loadAll(opts = {}){
   try{
-    const jobs = [http('GET','members'), http('GET', roomMsgQuery('main')), http('GET', roomMsgQuery('ax')), http('GET', roomMsgQuery('gimun')), http('GET', `${ROOM}/tasks`), http('GET', `${ROOM}/drive`), http('GET','agents'), http('GET','handoffs')];
-    const [members, messages, axMessages, gimunMessages, tasks, drive, agents, handoffs] = await Promise.all(jobs);
+    const jobs = [http('GET','members'), http('GET', roomMsgQuery('main')), http('GET', roomMsgQuery('ax')), http('GET', roomMsgQuery('gimun')), http('GET', roomMsgQuery('myeongri')), http('GET', `${ROOM}/tasks`), http('GET', `${ROOM}/drive`), http('GET','agents'), http('GET','handoffs')];
+    const [members, messages, axMessages, gimunMessages, myeongriMessages, tasks, drive, agents, handoffs] = await Promise.all(jobs);
     state.members    = normalizeMap(members);
     state.messages   = normalizeMap(messages);
     state.axMessages = normalizeMap(axMessages);
     state.gimunMessages = normalizeMap(gimunMessages);
+    state.myeongriMessages = normalizeMap(myeongriMessages);
     state.tasks      = normalizeMap(tasks);
     state.drive      = normalizeMap(drive);
     state.runtime    = normalizeMap(agents);
@@ -450,7 +463,8 @@ function handleStreamEvent(ev, payload){
   if (path === '/rooms/main/messages'){ loadMessages('main'); return; }
   if (path === '/rooms/ax/messages'){ loadMessages('ax'); return; }
   if (path === '/rooms/gimun/messages'){ loadMessages('gimun'); return; }
-  m = path.match(/^\/rooms\/(main|ax|gimun)\/messages\/([^/]+)$/);
+  if (path === '/rooms/myeongri/messages'){ loadMessages('myeongri'); return; }
+  m = path.match(/^\/rooms\/(main|ax|gimun|myeongri)\/messages\/([^/]+)$/);
   if (m){
     const room = m[1];
     const id = m[2];
@@ -506,6 +520,18 @@ function handleStreamEvent(ev, payload){
     const id = m[1];
     if (ev === 'cancel' || data === null) delete state.gimunFiles[id];
     else state.gimunFiles[id] = { ...(state.gimunFiles[id] || {}), ...data, id };
+    renderFileBox();
+    return;
+  }
+  if (path === '/rooms/myeongri/files'){
+    state.myeongriFilesStale = true;
+    return;
+  }
+  m = path.match(/^\/rooms\/myeongri\/files\/([^/]+)$/);
+  if (m && (data === null || typeof data === 'object')){
+    const id = m[1];
+    if (ev === 'cancel' || data === null) delete state.myeongriFiles[id];
+    else state.myeongriFiles[id] = { ...(state.myeongriFiles[id] || {}), ...data, id };
     renderFileBox();
     return;
   }
@@ -590,12 +616,13 @@ async function pollTick(){
   /* SSE 가 끊겨 폴링으로 떨어졌을 때도 발행 허브는 30초마다 조용히 맞춘다 (실패해도 다른 폴링에 영향 없음) */
   if (Date.now() - snsHubState.lastLoadAt > 30000) loadSnsHub({ quiet:true });
   try{
-    const [members, tasks, head, headAx, headGimun, agents, handoffs] = await Promise.all([
+    const [members, tasks, head, headAx, headGimun, headMyeongri, agents, handoffs] = await Promise.all([
       http('GET','members'),
       http('GET', `${ROOM}/tasks`),
       http('GET', `${ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
       http('GET', `${AX_ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
       http('GET', `${GIMUN_ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
+      http('GET', `${MYEONGRI_ROOM}/messages.json?orderBy=%22ts%22&limitToLast=1`),
       http('GET','agents'),
       http('GET','handoffs'),
     ]);
@@ -607,18 +634,22 @@ async function pollTick(){
     const newest = newestOf(head);
     const newestAx = newestOf(headAx);
     const newestGimun = newestOf(headGimun);
+    const newestMyeongri = newestOf(headMyeongri);
     const mainChanged = newest !== state.newestTs;
     const axChanged = newestAx !== state.newestAxTs;
     const gimunChanged = newestGimun !== state.newestGimunTs;
-    if (mainChanged || axChanged || gimunChanged || !loadedOnce){
+    const myeongriChanged = newestMyeongri !== state.newestMyeongriTs;
+    if (mainChanged || axChanged || gimunChanged || myeongriChanged || !loadedOnce){
       if (mainChanged || !loadedOnce) state.messages = normalizeMap(await http('GET', roomMsgQuery('main')));
       if (axChanged || !loadedOnce) state.axMessages = normalizeMap(await http('GET', roomMsgQuery('ax')));
       if (gimunChanged || !loadedOnce) state.gimunMessages = normalizeMap(await http('GET', roomMsgQuery('gimun')));
+      if (myeongriChanged || !loadedOnce) state.myeongriMessages = normalizeMap(await http('GET', roomMsgQuery('myeongri')));
       indexMessages();
       loadedOnce = true;
       renderAll();
       if (axChanged && activeRoom !== 'ax') bumpRoomUnread('ax', 1);
       if (gimunChanged && activeRoom !== 'gimun') bumpRoomUnread('gimun', 1);
+      if (myeongriChanged && activeRoom !== 'myeongri') bumpRoomUnread('myeongri', 1);
       maybeNotify();
       return;
     }
@@ -631,10 +662,11 @@ function maybeNotify(){
     Object.keys(state.messages).forEach(id => knownMsgIds.add(id));
     Object.keys(state.axMessages).forEach(id => knownMsgIds.add(id));
     Object.keys(state.gimunMessages).forEach(id => knownMsgIds.add(id));
+    Object.keys(state.myeongriMessages).forEach(id => knownMsgIds.add(id));
     return;
   }
   let fresh = 0, freshFile = false;
-  [...Object.entries(state.messages), ...Object.entries(state.axMessages), ...Object.entries(state.gimunMessages)].forEach(([id, m]) => {
+  [...Object.entries(state.messages), ...Object.entries(state.axMessages), ...Object.entries(state.gimunMessages), ...Object.entries(state.myeongriMessages)].forEach(([id, m]) => {
     if (knownMsgIds.has(id)) return;
     knownMsgIds.add(id);
     if (!m || m.from === me.handle) return;
@@ -680,7 +712,7 @@ function renderMentionBar(){
   if (isDedicated(activeRoom)){
     const rd = ROOM_DEFS[activeRoom];
     const who = items.find(x => String(x.m.handle || '') === rd.expert || x.m.id === rd.expertKey);
-    const fallbackId = activeRoom === 'ax' ? 'ax_expert' : 'gimun_expert';
+    const fallbackId = rd.expertKey || (activeRoom === 'ax' ? 'ax_expert' : 'gimun_expert');
     items = who ? [who] : [{ m: { id:fallbackId, name:rd.expertName, handle:rd.expert, emoji:rd.expertEmoji }, token:rd.expert }];
   }
   items.sort((a, b) => {
@@ -2740,7 +2772,7 @@ function renderChat(){
     const mem = memberByHandle(m.from);
     const who = m.name || (mem || {}).name || String(m.from || '').replace('@', '');
     const color = safeColor(mem && mem.color);
-    const emoji = (mem && mem.emoji) || (m.from === '@AX전문가' ? '🧠' : '🙂');
+    const emoji = (mem && mem.emoji) || (m.from === '@AX전문가' ? '🧠' : m.from === '@기문전문가' ? '☯️' : m.from === '@명리전문가' ? '🧭' : '🙂');
     const isMe = m.from === me.handle;
     return `<div class="msg ${isMe ? 'is-me' : ''}" data-msgid="${esc(m.id)}">
       <span class="av" style="background:${esc(color)}">${esc(emoji)}</span>
@@ -2792,7 +2824,7 @@ function syncRoomTabs(){
   const tab = ROOM_TABS[activeRoom] || ROOM_TABS.main;
   const hint = $('#roomHint'); if (hint) hint.textContent = tab.hint;
   const input = $('#chatInput'); if (input) input.placeholder = tab.placeholder;
-  ['main','ax','gimun'].forEach(r => {
+  ['main','ax','gimun','myeongri'].forEach(r => {
     const badge = $(ROOM_DEFS[r].badge);
     if (!badge) return;
     const n = roomUnread[r] || 0;
@@ -2830,7 +2862,7 @@ function collectFiles(){
       if (!prev || (Number(a.ts) || 0) > (Number(prev.ts) || 0)) seen.set(a.id, { ...a, msgFrom: m.from });
     });
   });
-  [...Object.values(state.files), ...Object.values(state.axFiles), ...Object.values(state.gimunFiles)].forEach(a => {
+  [...Object.values(state.files), ...Object.values(state.axFiles), ...Object.values(state.gimunFiles), ...Object.values(state.myeongriFiles)].forEach(a => {
     if (!a || !a.id || seen.has(a.id)) return;
     seen.set(a.id, a);
   });
@@ -4421,6 +4453,7 @@ async function sendMessage(text){
     renderChat(); renderFileBox(); renderPeople();
     if (room === 'ax') toast('🧠 AX 전용 방에 올렸어요 — @AX전문가가 곧 답해요');
     if (room === 'gimun') toast('☯️ 기문둔갑 전용 방에 올렸어요 — @기문전문가가 곧 답해요');
+    if (room === 'myeongri') toast('🧭 명리학 전용 방에 올렸어요 — @명리전문가가 곧 답해요');
     loadMessages(room);
   }catch(err){
     console.warn(err);
