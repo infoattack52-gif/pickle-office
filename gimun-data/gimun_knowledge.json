@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "generated_at": "2026-12-26",
+ "generated_at": "2026-12-27",
  "name": "기문둔갑·홍국기문명리 지식 DB (@기문전문가)",
  "source": "구글 드라이브 '기문둔갑' 폴더(1cVLK2jWf3NybIA2N2wagSy4v-HHB5iRK) 원천 텍스트 추출 + 공개 학술논문·기사",
  "review_standard": {
@@ -40,8 +40,8 @@
   "note": "실제 개인 상담·가족·고객 사례 파일의 원문·실명은 공개 DB(work/pickle-office/gimun-data/)에 올리지 않는다. 지식 항목은 이론·교재·학술·공개 인물 사례만 담는다. (제외 파일의 이름·ID 는 공개본에 적지 않는다.)"
  },
  "stats": {
-  "entries": 69,
-  "public_entries": 66,
+  "entries": 72,
+  "public_entries": 69,
   "by_source_type": {
    "강의교재": 20,
    "학술 논문": 11,
@@ -54,12 +54,12 @@
    "웹 기사": 2,
    "문서(PDF)": 1,
    "웹 서지": 1,
-   "학술 논문(KCI)": 4,
+   "학술 논문(KCI)": 5,
    "학술 논문(KISS)": 1,
    "박사학위논문(해외)": 1,
    "학술논문(국내)": 2,
    "프리프린트(해외)": 1,
-   "학술논문(해외)": 1
+   "학술논문(해외)": 3
   },
   "by_school": {
    "홍국기문명리 에너지리딩 교재(我回堂)": 26,
@@ -86,25 +86,28 @@
    "중국 수리천문학·삼식(三式) 과학사 연구": 1,
    "구성기학·하도낙서·구궁(九宮) 비교 연구": 1,
    "한국 명리학·술수학 연구동향(메타분석)": 1,
-   "중국 수리천문학·과학사 연구(Needham Research Institute)": 1
+   "중국 수리천문학·과학사 연구(Needham Research Institute)": 1,
+   "한국 불교사·의료사 연구(고려·조선 초)": 1,
+   "중국·대만 전통 상수학·구궁(九宮) 연구": 1,
+   "동아시아 군사·과학사 연구(EASTM)": 1
   },
   "by_framework": {
    "poguk": 11,
    "gyeokguk_48": 6,
-   "gugung_8mun_9seong": 12,
+   "gugung_8mun_9seong": 13,
    "yukui_samgi": 3,
    "junggungnon": 2,
    "haedan": 11,
    "sinsal_unseong": 4,
    "decision_application": 6,
-   "theory": 12,
+   "theory": 14,
    "interpretation": 2
   },
   "drive_backed": 36,
-  "web_backed": 28,
+  "web_backed": 31,
   "frameworks": 8,
-  "total": 69,
-  "public": 66
+  "total": 72,
+  "public": 69
  },
  "entries": [
   {
@@ -3407,6 +3410,118 @@
     "사천대",
     "삼식",
     "포박자"
+   ]
+  },
+  {
+   "id": "web-029",
+   "title": "고려시대 밀교 치유 문화의 양상과 특징 — 총지종 승려의 기문둔갑 치병 방위 활용",
+   "framework": "theory",
+   "category": "학술 연구(전통 치유·한국사)",
+   "school": "한국 불교사·의료사 연구(고려·조선 초)",
+   "author": "김수연 (국사편찬위원회)",
+   "year": 2021,
+   "source_type": "학술 논문(KCI)",
+   "source_name": "의사학 30(1), 1-34 (대한의사학회, KCI ART002714046)",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002714046",
+   "license": "KCI 서지·초록 공개",
+   "public": true,
+   "summary": "고려시대 밀교의 다라니·의례·부적 치유 문화를 고찰하면서, 도교적 요소가 결합된 둔갑(기문둔갑) 활용을 다룬 KCI 논문. 조선 초 총지종 승려들이 기문둔갑으로 환자 치료에 좋은 방위를 점쳤던 기록을 고려 유산으로 추적해, 한국사에서 기문둔갑이 방위·치병 문화와 접합된 역사적 맥락을 보여준다.",
+   "key_concepts": [
+    "총지종",
+    "밀교 치유 문화",
+    "기문둔갑 방위 점법",
+    "고려~조선 초 전승"
+   ],
+   "poguk_conditions": "사료상 치료 방위 점복 언급(구체적 포국식 미수록)",
+   "interpretation_basis": "학술 연구(문헌·의료사 고찰)",
+   "evidence": "대한의사학회 『의사학』 30(1) pp.1-34, KCI ART002714046",
+   "verification": "역사적 활용 실재 확인 / 현대 의학적 치병 효능은 실증 미검증(연구자도 당대 사유 체계로 기술)",
+   "conflicts": "기문 방위의 의료적 효험은 현대 의학과 양립 불가 — 역사·문화 자료로만 인용",
+   "limits": "포국 계산 규칙보다 종교·의료사적 수용 양상에 초점",
+   "tags": [
+    "김수연",
+    "고려시대",
+    "총지종",
+    "기문둔갑",
+    "치유문화",
+    "방위",
+    "KCI"
+   ]
+  },
+  {
+   "id": "web-030",
+   "title": "論術數學於九宮之發揮－以遁甲、相宅為例 (구궁 이론의 둔갑·상택 전개 연구)",
+   "framework": "gugung_8mun_9seong",
+   "category": "학술 연구(경학·술수학)",
+   "school": "중국·대만 전통 상수학·구궁(九宮) 연구",
+   "author": "許仲南 (Hsu Chung-Nan)",
+   "year": 2016,
+   "source_type": "학술논문(해외)",
+   "source_name": "興大中文學報 40, 131-156 (2016/12)",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://www.airitilibrary.com/Article/Detail/19914822-201612-201705260032-201705260032-131-156",
+   "license": "Airiti 서지·초록 공개",
+   "public": true,
+   "summary": "『예기·월령』·『대대례기·명당』·『역위건착도』(태일행구궁)에서 출발한 구궁(九宮) 개념이 팔괘와 결합해 식점류인 둔갑(遁甲)과 상법류인 상택(相宅)에 어떻게 전개됐는지 비교한 논문. 둔갑의 천·지반과 절기·시위 체계를 미신적 징험이 아닌 경학·시스템 학리 차원에서 정리한다.",
+   "key_concepts": [
+    "九宮",
+    "太一行九宮",
+    "易緯乾鑿度",
+    "遁甲 천·지반",
+    "相宅 비교"
+   ],
+   "poguk_conditions": "절기·시위에 따른 구궁 천반·지반 배치 원리",
+   "interpretation_basis": "학술 연구(경학·술수학 비교)",
+   "evidence": "『興大中文學報』 Issue 40 (2016/12), pp.131-156",
+   "verification": "구궁 문헌 계보 검증 / 징험적 적중 주장은 의도적으로 배제",
+   "conflicts": "특이 충돌 없음(상택과 둔갑의 응용 차이를 명시)",
+   "limits": "홍국기문 고유 체계(납음·홍국수)는 미다룸",
+   "tags": [
+    "구궁",
+    "둔갑",
+    "상택",
+    "역위건착도",
+    "許仲南",
+    "술수학"
+   ]
+  },
+  {
+   "id": "web-031",
+   "title": "The History of Military Divination in China (중국 군사 점술사 속의 기문둔갑)",
+   "framework": "theory",
+   "category": "학술 연구(동아시아 군사·과학사)",
+   "school": "동아시아 군사·과학사 연구(EASTM)",
+   "author": "Robin D.S. Yates",
+   "year": 2005,
+   "source_type": "학술논문(해외)",
+   "source_name": "East Asian Science, Technology, and Medicine (2005, 29pp)",
+   "drive_file_id": "",
+   "source_file": "",
+   "url": "https://www.academia.edu/97169292/The_History_of_Military_Divination_in_China",
+   "license": "서지·공개 아카이브",
+   "public": true,
+   "summary": "중국 고대~제정 시대의 군사 점술 역사를 개관하며, 『기문둔갑비요(奇門遁甲祕要)』 등 군사 기문 문헌을 병법·의사결정 전통 속에 위치시킨 대표적 영문 학술 논문.",
+   "key_concepts": [
+    "군사 점술사",
+    "奇門遁甲祕要",
+    "병법과 점복",
+    "전략 의사결정 사료"
+   ],
+   "poguk_conditions": "군사·방위 의사결정 문헌 개관(세부 현대 포국법 미수록)",
+   "interpretation_basis": "학술 연구(동아시아 과학사·군사사)",
+   "evidence": "EASTM 2005, 29 pages (85 references)",
+   "verification": "역사적 문헌 분포 확인 / 전술 적중률 실증은 대상 외",
+   "conflicts": "대중적 소설(삼국지 등)의 신비화 이미지와 사료 간 차이 존재",
+   "limits": "공개 메타데이터·일부 텍스트 기반 요약",
+   "tags": [
+    "Robin Yates",
+    "군사점술",
+    "기문둔갑비요",
+    "EASTM",
+    "과학사"
    ]
   }
  ]
