@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "generated_at": "2026-12-27",
+ "generated_at": "2026-12-27T09:58:00+09:00",
  "name": "사주명리 지식 DB (@명리대가)",
  "source": "전통 사주명리 고전(자평진전·적천수·삼명통회·연해자평·궁통보감·명리정종 등) 체계 정리 + 공개 학술논문(KCI·RISS·DBpia) 서지 (2026-12-26 확인) + 2026-12-27 명리 기본서 보강(적천수천미·연해자평·자평진전·궁통보감·삼명통회·명리정종/신봉통고·주역 계사전/설괘전·황제내경·오행대의·난대묘선 및 KCI 논문, 공개 원전 대조)",
  "review_standard": {
@@ -33,11 +33,11 @@
   "note": "개인 사주 상담·실명·연락처 자료는 이 DB와 공개 저장소(work/pickle-office/myeongri-data/)에 넣지 않는다. 지식 항목은 이론·고전·학술 서지와 가상 교육용 예시만 담는다. (제외 파일의 이름·ID 는 공개본에 적지 않는다.)"
  },
  "stats": {
-  "entries": 76,
-  "public_entries": 76,
+  "entries": 79,
+  "public_entries": 79,
   "by_source_type": {
    "전통 이론 정리": 56,
-   "학술 논문(KCI)": 16,
+   "학술 논문(KCI)": 19,
    "학술 논문(DOI)": 1,
    "박사학위논문(국내)": 1,
    "석사학위논문(국내)": 2
@@ -45,8 +45,8 @@
   "by_framework": {
    "won_guk": 30,
    "sipsung_relation": 12,
-   "gyeokguk_yongsin": 24,
-   "daeun_seun": 2,
+   "gyeokguk_yongsin": 26,
+   "daeun_seun": 3,
    "ilju_simseong": 5,
    "decision_application": 3
   },
@@ -54,12 +54,12 @@
    "전통 이론": 52,
    "강의자 해석": 2,
    "실증 미검증": 1,
-   "학술 연구": 21
+   "학술 연구": 24
   },
   "cases": 5,
   "frameworks": 6,
-  "total": 76,
-  "public": 76
+  "total": 79,
+  "public": 79
  },
  "entries": [
   {
@@ -3955,6 +3955,162 @@
     "음양오행",
     "합충",
     "형해",
+    "KCI"
+   ]
+  },
+  {
+   "id": "mr-077",
+   "title": "명리학에서 합충(合沖)·생극(生剋) 이론에 의한 대운(大運) 분석체계",
+   "framework": "daeun_seun",
+   "category": "학술 연구·대운·세운",
+   "school": "학술 연구",
+   "author": "이재승(동방문화대학원대학교·한국열린사이버대학교)",
+   "year": "2026",
+   "source_type": "학술 논문(KCI)",
+   "source_name": "인문사회과학연구 vol.8, no.4, 통권 26호, pp. 227-246 (DOI: 10.62783/SHSS.8.4.14, KCI ART003371111)",
+   "source_file": "",
+   "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003371111",
+   "license": "공개 학술 서지(초록 요약)",
+   "public": true,
+   "summary": "문헌 질적 연구를 통해 대운 간지와 사주 원국 간 생극(生剋)·합충(合沖)의 작용력을 10가지 명제로 체계화한 논문입니다. 원국의 청탁(淸濁) 등급과 용신 대운의 조합, 10년 전체 종합 관찰 원칙, 대운이 용신을 생조·상극·합·충할 때의 길흉, 수신(守神)에 의한 평운 전환, 월지·일지·시지 충 시 해당 궁위 및 십성 요소의 변동 가능성, 괴강·백호·양인 주(柱)의 사건 민감도, 지장 천간 묘(墓)의 대운 발현을 정리했습니다.",
+   "key_concepts": [
+    "대운 분석체계",
+    "합충(合沖)",
+    "생극(生剋)",
+    "청탁(淸濁)",
+    "수신(守神)",
+    "궁위 충"
+   ],
+   "conditions": [
+    "대운은 단일 글자가 아닌 10년 전체(간지 종합)를 통합 관찰한다",
+    "원국의 청탁(淸濁)과 용신·기신·수신 구조를 먼저 확정한 뒤 대운의 생극·합충을 대입한다",
+    "세운(歲運)과의 중첩 작용은 본 논문 범위 밖이므로 별도 종합 해석이 필요하다"
+   ],
+   "interpretation_basis": "2026-12-27 KCI 검색 결과의 서지·초록(ART003371111, DOI 10.62783/SHSS.8.4.14)에 근거했습니다.",
+   "evidence": [
+    {
+     "text": "KCI 서지·초록: https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003371111 (2026-12-27 확인)",
+     "from": "자동 학습 (2026-12-27)"
+    }
+   ],
+   "verification": {
+    "level": "학술 연구",
+    "note": "2026-12-27(Asia/Seoul) KCI 후보(SHSC) 서지·DOI·초록 확인. 문헌 질적 연구이며 통계적 예측 적중률 검증은 아님."
+   },
+   "conflicts": [
+    "대운의 기신 합(合)·극(剋) 우열 판정은 학파와 원국 구조에 따라 해석이 달라질 수 있음",
+    "괴강·백호·양인의 사건성 강조는 현대 상담 명리에서 단정적 흉사 해석을 피해야 함"
+   ],
+   "limits": "초록·서지만 확인했으며 본문 사례와 세부 논의는 미열람 상태입니다. 세운과 대운의 결합 분석이 빠져 있어 실무 적용 시 별도 보완이 필요합니다.",
+   "tags": [
+    "대운",
+    "합충",
+    "생극",
+    "청탁",
+    "수신",
+    "KCI"
+   ]
+  },
+  {
+   "id": "mr-078",
+   "title": "『궁통보감』에서 용신의 의미와 <희용제요> — 甲木과 庚金을 중심으로",
+   "framework": "gyeokguk_yongsin",
+   "category": "학술 연구·격국·용신",
+   "school": "학술 연구(조후·궁통보감)",
+   "author": "진영아·최정준(동방문화대학원대학교)",
+   "year": "2022",
+   "source_type": "학술 논문(KCI)",
+   "source_name": "동방문화대학원대학교 동양학연구소 no.12, pp. 7-33 (KCI ART002857929)",
+   "source_file": "",
+   "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002857929",
+   "license": "공개 학술 서지(초록 요약)",
+   "public": true,
+   "summary": "『궁통보감』의 <희용제요>와 본문이 일치하지 않는 15개 항목 중 가을 甲木과 1월 庚金을 계절(체·體)과 오행 기능(용·用)으로 대조 검증한 논문입니다. 『궁통보감』을 단순한 한난조습(조후) 매뉴얼이 아니라, 주용신과 보좌용신이 세트로 맞물려 생극제화를 수행하는 상호기능적 용신 체계(예: 甲木→丁火 인화→庚金 제련→벽갑인정의 丁·庚·甲 세트)로 재해석했습니다.",
+   "key_concepts": [
+    "궁통보감",
+    "희용제요",
+    "주용신·보좌용신",
+    "조후용신",
+    "벽갑인정(劈甲引丁)",
+    "상호기능적 용신"
+   ],
+   "conditions": [
+    "<희용제요> 요약표만 기계적으로 적용하지 않고 본문 원문의 조문과 대조해 취용한다",
+    "계절의 목적(體)과 오행 보호·제련의 기능(用)을 구분해 세트 단위로 검토한다"
+   ],
+   "interpretation_basis": "2026-12-27 KCI 검색 결과의 서지·초록(ART002857929)에 근거했습니다.",
+   "evidence": [
+    {
+     "text": "KCI 서지·초록: https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002857929 (2026-12-27 확인)",
+     "from": "자동 학습 (2026-12-27)"
+    }
+   ],
+   "verification": {
+    "level": "학술 연구",
+    "note": "2026-12-27(Asia/Seoul) KCI 서지·초록 확인. 원전 대조·이론 연구이며 실증 통계 검증은 아님."
+   },
+   "conflicts": [
+    "<희용제요>와 본문 간 불일치 15개 항목에 대한 고정(考訂)은 판본과 해석자에 따라 견해가 갈릴 수 있음",
+    "파슨스 구조기능론 비유는 논문 저자의 현대적 해석 프레임임"
+   ],
+   "limits": "초록·서지만 확인했으며 본문의 나머지 13개 불일치 항목 대조 결과는 미열람 상태입니다.",
+   "tags": [
+    "궁통보감",
+    "희용제요",
+    "조후용신",
+    "甲木",
+    "庚金",
+    "KCI"
+   ]
+  },
+  {
+   "id": "mr-079",
+   "title": "명리원전 『命理正宗』에 함축된 病藥사상 고찰",
+   "framework": "gyeokguk_yongsin",
+   "category": "학술 연구·격국·용신",
+   "school": "학술 연구(명리정종·병약설)",
+   "author": "김만태(동방문화대학원대학교)",
+   "year": "2017",
+   "source_type": "학술 논문(KCI)",
+   "source_name": "동양학 제67집, pp. 169-188 (DOI: 10.17320/orient.2017..67.169, KCI ART002218135)",
+   "source_file": "",
+   "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002218135",
+   "license": "공개 학술 서지(초록 요약)",
+   "public": true,
+   "summary": "명말 장남(張楠)이 『명리정종』에서 「오언독보」의 유병방위귀(有病方爲貴) 구절을 근거로 ‘병약설(病藥說)’을 명명·체계화한 사상을 분석한 논문입니다. 팔자 원국의 四病(彫·枯·旺·弱)과 이를 다스리는 四藥(損·益·生·長)을 정리하고, 장남의 병약설이 일간(體) 중심의 전체 중화가 아니라 일간이 사용하는 용신의 병과 치유에 초점을 맞춘다는 점에서 기존·현대 자평명리의 중화론과 관점 차이가 있음을 짚었습니다.",
+   "key_concepts": [
+    "명리정종",
+    "장남(張楠)",
+    "병약설(病藥說)",
+    "사병사약(彫枯旺弱·損益生長)",
+    "오언독보",
+    "용신 중심 중화"
+   ],
+   "conditions": [
+    "병약설을 적용할 때는 일간 전체의 신강·신약 중화와 용신 자체의 손상(병) 치유 관점을 구분한다",
+    "‘유병방위귀’는 약(藥)으로 병을 제어·치유할 조건이 성립할 때의 논리로 해석한다"
+   ],
+   "interpretation_basis": "2026-12-27 KCI 검색 결과의 서지·초록(ART002218135, DOI 10.17320/orient.2017..67.169)에 근거했습니다.",
+   "evidence": [
+    {
+     "text": "KCI 서지·초록: https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002218135 (2026-12-27 확인)",
+     "from": "자동 학습 (2026-12-27)"
+    }
+   ],
+   "verification": {
+    "level": "학술 연구",
+    "note": "2026-12-27(Asia/Seoul) KCI 서지·DOI·초록 확인. 문헌 사상 연구이며 통계적 예측 검증은 아님."
+   },
+   "conflicts": [
+    "일간 중심 전체 중화론(적천수 등)과 용신 중심 치유론(명리정종)은 간명 우선순위가 달라 충돌할 수 있음"
+   ],
+   "limits": "초록·서지만 확인했으며 본문의 구체 명조 해석과 四病四藥 세부 사례는 미열람 상태입니다.",
+   "tags": [
+    "명리정종",
+    "장남",
+    "병약설",
+    "사병사약",
+    "용신",
     "KCI"
    ]
   }
