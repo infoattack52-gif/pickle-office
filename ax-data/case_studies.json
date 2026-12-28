@@ -28,29 +28,29 @@
     "실패·중단/교훈"
   ],
   "stats": {
-    "total": 100,
+    "total": 104,
     "by_category": {
       "고객응대·CS 자동화": 11,
       "영업·마케팅·콘텐츠 자동화": 4,
-      "제조·품질·물류": 26,
-      "백오피스·개발·문서 자동화": 18,
+      "제조·품질·물류": 28,
+      "백오피스·개발·문서 자동화": 19,
       "실패·중단/교훈": 4,
       "금융·리스크·사기탐지": 1,
       "공공기관·정부 AX 사례": 10,
-      "정부·공공 AX 정책·실태조사": 26
+      "정부·공공 AX 정책·실태조사": 27
     },
     "by_company_size": {
-      "대기업": 46,
+      "대기업": 49,
       "중소": 13,
-      "공공": 37,
+      "공공": 38,
       "중견": 4
     },
     "by_year": {
       "2022": 1,
       "2023": 1,
       "2024": 20,
-      "2025": 48,
-      "2026": 30
+      "2025": 49,
+      "2026": 33
     },
     "by_industry": {
       "핀테크·결제 (BNPL)": 1,
@@ -84,7 +84,7 @@
       "공공·정부": 1,
       "공공·헬스케어": 1,
       "정부·공공통계": 1,
-      "정부·공공연구": 4,
+      "정부·공공연구": 5,
       "정부·산업정책": 4,
       "정부·중소기업정책": 1,
       "정부·사이버보안": 1,
@@ -110,13 +110,16 @@
       "제조(기계·유틸리티)": 1,
       "물류·풀필먼트": 1,
       "표면처리·도금(자동차 부품)": 1,
-      "기계·금속 단조 부품 제조": 1
+      "기계·금속 단조 부품 제조": 1,
+      "물류·화물중개": 1,
+      "가전·제조": 1,
+      "IT·비즈니스서비스": 1
     },
     "by_region": {
       "글로벌(스웨덴)": 2,
       "글로벌(싱가포르)": 2,
-      "국내": 43,
-      "글로벌(미국)": 25,
+      "국내": 44,
+      "글로벌(미국)": 27,
       "글로벌(독일)": 2,
       "국내(해외 생산기지: 미국 조지아)": 1,
       "글로벌(캐나다)": 1,
@@ -128,16 +131,17 @@
       "글로벌(일본)": 2,
       "글로벌": 10,
       "글로벌(인도·EMEA·APAC)": 1,
-      "글로벌(스위스)": 1
+      "글로벌(스위스)": 1,
+      "글로벌(인도·글로벌)": 1
     },
     "by_source_type": {
-      "기업 사례": 62,
+      "기업 사례": 65,
       "공공기관 사례": 11,
-      "정책·실태조사": 27
+      "정책·실태조사": 28
     },
     "failure_lessons_count": 4,
-    "with_quantitative_results": 100,
-    "generated_at": "2026-12-27"
+    "with_quantitative_results": 104,
+    "generated_at": "2026-12-28"
   },
   "cases": [
     {
@@ -4076,6 +4080,122 @@
         "AI성숙도",
         "ROI",
         "실태조사"
+      ]
+    },
+    {
+      "id": "case-101",
+      "title": "Worldwide Express — Amazon Bedrock 멀티에이전트로 화물 정산 예외 자동화 ($10M 현금흐름 확보)",
+      "company": "Worldwide Express (ShipStation Global)",
+      "industry": "물류·화물중개",
+      "company_size": "대기업",
+      "category": "제조·품질·물류",
+      "region": "글로벌(미국)",
+      "source_type": "기업 사례",
+      "problem": "매출 약 $50억, 75개 이상 LTL 운송사·13만 고객 규모에서 운송사별 상이한 정산 규칙으로 인해 매월 $15M 규모 잉여현금흐름이 정산 예외(billing exceptions)에 묶여 있었고, 외주 인력이 건별 전화·수작업으로 처리하며 회수 지연 발생.",
+      "solution": "AWS 및 LTM과 협력해 Amazon Bedrock 기반 멀티에이전틱 AI 솔루션을 구축하고 기존 TMS(SpeedShip)에 직접 연동. 40개 이상 LTL 운송사의 청구 예외를 자동 판별·해결하고, FinOps 팀은 복잡한 고액 분쟁에 집중하도록 재편.",
+      "tech_stack": [
+        "Amazon Bedrock",
+        "Multi-Agentic AI",
+        "TMS Integration (SpeedShip)"
+      ],
+      "results_roi": "도입 6개월 만에 활성 정산 예외 75% 감소($15M→$4M), 주당 10,000건(약 50%) 예외를 오류율 1% 미만으로 자동 종결, 일회성 잉여현금흐름 $10M 확보, 연간 $1M 이상 비용 절감, 현금회수기간(time-to-cash) 4주 단축, 1년차 ROI 60배(기업 공개 수치).",
+      "lessons_risks": "단순 챗봇이 아닌 TMS 핵심 시스템과 직결된 멀티에이전트 설계로 운전자본 회수(time-to-cash)라는 재무 지표를 직접 개선. 예외 처리 오류율 1% 미만 유지가 자동화 확대의 전제.",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-worldwide-express-automated-freight-exceptions-with-amazon-bedrock/",
+      "year": 2026,
+      "tags": [
+        "물류",
+        "화물",
+        "멀티에이전트",
+        "Amazon Bedrock",
+        "정산자동화",
+        "ROI"
+      ]
+    },
+    {
+      "id": "case-102",
+      "title": "GE Appliances — Gemini Enterprise 기반 800개+ AI 에이전트 제조·공급망 확산",
+      "company": "GE Appliances (Haier)",
+      "industry": "가전·제조",
+      "company_size": "대기업",
+      "category": "제조·품질·물류",
+      "region": "글로벌(미국)",
+      "source_type": "기업 사례",
+      "problem": "700개 이상 서비스 부품 공급사·연간 약 2,700만 개 부품 유통, 다수 공장의 교대 근무·설비 데이터 분석에 수 시간이 소요되고 공급사 주문 상태 문의가 수작업에 의존해 결품·백오더 관리 부담이 큼.",
+      "solution": "Google Cloud Gemini Enterprise(Agent Platform + 노코드/로우코드 앱)를 Brilliant Factory 제조 데이터 플랫폼에 통합하고 제조·물류·공급망 전반에 800개 이상 AI 에이전트 배포. 600개 이상 공급사와 소통하는 Supplier Collaboration Agent와 시각 패턴 품질 분석 도구(Quality Insights AI) 운영.",
+      "tech_stack": [
+        "Google Cloud Gemini Enterprise",
+        "Agent Platform",
+        "No-code/Low-code Agents"
+      ],
+      "results_roi": "Supplier Collaboration Agent 도입으로 백오더(backorder) 25% 감소, 교대근무 요약 분석 수 시간→수 분 단축, Quality Insights AI로 고객 물류·내부 운영 전반에서 수백만 달러 규모 개선 기회 발굴(공식 발표 기준, 총 ROI 금액 미공개).",
+      "lessons_risks": "중앙 플랫폼(거버넌스·최적화)과 현업 노코드 에이전트 생성을 이원화해 800개 이상 규모로 확산. 기존 제조 데이터 플랫폼(Brilliant Factory) 위에 AI를 얹은 것이 핵심.",
+      "url": "https://geappliancesco.com/blog/ge-appliances-reinvents-manufacturing-operations-at-scale-with-google-clouds-gemini-enterprise-/",
+      "year": 2026,
+      "tags": [
+        "제조",
+        "공급망",
+        "가전",
+        "Gemini Enterprise",
+        "AI 에이전트",
+        "백오더"
+      ]
+    },
+    {
+      "id": "case-103",
+      "title": "Infosys BPM — 7개 AI 에이전트 오케스트레이션 기반 미수금(AR) 연체 관리 자동화",
+      "company": "Infosys BPM",
+      "industry": "IT·비즈니스서비스",
+      "company_size": "대기업",
+      "category": "백오피스·개발·문서 자동화",
+      "region": "글로벌(인도·글로벌)",
+      "source_type": "기업 사례",
+      "problem": "미수금(AR) 추적이 SAP·이메일·공급사 포털에 분산돼 있어 CFO 핵심 과제인 잉여현금흐름(FCF) 개선과 연체 관리 자동화에 수작업 병목이 발생.",
+      "solution": "Infosys Agentic Foundry 기반으로 7개 특화 AI 에이전트를 단일 대시보드에서 오케스트레이션하는 Order-to-Cash 연체 관리 플랫폼 구축. 시스템 간 실시간 가시성 확보 및 선제적 후속 조치 자동화(2026 Hackett Innovation Awards 수상 사례).",
+      "tech_stack": [
+        "Infosys Agentic Foundry",
+        "Multi-Agent Orchestration",
+        "SAP ERP Integration"
+      ],
+      "results_roi": "1년차 잉여현금흐름(FCF) $62M 개선, 연체 미수금(overdue AR) 3.9% 감소, 수작업 처리량 66% 감축(Hackett Group 2026 공식 발표 기준).",
+      "lessons_risks": "단일 도구 자동화가 아니라 SAP·이메일·포털을 가로지르는 7개 역할 특화 에이전트 협업 구조로 재무 백오피스의 현금흐름을 실질적으로 개선.",
+      "url": "https://www.thehackettgroup.com/the-hackett-group-announces-winners-of-the-2026-hackett-innovation-awards/",
+      "year": 2026,
+      "tags": [
+        "재무",
+        "Order-to-Cash",
+        "AR",
+        "멀티에이전트",
+        "백오피스",
+        "Hackett"
+      ]
+    },
+    {
+      "id": "case-104",
+      "title": "중소벤처기업연구원(KOSI) 수시연구 25-08 — 중소 제조기업 AI 기반 DX 추진 경로와 격차 분석",
+      "company": "중소벤처기업연구원(KOSI)",
+      "industry": "정부·공공연구",
+      "company_size": "공공",
+      "category": "정부·공공 AX 정책·실태조사",
+      "region": "국내",
+      "source_type": "정책·실태조사",
+      "problem": "2014~2024년 약 3만 5천 개 스마트공장을 보급했으나 제조 AI 도입·계획 기업은 5.2%에 불과하며, 노후 설비·수기 데이터·자본/인력 부족으로 규모·업종·지역 간 AX 격차가 심화.",
+      "solution": "통계청 기업활동조사(2017~2023), AI 도입 계획 342개사 사업계획서, AI 도입·예정 51개사 DX 마일스톤 네트워크 분석을 통해 업종별 공정문제 중심 패키지, AI 준비도 기반 단계별 지원, 공통/특화 인프라 이원화, 단일 AI 바우처, 도입 후 1~2년 후속 고도화 전주기 지원 정책 제언.",
+      "tech_stack": [
+        "통계분석",
+        "기술 전이 네트워크 분석",
+        "정책 연구"
+      ],
+      "results_roi": "2023년 기준 AI 활용률: 대기업 13.5% vs 중소기업 4.5%, 제조 중소 2.5% vs 서비스 중소 6.8%, 수도권 중소 6.1% vs 비수도권 중소 1.8%(3.4배 격차). 창업~AI 도입 평균 27.7년(1999 이전 37.2년 vs 2015 이후 5.7년, 6.6배 단축). 스마트제조혁신 3.0 정책목표: 2030년 AI 중심 스마트공장 약 1.2만 개·중소 제조 AI 활용률 10% 이상.",
+      "lessons_risks": "기초 체력(MES·ERP·데이터 표준) 없이 AI만 도입한 기업은 도입 후 12~24개월 내 대규모 재정비·중단 위험이 높으므로, 준비도 진단과 도입 후 운영 안정화 지원이 필수.",
+      "url": "https://www.kosi.re.kr/front/functionDisplay?menuFrontNo=59996687477237983229272069890802427549&menuFrontURL=front%2FbasicResearchDetail%3FdataSequence%3DJ260408K01",
+      "year": 2025,
+      "tags": [
+        "중소제조",
+        "스마트공장",
+        "DX",
+        "AI 준비도",
+        "실태조사",
+        "정책제언"
       ]
     }
   ]
