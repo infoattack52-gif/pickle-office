@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "generated_at": "2026-12-27T09:58:00+09:00",
+ "generated_at": "2026-12-28",
  "name": "사주명리 지식 DB (@명리대가)",
  "source": "전통 사주명리 고전(자평진전·적천수·삼명통회·연해자평·궁통보감·명리정종 등) 체계 정리 + 공개 학술논문(KCI·RISS·DBpia) 서지 (2026-12-26 확인) + 2026-12-27 명리 기본서 보강(적천수천미·연해자평·자평진전·궁통보감·삼명통회·명리정종/신봉통고·주역 계사전/설괘전·황제내경·오행대의·난대묘선 및 KCI 논문, 공개 원전 대조)",
  "review_standard": {
@@ -33,33 +33,51 @@
   "note": "개인 사주 상담·실명·연락처 자료는 이 DB와 공개 저장소(work/pickle-office/myeongri-data/)에 넣지 않는다. 지식 항목은 이론·고전·학술 서지와 가상 교육용 예시만 담는다. (제외 파일의 이름·ID 는 공개본에 적지 않는다.)"
  },
  "stats": {
-  "entries": 79,
-  "public_entries": 79,
-  "by_source_type": {
-   "전통 이론 정리": 56,
-   "학술 논문(KCI)": 19,
-   "학술 논문(DOI)": 1,
-   "박사학위논문(국내)": 1,
-   "석사학위논문(국내)": 2
+  "total": 82,
+  "by_category": {
+   "기초 이론": 15,
+   "포국·배열": 1,
+   "십성": 8,
+   "강약 판단": 1,
+   "격국": 4,
+   "용신": 7,
+   "합충형파해": 4,
+   "대운·세운": 2,
+   "신살": 1,
+   "일주·심성": 1,
+   "계통·문헌": 9,
+   "실전 적용": 1,
+   "검증·한계": 1,
+   "학술 연구·적성": 1,
+   "학술 연구·문헌": 4,
+   "학술 연구·격국": 2,
+   "학술 연구·용신": 2,
+   "학술 연구·간명": 1,
+   "학술 연구·십이운성": 3,
+   "학술 연구·지장간": 3,
+   "학술 연구·인원": 1,
+   "학술 연구·용신 비판": 1,
+   "외격·신살 보강": 1,
+   "학술 연구·이론": 1,
+   "학술 연구·기초 이론": 1,
+   "학술 연구·대운·세운": 1,
+   "학술 연구·격국·용신": 5
   },
   "by_framework": {
    "won_guk": 30,
    "sipsung_relation": 12,
-   "gyeokguk_yongsin": 26,
+   "gyeokguk_yongsin": 29,
    "daeun_seun": 3,
    "ilju_simseong": 5,
    "decision_application": 3
   },
-  "by_verification_level": {
-   "전통 이론": 52,
-   "강의자 해석": 2,
-   "실증 미검증": 1,
-   "학술 연구": 24
-  },
-  "cases": 5,
-  "frameworks": 6,
-  "total": 79,
-  "public": 79
+  "by_source_type": {
+   "전통 이론 정리": 56,
+   "학술 논문(KCI)": 22,
+   "학술 논문(DOI)": 1,
+   "박사학위논문(국내)": 1,
+   "석사학위논문(국내)": 2
+  }
  },
  "entries": [
   {
@@ -4111,6 +4129,154 @@
     "병약설",
     "사병사약",
     "용신",
+    "KCI"
+   ]
+  },
+  {
+   "id": "mr-080",
+   "title": "명리정종과 자평진전 명리 해석의 패러다임 변화 연구",
+   "framework": "gyeokguk_yongsin",
+   "category": "학술 연구·격국·용신",
+   "school": "학술 연구(명리정종·자평진전 비교)",
+   "author": "김영숙·나혁진(국제뇌교육종합대학원대학교)",
+   "year": "2026",
+   "source_type": "학술 논문(KCI)",
+   "source_name": "산업진흥연구 11(1), pp. 333-343 (KCI ART003302983)",
+   "source_file": "",
+   "url": "https://www.kci.go.kr/kciportal/mobile/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003302983",
+   "license": "공개 학술 서지(초록 요약)",
+   "public": true,
+   "summary": "명대 장남의 『명리정종』과 청대 심효첨의 『자평진전』의 이론적·구조적 변화를 비교해 명리 해석 패러다임의 전환을 규명한 논문. 『명리정종』이 병약설로 능동적 운명관을 열고 실전 간명의 기초를 놓았으나 월령 외 기준과 신살 잔재가 혼재된 과도기였다면, 『자평진전』은 월령 격국용신론·신살 배제·성패구응 논리로 통일된 합리적 해석 체계를 완성했다고 분석했습니다.",
+   "key_concepts": [
+    "명리정종",
+    "자평진전",
+    "병약설",
+    "격국용신론",
+    "성패구응",
+    "신살 배제"
+   ],
+   "conditions": [
+    "두 고서의 해석 패러다임을 비교할 때는 월령 단일 기준 여부와 신살 채택 범위를 구분한다"
+   ],
+   "interpretation_basis": "2026-12-28 KCI 검색 결과 서지·초록(ART003302983)에 근거했습니다.",
+   "evidence": [
+    {
+     "text": "KCI 서지·초록: https://www.kci.go.kr/kciportal/mobile/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003302983 (2026-12-28 확인)",
+     "from": "자동 학습 (2026-12-28)"
+    }
+   ],
+   "verification": {
+    "level": "학술 연구",
+    "note": "2026-12-28(Asia/Seoul) KCI 서지·초록 확인. 문헌 비교 연구이며 통계적 예측 검증은 아님."
+   },
+   "conflicts": [
+    "과도기적 병약 중심 실전법(명리정종)과 월령 중심 통일 논리(자평진전)의 적용 우선순위 차이"
+   ],
+   "limits": "공개 서지·초록만 확인했으며 본문 비교 명조 사례는 미열람 상태입니다.",
+   "tags": [
+    "명리정종",
+    "자평진전",
+    "패러다임",
+    "병약설",
+    "격국용신",
+    "KCI"
+   ]
+  },
+  {
+   "id": "mr-081",
+   "title": "『명리약언』에 나타난 격국론에 관한 고찰",
+   "framework": "gyeokguk_yongsin",
+   "category": "학술 연구·격국·용신",
+   "school": "학술 연구(명리약언·진소암)",
+   "author": "우연화(동방문화대학원대학교)",
+   "year": "2024",
+   "source_type": "학술 논문(KCI)",
+   "source_name": "중국인문과학 제87집, pp. 127-146 (DOI: 10.35955/JCH.2024.08.87.127, KCI ART003108925)",
+   "source_file": "",
+   "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART003108925",
+   "license": "공개 학술 서지(초록 요약)",
+   "public": true,
+   "summary": "청초 진소암의 『명리약언』 격국 판단 기준과 특징을 분석한 논문. 신살·잡격을 대거 배제하고 정6격(정관·편관·인·재·식신·상관)과 변6격(종·화기·일행득기·양신성상·암충암합)으로 간소화했으며, 날짜 중심 투간법에서 본기 세기 중심의 ‘기(氣) 중심 투간법’으로 전환한 의의를 밝혔습니다.",
+   "key_concepts": [
+    "명리약언",
+    "진소암",
+    "정6격·변6격",
+    "겸격(兼格)",
+    "기 중심 투간법",
+    "잡격 간소화"
+   ],
+   "conditions": [
+    "월지 지장간 본기 투간 여부를 먼저 보고, 극을 당하면 중기·여기를 보며, 월지 투간이 없을 때만 다른 간지를 살핀다"
+   ],
+   "interpretation_basis": "2026-12-28 KCI 검색 결과 서지·DOI·초록(ART003108925)에 근거했습니다.",
+   "evidence": [
+    {
+     "text": "KCI 서지·초록: https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART003108925 (2026-12-28 확인)",
+     "from": "자동 학습 (2026-12-28)"
+    }
+   ],
+   "verification": {
+    "level": "학술 연구",
+    "note": "2026-12-28(Asia/Seoul) KCI 서지·DOI·초록 확인. 문헌 연구이며 예측 적중률 실증은 아님."
+   },
+   "conflicts": [
+    "건록·양인·비견·겁재를 격으로 삼지 않는 점에서 『자평진전』의 외격·팔정격 분류와 차이 존재"
+   ],
+   "limits": "공개 서지·초록 기반 요약입니다.",
+   "tags": [
+    "명리약언",
+    "진소암",
+    "정6격",
+    "투간법",
+    "격국론",
+    "KCI"
+   ]
+  },
+  {
+   "id": "mr-082",
+   "title": "명리학의 용신(用神) 추구 기제에 관한 고찰",
+   "framework": "gyeokguk_yongsin",
+   "category": "학술 연구·격국·용신",
+   "school": "학술 연구(용신론 현대 해석)",
+   "author": "김한나(원광대학교)",
+   "year": "2026",
+   "source_type": "학술 논문(KCI)",
+   "source_name": "동방문화대학원대학교 동양학연구소 20호, pp. 97-122 (KCI ART003356877)",
+   "source_file": "",
+   "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003356877",
+   "license": "공개 학술 서지(초록 요약)",
+   "public": true,
+   "summary": "용신을 길흉 점술이 아니라 사주 구조의 불균형을 조절하고 삶의 실천 방향을 해석하는 기준으로 재검토한 논문. 억부·조후·격국·병약·통관을 ‘불균형 인식-조절 작동-안정 지향’ 층위로 재정리하고, 식상(표현)·재성(성과)·관성(규범)·인성(자격) 용신이 반복적 선택·삶의 방향성과 해석적으로 상응함을 사례로 제시했습니다.",
+   "key_concepts": [
+    "용신 추구 기제",
+    "불균형 인식-조절-안정",
+    "항상성·회복탄력성",
+    "식상·재성·관성·인성 용신"
+   ],
+   "conditions": [
+    "단일 용신 공식 대신 원국이 요구하는 조절 층위(억부·조후·격국·병약·통관)를 함께 구분해 적용한다"
+   ],
+   "interpretation_basis": "2026-12-28 KCI 검색 결과 서지·초록(ART003356877)에 근거했습니다.",
+   "evidence": [
+    {
+     "text": "KCI 서지·초록: https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003356877 (2026-12-28 확인)",
+     "from": "자동 학습 (2026-12-28)"
+    }
+   ],
+   "verification": {
+    "level": "학술 연구",
+    "note": "2026-12-28(Asia/Seoul) KCI 서지·초록 확인. 제한된 사례 분석 기반 이론 제안으로 일반화·통계적 검증은 아님."
+   },
+   "conflicts": [
+    "고전적 길흉 성패 판단과 현대 상담적 조절·실천 해석의 강조점 차이"
+   ],
+   "limits": "제한된 사례 분석에 기초하므로 일반화에는 한계가 있다고 저자가 명시합니다.",
+   "tags": [
+    "용신",
+    "추구기제",
+    "중화",
+    "상담해석",
+    "억부조후격국",
     "KCI"
    ]
   }
