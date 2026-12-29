@@ -33,7 +33,7 @@
   "note": "개인 사주 상담·실명·연락처 자료는 이 DB와 공개 저장소(work/pickle-office/myeongri-data/)에 넣지 않는다. 지식 항목은 이론·고전·학술 서지와 가상 교육용 예시만 담는다. (제외 파일의 이름·ID 는 공개본에 적지 않는다.)"
  },
  "stats": {
-  "total": 82,
+  "total": 85,
   "by_category": {
    "기초 이론": 15,
    "포국·배열": 1,
@@ -60,20 +60,22 @@
    "외격·신살 보강": 1,
    "학술 연구·이론": 1,
    "학술 연구·기초 이론": 1,
-   "학술 연구·대운·세운": 1,
-   "학술 연구·격국·용신": 5
+   "학술 연구·대운·세운": 2,
+   "학술 연구·격국·용신": 5,
+   "학술 연구·합충형파해": 1,
+   "학술 연구·신살": 1
   },
   "by_framework": {
-   "won_guk": 30,
-   "sipsung_relation": 12,
+   "won_guk": 31,
+   "sipsung_relation": 13,
    "gyeokguk_yongsin": 29,
-   "daeun_seun": 3,
+   "daeun_seun": 4,
    "ilju_simseong": 5,
    "decision_application": 3
   },
   "by_source_type": {
    "전통 이론 정리": 56,
-   "학술 논문(KCI)": 22,
+   "학술 논문(KCI)": 25,
    "학술 논문(DOI)": 1,
    "박사학위논문(국내)": 1,
    "석사학위논문(국내)": 2
@@ -4277,6 +4279,113 @@
     "중화",
     "상담해석",
     "억부조후격국",
+    "KCI"
+   ]
+  },
+  {
+   "id": "mr-083",
+   "title": "사주명리의 대운계산법 검토",
+   "framework": "daeun_seun",
+   "category": "학술 연구·대운·세운",
+   "school": "자평명리(원전·현대 역법 비교)",
+   "author": "최재봉, 최정준",
+   "year": 2025,
+   "source_type": "학술 논문(KCI)",
+   "source_name": "동방문화와 사상 제18호, pp.7-32 (DOI: 10.35203/EACT.2025.18.7)",
+   "source_file": null,
+   "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003221050",
+   "license": "KCI 공개 서지·초록 요약",
+   "public": true,
+   "summary": "『낙록자부주』·『삼명통회』의 음력 기반 원론적 대운 계산법과 현대 절기 기준 태양력 보정 계산법을 비교하고, 시중 스마트폰 대운 프로그램 3종을 점검한 논문. 3종 중 2종이 보정치를 주지 않아 첫 대운 입운 시점이 서로 달라지는 차이를 확인함.",
+   "key_concepts": [
+    "대운 순역(양남음녀 순행·음남양녀 역행)",
+    "일진십세(一辰十歲)",
+    "음력 원론 vs 태양력 절기 보정",
+    "대운수 보정치"
+   ],
+   "conditions": "월주 기준 출생연도 천간 음양 및 성별; 절기 경계 출생 시 입운 시점 민감",
+   "interpretation_basis": "고전 원전 대조 + 앱 알고리즘 비교(학술 연구)",
+   "evidence": "현대 대운 프로그램 3종 비교 결과(2종 미보정·1종 보정)",
+   "verification": "학술 문헌·알고리즘 비교 연구(운세 적중률 검증 대상 아님)",
+   "conflicts": "음력 기반 원론 vs 절기 기반 보정치 적용 방식 간 첫 대운 시점 불일치",
+   "limits": "프로그램 3종 표본 한정; 초록 기반 요약",
+   "tags": [
+    "대운",
+    "대운계산법",
+    "일진십세",
+    "절기보정",
+    "KCI"
+   ]
+  },
+  {
+   "id": "mr-084",
+   "title": "地支의 상호 변화작용 관계로서 地支合 연구",
+   "framework": "sipsung_relation",
+   "category": "학술 연구·합충형파해",
+   "school": "중국 고전·자평명리 문헌사",
+   "author": "김만태",
+   "year": 2012,
+   "source_type": "학술 논문(KCI)",
+   "source_name": "철학논집 제31집, pp.205-241 (서강대학교 철학연구소, DOI: 10.17325/sgjp.2012.31..205)",
+   "source_file": null,
+   "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001716658",
+   "license": "KCI 공개 서지·초록 요약",
+   "public": true,
+   "summary": "지지합(육합·삼합·방합)의 기원과 원리를 고전 문헌으로 분석한 연구. 육합은 일월회합설·일월합삭설·월건월장설·황도12궁설로 유형화하고, 『회남자』 천문훈이 현재의 화토동국과 달리 午戌寅을 토국(土局)으로 별도 설정했음을 밝힘.",
+   "key_concepts": [
+    "지지 육합·삼합·방합",
+    "일월회합설·월건월장설",
+    "『회남자』 천문훈",
+    "오술인(午戌寅) 토국"
+   ],
+   "conditions": "세 지지 동기(삼합) vs 계절·방위(방합) vs 음양 2지지 결합(육합) 구분",
+   "interpretation_basis": "고전 문헌사·천문력법 비교(학술 연구)",
+   "evidence": "『장자』·『회남자』 등 원전 문헌 근거",
+   "verification": "학술 문헌사 연구(실증적 사건 예측 검증 대상 아님)",
+   "conflicts": "고대 『회남자』의 오술인 토국 설 vs 현대 삼합설의 화토동국 처리",
+   "limits": "이론 기원·유형화 중심, 현대 실전 간명 통계 없음",
+   "tags": [
+    "지지합",
+    "육합",
+    "삼합",
+    "방합",
+    "회남자",
+    "KCI"
+   ]
+  },
+  {
+   "id": "mr-085",
+   "title": "아베 타이잔 『사주추명학』의 신살 활용 고찰",
+   "framework": "won_guk",
+   "category": "학술 연구·신살",
+   "school": "자평명리 vs 일본 사주추명학 비교",
+   "author": "최정혜",
+   "year": 2025,
+   "source_type": "학술 논문(KCI)",
+   "source_name": "바른역사학술원 9권 4호(통권 27호), pp.243-267",
+   "source_file": null,
+   "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003234299",
+   "license": "KCI 공개 서지·초록 요약",
+   "public": true,
+   "summary": "중국 고전명리(초기 긍정: 연해자평·명리정종·삼명통회 vs 후기 부정: 명리약언·자평진전·적천수천미)와 아베 타이잔 『사주추명학』의 신살 활용 방식을 비교. 격국·오행을 1차 기준으로 두되 공망·12운성 해석에서 신살을 보조적으로 활용하는 절충 구조를 분석함.",
+   "key_concepts": [
+    "신살(길신·흉살) 연원(오성학·칠정사여)",
+    "고전 긍정론 vs 후기 부정론",
+    "격국·오행 우선 + 신살 보조론",
+    "공망·12운성 연계"
+   ],
+   "conditions": "오행 강약·용신·격국 판별 후 보조적 문맥 판단에만 신살 적용",
+   "interpretation_basis": "한중일 고전·근대 문헌 비교(학술 연구)",
+   "evidence": "주요 명리 고전 6종 및 아베 타이잔 사례 텍스트 대조",
+   "verification": "학술 문헌 비교 연구(신살 적중률 실증 검증 대상 아님)",
+   "conflicts": "『명리약언』·『자평진전』·『적천수천미』의 신살 배제론 vs 『사주추명학』의 보조적 활용론",
+   "limits": "초록 기반 요약; 현대 심리·통계 검증 부재",
+   "tags": [
+    "신살",
+    "아베타이잔",
+    "자평진전",
+    "공망",
+    "12운성",
     "KCI"
    ]
   }
