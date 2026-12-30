@@ -1,0 +1,9 @@
+{
+  "name": "agenton",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "에이전트온 — 내 컴퓨터에서 도는 저토큰 비서",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node agenton.mjs", "test": "node --test test/*.test.mjs" }
+}
