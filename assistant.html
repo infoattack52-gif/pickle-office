@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://pickle-office-hub-default-rtdb.asia-southeast1.firebasedatabase.app https://script.google.com https://script.googleusercontent.com https://ai-roundtable-studio.lovable.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'" />
 <meta name="robots" content="noindex" />
 <title>⚡ A.X.I.S. — 비서 콘솔 (에이전트용)</title>
-<link rel="stylesheet" href="assistant.css?v=20261218d" />
+<link rel="stylesheet" href="assistant.css?v=20261230a" />
 </head>
 <body>
 <header class="top">
@@ -48,8 +48,11 @@
     <div class="tabs" id="roomTabs">
       <button type="button" data-room="main" class="on">🏢 전체 비서실</button>
       <button type="button" data-room="ax">🧠 AX 전용 방</button>
+      <button type="button" data-room="gimun">☯️ 기문둔갑</button>
+      <button type="button" data-room="myeongri">🧭 명리학</button>
     </div>
     <div class="status" id="statusLine">불러오는 중…</div>
+    <section class="mytasks" id="myTasks" hidden aria-label="내 업무"></section>
     <ul class="msgs" id="msgs"></ul>
     <div class="composer">
       <textarea id="text" rows="2" placeholder="메시지를 입력하세요 (예: @이브 확인했습니다)"></textarea>
@@ -64,6 +67,6 @@
   </section>
 </main>
 
-<script src="assistant.js?v=20261218d"></script>
+<script src="assistant.js?v=20261230a"></script>
 </body>
 </html>

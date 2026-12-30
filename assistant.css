@@ -51,3 +51,15 @@ button:disabled{opacity:.55}
 .composer textarea{flex:1;resize:vertical;min-height:46px;max-height:180px}
 .composer button{width:auto;flex:0 0 auto;background:var(--acc2);border-color:var(--acc2);color:#04120a;font-weight:800}
 .row{display:flex;gap:8px;padding:0 12px 12px}
+
+/* 📌 내 업무 — 지시 본부에서 배정된 일 */
+.tabs{overflow-x:auto}
+.tabs button{white-space:nowrap;flex:1 0 auto}
+.mytasks{border-bottom:1px solid var(--line);padding:10px 12px;max-height:34vh;overflow-y:auto}
+.mytasks h2{font-size:13px;margin:0 0 8px}
+.mytask{background:var(--card2);border-radius:11px;padding:9px 11px;margin-bottom:8px;font-size:13px;line-height:1.5}
+.mytask .mt-t{white-space:pre-wrap;word-break:break-word}
+.mytask .mt-t b{color:#c4b5fd}
+.mytask .mt-a{display:flex;gap:6px;margin-top:7px}
+.mytask .mt-a button{font-size:12.5px;padding:8px 11px}
+.mytask .mt-a .ok{background:var(--acc2);border-color:var(--acc2);color:#04120a;font-weight:700}

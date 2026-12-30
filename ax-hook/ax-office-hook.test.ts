@@ -163,9 +163,16 @@ describe("AX 전용 방 실시간 웹훅", () => {
     expect(await handleAxOfficeHook(DB, "msg")).toEqual({ ok: false, error: "message not found" });
   });
 
-  it("treats a 401 on save as already answered", async () => {
+  it("reports a 401 on save as an error when no reply exists", async () => {
     putStatus = 401;
-    expect(await handleAxOfficeHook(DB, "msg")).toEqual({ ok: true, skipped: "already answered" });
+    expect(await handleAxOfficeHook(DB, "msg")).toEqual({ ok: false, error: "reply save failed (401)" });
+  });
+
+  it("treats a 401 on save as already answered when another request won the race", async () => {
+    const [first, second] = await Promise.all([handleAxOfficeHook(DB, "msg"), handleAxOfficeHook(DB, "msg")]);
+    expect([first, second].filter((r) => r.replied)).toHaveLength(1);
+    expect([first, second].filter((r) => r.skipped === "already answered")).toHaveLength(1);
+    expect(puts).toHaveLength(1);
   });
 
   it("returns an error when the knowledge data cannot be loaded", async () => {

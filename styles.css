@@ -1611,3 +1611,86 @@ body[data-axis-tab="publish"]{ background:var(--ax-bg); }
   .sh-dw-actions .btn{flex:1 1 auto}
   .sh-dw-body{font-size:calc(13px * var(--fs-unit))}
 }
+
+/* =========================================================
+   🎯 지시 본부 (2026-12-30) — command.js
+   ========================================================= */
+body[data-axis-tab="command"]{background:var(--ax-bg)}
+body[data-axis-tab="command"] .topbar{background:rgba(255,255,255,.94);border-bottom-color:var(--ax-line)}
+.cmd-view{max-width:980px;margin:0 auto;padding:22px 24px 48px;color:var(--ax-ink);font-size:calc(14px * var(--fs-unit))}
+.cmd-view [hidden]{display:none !important}
+.cmd-badge{display:inline-block;min-width:19px;margin-left:6px;padding:1px 5px;border-radius:999px;background:var(--ax-red);color:#fff;font-size:calc(11px * var(--fs-unit));font-weight:800;text-align:center}
+.cmd-badge[hidden]{display:none}
+.cmd-compose{background:#fff;border:1px solid var(--ax-line);border-radius:16px;padding:18px}
+.cmd-title{display:block;font-size:calc(20px * var(--fs-unit));font-weight:800;letter-spacing:-.3px;margin-bottom:10px}
+.cmd-compose textarea{display:block;width:100%;resize:vertical;min-height:84px;font:inherit;font-size:calc(15px * var(--fs-unit));line-height:1.6;color:inherit;background:#fbfbfe;border:1px solid #d9dcea;border-radius:12px;padding:11px 13px}
+.cmd-view textarea:focus-visible,.cmd-view input:focus-visible,.cmd-view select:focus-visible,.cmd-view button:focus-visible{outline:2px solid var(--ax-indigo);outline-offset:1px}
+.cmd-view select{font:inherit;font-weight:700;color:inherit;background:#fff;border:1px solid #d9dcea;border-radius:9px;padding:7px 9px;max-width:100%}
+.cmd-row{display:grid;grid-template-columns:22px minmax(0,1fr) 220px;gap:10px;align-items:start;padding:11px 0;border-bottom:1px solid var(--ax-line)}
+.cmd-no{font-weight:800;color:var(--ax-ink-2);padding-top:6px}
+.cmd-text{padding-top:6px;overflow-wrap:anywhere}
+.cmd-pick{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cmd-pick small,.cmd-ask small{color:var(--ax-ink-2);font-size:calc(12px * var(--fs-unit))}
+.cmd-row.is-bad select{border-color:var(--ax-red)}
+.cmd-row.is-bad small{color:var(--ax-red)}
+.cmd-opts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.cmd-seg{display:inline-flex;background:#eef0f6;border-radius:10px;padding:3px}
+.cmd-seg button{font:inherit;font-weight:700;color:var(--ax-ink-2);background:none;border:0;border-radius:8px;padding:6px 13px;cursor:pointer}
+.cmd-seg button.is-on{background:#fff;color:var(--ax-ink);box-shadow:0 1px 3px rgba(21,26,45,.16)}
+.cmd-check{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.cmd-hint{color:var(--ax-red);font-weight:600}
+.cmd-view .btn-primary{background:var(--ax-indigo);border-color:var(--ax-indigo)}
+.cmd-view .btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+#cmdSend{margin-left:auto;padding:10px 20px}
+.cmd-filters{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 12px}
+.cmd-filters:empty{display:none}
+.cmd-filter{font:inherit;font-weight:700;color:var(--ax-ink-2);background:none;border:1px solid transparent;border-radius:999px;padding:6px 13px;cursor:pointer}
+.cmd-filter:hover{background:#fff}
+.cmd-filter.is-on{background:#fff;border-color:#cfd3e6;color:var(--ax-ink)}
+.cmd-batch{background:#fff;border:1px solid var(--ax-line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.cmd-batch>header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--ax-line)}
+.cmd-batch h3,.cmd-jam h3{margin:0;font-size:calc(15.5px * var(--fs-unit));font-weight:800;overflow-wrap:anywhere}
+.cmd-count{color:var(--ax-ink-2);font-variant-numeric:tabular-nums}
+.cmd-batch-acts{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.cmd-batch ol{list-style:none;margin:0;padding:0}
+.cmd-item{padding:13px 18px}
+.cmd-item + .cmd-item{border-top:1px solid var(--ax-line)}
+.cmd-item-head{display:grid;grid-template-columns:118px minmax(0,1fr) auto 92px;gap:12px;align-items:baseline}
+.cmd-who{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmd-brief{overflow-wrap:anywhere}
+.cmd-state{font-weight:800;color:var(--ax-indigo);white-space:nowrap}
+.cmd-item.is-stuck .cmd-state{color:var(--ax-red)}
+.cmd-item.is-review .cmd-state{color:#a86400}
+.cmd-item.is-done .cmd-state{color:#0b7a49}
+.cmd-item.is-wait .cmd-state{color:var(--ax-ink-2)}
+.cmd-when{color:var(--ax-ink-2);font-size:calc(12px * var(--fs-unit));text-align:right;white-space:nowrap}
+.cmd-reason{margin:8px 0 0 130px;color:var(--ax-red);font-weight:600;overflow-wrap:anywhere}
+.cmd-result{margin:10px 0 8px 130px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;background:#f7f8fc;border-radius:10px;padding:11px 14px}
+.cmd-result.is-clipped{max-height:11.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.cmd-item>.btn,.cmd-item .atts,.cmd-acts,.cmd-ask,.cmd-guess{margin-left:130px}
+.cmd-acts,.cmd-ask{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}
+.cmd-ask input{flex:1 1 220px;min-width:0;font:inherit;border:1px solid #d9dcea;border-radius:9px;padding:7px 10px}
+.cmd-guess{margin-top:10px;padding:10px 13px;border:1px dashed #cfd3e6;border-radius:10px}
+.cmd-guess blockquote{margin:5px 0 9px;color:var(--ax-ink-2);overflow-wrap:anywhere}
+.cmd-guess .btn{margin-right:6px}
+.cmd-empty{margin:26px 0;text-align:center;color:var(--ax-ink-2);line-height:1.6}
+.cmd-jam:not(:empty){margin-top:30px}
+.cmd-jam-group{margin-top:14px}
+.cmd-jam-head{display:flex;align-items:center;gap:8px}
+.cmd-jam ul{list-style:none;margin:6px 0 0;padding:0}
+.cmd-jam li{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--ax-line)}
+.cmd-jam li span{flex:1 1 260px;overflow-wrap:anywhere}
+.cmd-jam li em{font-style:normal;color:var(--ax-red);font-size:calc(12.5px * var(--fs-unit))}
+@media (max-width:760px){
+  .axis-tabs{overflow-x:auto;max-width:100%}
+  .cmd-view{padding:14px 12px 40px}
+  .cmd-view textarea,.cmd-view select,.cmd-view input[type=text]{font-size:16px}
+  .cmd-view .btn-tiny{padding:9px 13px;font-size:calc(13px * var(--fs-unit))}
+  .cmd-row{grid-template-columns:20px minmax(0,1fr)}
+  .cmd-pick{grid-column:2}
+  .cmd-pick select{width:100%}
+  #cmdSend{width:100%;margin-left:0}
+  .cmd-item-head{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}
+  .cmd-who{order:0}.cmd-state{order:1}.cmd-brief{order:2;grid-column:1/-1}.cmd-when{order:3;grid-column:1/-1;text-align:left}
+  .cmd-reason,.cmd-result,.cmd-item>.btn,.cmd-item .atts,.cmd-acts,.cmd-ask,.cmd-guess{margin-left:0}
+}
