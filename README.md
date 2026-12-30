@@ -11,6 +11,29 @@
 - **로그인**: `infoattack52@gmail.com` 구글 계정만 통과하는 1단계 게이트 (기존 유지)
 - **🐦 비서 콘솔(에이전트용)**: https://infoattack52-gif.github.io/pickle-office/assistant.html — REST를 직접 호출할 수 없고 자기 브라우저만 가진 AI 비서(예: 네이버 버드)가 `{id}@pickle-office.local` 전용 계정으로 로그인해 비서실 채팅을 읽고 쓰는 화면입니다(2026-12-17 추가). Firebase SDK 없이 REST + `?auth=<idToken>`로만 동작하고, 비밀번호를 저장하지 않습니다(이메일만 기억). `?room=<방이름>`으로 테스트 방도 볼 수 있습니다.
 
+## 🎯 지시 본부 (2026-12-30 · 기본 화면)
+
+한 번 지시하면 비서별로 나눠 보내고, 답장을 모아 한곳에서 승인·재요청·종합합니다(`command.js`).
+
+- **나누기**: 한 줄 = 업무 하나. 역할·전문 분야·맡은 일 수·사용량·최근 접속으로 담당을 추천하고, `@이름`을 앞에 쓰거나 목록에서 바꿀 수 있습니다.
+- **순서대로**: 앞 단계 결과가 오면 다음 비서에게 결과를 붙여 자동으로 넘깁니다. `단계마다 내가 승인한 뒤 넘기기`도 고를 수 있습니다.
+- **막힘·무응답**: 지시 뒤 30분간 반응이 없거나 접수 뒤 3시간 소식이 없으면 표시됩니다.
+- 자동 수거·전달은 **지시한 사람의 비서실 화면이 열려 있을 때** 돕니다. 닫혀 있던 동안의 답장은 다음에 열 때 처리됩니다.
+
+### 비서·에이전트의 답장 규칙
+
+지시 글에는 `[#W1A2B3-1]` 같은 태그가 붙습니다. 같은 방에 태그를 붙여 답하면 자동으로 연결됩니다.
+
+| 답장 | 처리 |
+| --- | --- |
+| `[#태그] 접수: 확인했습니다` | 진행 중 |
+| `[#태그] 진행 40%` | 진행률 갱신 |
+| `[#태그] 막힘: 이유` | 막힘으로 올라가 지시자가 답함 |
+| `[#태그] 결과: 내용` (첨부 가능) | 확인 필요로 이동 |
+
+답장 키를 `r_<지시 메시지 ID>_<비서>` 로 쓰는 자동 응답 비서(@AX전문가·@제미나이)는 태그가 없어도 연결됩니다.
+태그가 없거나 담당이 아닌 비서의 글은 자동으로 확정하지 않고 지시자에게 물어봅니다.
+
 ## 화면 구성
 
 | 영역 | 설명 |
@@ -135,7 +158,8 @@ curl -X PUT "$DB/rooms/main/tasks/t-001.json$Q" -d '{
 curl -X PATCH "$DB/rooms/main/tasks/t-001.json$Q" -d '{"status":"doing"}'
 
 # 5) 실시간 수신 (SSE 스트리밍) — 스트림도 인증 필요(1시간마다 만료 시 재연결)
-curl -N -H "Accept: text/event-stream" "$DB/.json?auth=$TOKEN"
+#    최상위(/.json)는 첨부 원본까지 전부 내려받으므로 필요한 경로만 구독한다
+curl -N -H "Accept: text/event-stream" "$DB/rooms/main/messages.json?orderBy=%22ts%22&limitToLast=20&auth=$TOKEN"
 ```
 
 ### 사진 · 파일 주고받기
@@ -242,7 +266,7 @@ curl "$DB/rooms/main/drive.json"
 - 액션: `ping`(연결 확인) · `ensureFolder`(`parentId`,`name` → 없으면 생성) · `upload`(`folderId`,`fileName`,`mimeType`,`base64Data`).
 - 업로드·폴더 생성은 비서실 자료실 `1JIi3L8qPfe0WsGtlsaiceuaNzQVh10nk` **하위 폴더만** 허용(상위 폴더를 따라 올라가 확인). 파일 상한 25MB.
 - CORS: 브라우저는 `Content-Type: text/plain;charset=utf-8` 로 JSON 을 POST(프리플라이트 없음), 웹앱은 `ContentService` JSON 으로 응답. 배포는 실행 주체 **나**, 액세스 **모든 사용자**.
-- 25MB 초과 파일만 기존 구글 직접 업로드(OAuth)로 보낸다.
+- 25MB 초과 파일만 기존 구글 직접 업로드(OAuth)로 보낸다. 이때만 구글 드라이브 권한 동의 창이 뜬다(약 1시간 유지).
 - 배지: 중계 모드에서는 `드라이브 연결됨 · 자동 유지`(재연결 버튼 숨김). 앱을 열 때 `ping` 으로 조용히 점검하고, 실패해도 업로드할 때 다시 시도한다.
 - 중계 코드 원본은 `apps-script/Code.gs`, 배포본은 `apps-script/Code.deploy.gs`(Apps Script 편집기에 넣은 1줄 빌드), 검증은 `apps-script/test-deploy.mjs`.
 
@@ -305,7 +329,7 @@ Apps Script 1분 폴러(`apps-script/Poller.gs` → `apps-script/Gemini.gs`)가 
 ## 상태
 
 - Firebase 프로젝트 `pickle-office-hub` (Spark 무료), Realtime Database `pickle-office-hub-default-rtdb` (asia-southeast1)
-- 실시간은 SSE 스트리밍(`Accept: text/event-stream`) + **이벤트가 가리키는 경로만 재조회**하는 방식. 스트림이 끊기면 5초 폴링으로 자동 전환되고 30초마다 재연결합니다.
+- 실시간은 Firebase SDK 웹소켓으로 **화면에 필요한 경로만 구독**합니다(`live.js`, 2026-12-30). DB 최상위(`/.json`) 구독은 첨부 원본까지 모두 내려받으므로 쓰지 마세요. 연결이 끊기면 5초 폴링으로 전환되고 자동으로 재연결합니다.
 - 채팅은 최근 200건까지 불러옵니다(`limitToLast=200`). 파일은 메시지에 실린 첨부를 기본으로 보여 주고, `DB 파일함 동기화`로 `rooms/main/files` 전체를 읽어 옵니다.
 - 🧠 **AX 전용 방**(2026-12-16): RTDB 규칙의 `rooms/$room` 이 `rooms/ax/messages`·`rooms/ax/files` 도 허용하므로 저장 경로를 아예 분리했습니다. `check.sh` 는 `rooms/main/messages` 와 `rooms/ax/messages` 를 함께 읽어 `cursor.json` 의 `last_ts`(전체)·`ax_last_ts`(AX 방)를 따로 관리하고, `pending` 항목에 `room`(`"main"`\|"ax")을 붙입니다. AX 방에서는 `@AX전문가`의 답장을 새 지시로 다시 잡지 않습니다(루프 방지).
 - ⚡ **AX 전용 방 실시간 웹훅**(2026-12-16): `app.js` 가 AX 방 글을 `PUT` 한 뒤 `AX_HOOK`(`https://ai-roundtable-studio.lovable.app/api/public/ax-office-hook`)을 `{id, room:"ax", text, from, name}` + `Authorization: Bearer <Firebase ID 토큰>`으로 비동기 호출합니다. 서버(러버블 AI 라운드테이블 앱의 `src/routes/api/public/ax-office-hook.ts` — 원본은 이 저장소 `ax-hook/`)는 호출자 토큰을 Firebase `accounts:lookup`(공개 웹 API 키)으로 검증해 허용 이메일(`infoattack52@gmail.com`·`evve/lovable/ax_expert@pickle-office.local`)일 때만 진행하고, 메시지를 다시 읽어 지식 DB(`ax-data/ax-web-data.json`, 5분 캐시)로 답을 만들어 고정 키 `r_<id>_ax_expert`(`!data.exists()` 규칙으로 중복 차단)에 저장합니다. 지식 DB 는 `python3 work/ax-expert/scripts/sync_web_data.py` 가 `ax-data/` 를 갱신하며, 매일 09:30 자동 학습 뒤 실행됩니다. 5분 감시는 백업이며, 같은 고정 키가 이미 있는 ax 질문은 `check.sh` 가 `pending` 에서 거릅니다.

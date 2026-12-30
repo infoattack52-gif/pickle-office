@@ -194,9 +194,7 @@ let me = { ...IDENTITIES.owner };
 let selectedId = null;
 let streaming = false;
 let pollTimer = null;
-let retryTimer = null;
 let loadedOnce = false;
-let lastFullLoad = 0;
 let fileFilter = 'all';
 let sending = false;
 let staged = [];               // 전송 대기 첨부
@@ -367,7 +365,7 @@ function indexMessages(){
   state.newestMyeongriTs = newestMyeongri;
 }
 
-async function loadAll(opts = {}){
+async function loadAll(){
   try{
     const jobs = [http('GET','members'), http('GET', roomMsgQuery('main')), http('GET', roomMsgQuery('ax')), http('GET', roomMsgQuery('gimun')), http('GET', roomMsgQuery('myeongri')), http('GET', `${ROOM}/tasks`), http('GET', `${ROOM}/drive`), http('GET','agents'), http('GET','handoffs')];
     const [members, messages, axMessages, gimunMessages, myeongriMessages, tasks, drive, agents, handoffs] = await Promise.all(jobs);
@@ -382,35 +380,23 @@ async function loadAll(opts = {}){
     state.handoffs   = normalizeMap(handoffs);
     indexMessages();
     loadedOnce = true;
-    lastFullLoad = Date.now();
     renderAll();
-    if (!opts.quiet) maybeNotify();
+    maybeNotify();
+    cmdOnData();
   }catch(err){
     console.warn('[load]', err);
     if (!streaming) setConn('off');
   }
 }
-async function loadMembers(){
-  try{
-    state.members = normalizeMap(await http('GET','members'));
-    renderPeople(); renderStrip(); renderMentionBar(); renderPersonDetail(); renderOwnerSelects();
-  }catch(e){ console.warn('[members]', e); }
-}
 async function loadTasks(){
+  if (streaming) return;   // 구독이 바로 알려 준다 (live.js)
   try{
     state.tasks = normalizeMap(await http('GET', `${ROOM}/tasks`));
     renderBoard();
   }catch(e){ console.warn('[tasks]', e); }
 }
-async function loadStep3(){
-  try{
-    const [agents, handoffs] = await Promise.all([http('GET','agents'), http('GET','handoffs')]);
-    state.runtime = normalizeMap(agents);
-    state.handoffs = normalizeMap(handoffs);
-    renderBoard(); renderPersonDetail();
-  }catch(e){ console.warn('[step3]', e); }
-}
 async function loadMessages(room = 'main'){
+  if (streaming) return;   // 구독이 바로 알려 준다 (live.js)
   const key = (ROOM_DEFS[room] || ROOM_DEFS.main).store;
   try{
     state[key] = normalizeMap(await http('GET', roomMsgQuery(room)));
@@ -428,182 +414,7 @@ async function loadDriveTree(announce){
   }catch(e){ console.warn('[drive]', e); }
 }
 
-/* ---------- 실시간 스트림 (SSE) ---------- */
-const pending = { members:false, tasks:false, sns:false };
-let pendingTimer = null;
-function flushPending(){
-  pendingTimer = null;
-  if (pending.members){ pending.members = false; loadMembers(); }
-  if (pending.tasks){ pending.tasks = false; loadTasks(); }
-  if (pending.sns){ pending.sns = false; loadSnsHub({ quiet:true }); }
-}
-function queue(kind){
-  pending[kind] = true;
-  if (!pendingTimer) pendingTimer = setTimeout(flushPending, 200);
-}
-
-function handleStreamEvent(ev, payload){
-  if (ev === 'keep-alive' || ev === 'auth_revoked') return;
-  const path = payload && typeof payload.path === 'string' ? payload.path : '';
-  const data = payload ? payload.data : null;
-
-  if (!path || path === '/'){                    // 최초 접속 · 재접속 시 전체 동기화
-    if (!loadedOnce || Date.now() - lastFullLoad > 120000) loadAll({ quiet:true });
-    return;
-  }
-  if (path === '/members'){ queue('members'); return; }
-  let m = path.match(/^\/members\/([^/]+)$/);
-  if (m){
-    const id = m[1];
-    if (ev === 'cancel' || data === null) delete state.members[id];
-    else state.members[id] = { ...(state.members[id] || {}), ...data };
-    renderPeople(); renderStrip(); renderMentionBar(); renderPersonDetail(); renderOwnerSelects();
-    return;
-  }
-  if (path === '/rooms/main/messages'){ loadMessages('main'); return; }
-  if (path === '/rooms/ax/messages'){ loadMessages('ax'); return; }
-  if (path === '/rooms/gimun/messages'){ loadMessages('gimun'); return; }
-  if (path === '/rooms/myeongri/messages'){ loadMessages('myeongri'); return; }
-  m = path.match(/^\/rooms\/(main|ax|gimun|myeongri)\/messages\/([^/]+)$/);
-  if (m){
-    const room = m[1];
-    const id = m[2];
-    const store = messagesOf(room);
-    const before = Object.keys(store).length;
-    if (ev === 'cancel' || data === null) delete store[id];
-    else store[id] = { ...(store[id] || {}), ...data };
-    indexMessages();
-    renderChat(); renderPeople(); renderStrip(); renderPersonDetail(); renderFileBox();
-    if (isDedicated(room)) syncRoomTabs();
-    if (Object.keys(store).length !== before){
-      if (room !== activeRoom) bumpRoomUnread(room, 1);
-      maybeNotify();
-    }
-    return;
-  }
-  if (path === '/rooms/main/tasks' || /^\/rooms\/main\/tasks\/[^/]+$/.test(path)){
-    const t = path.match(/^\/rooms\/main\/tasks\/([^/]+)$/);
-    if (t){
-      const id = t[1];
-      if (ev === 'cancel' || data === null) delete state.tasks[id];
-      else state.tasks[id] = { ...(state.tasks[id] || {}), ...data };
-      renderBoard();
-    } else queue('tasks');
-    return;
-  }
-  if (path.startsWith('/rooms/main/drive')){
-    loadDriveTree();
-    return;
-  }
-  if (path === '/agents' || /^\/agents\/[^/]+\/runtime$/.test(path) || path === '/handoffs' || path.startsWith('/handoffs/')){
-    loadStep3();
-    return;
-  }
-  if (path === '/rooms/ax/files'){
-    state.axFilesStale = true;
-    return;
-  }
-  m = path.match(/^\/rooms\/ax\/files\/([^/]+)$/);
-  if (m && (data === null || typeof data === 'object')){
-    const id = m[1];
-    if (ev === 'cancel' || data === null) delete state.axFiles[id];
-    else state.axFiles[id] = { ...(state.axFiles[id] || {}), ...data, id };
-    renderFileBox();
-    return;
-  }
-  if (path === '/rooms/gimun/files'){
-    state.gimunFilesStale = true;
-    return;
-  }
-  m = path.match(/^\/rooms\/gimun\/files\/([^/]+)$/);
-  if (m && (data === null || typeof data === 'object')){
-    const id = m[1];
-    if (ev === 'cancel' || data === null) delete state.gimunFiles[id];
-    else state.gimunFiles[id] = { ...(state.gimunFiles[id] || {}), ...data, id };
-    renderFileBox();
-    return;
-  }
-  if (path === '/rooms/myeongri/files'){
-    state.myeongriFilesStale = true;
-    return;
-  }
-  m = path.match(/^\/rooms\/myeongri\/files\/([^/]+)$/);
-  if (m && (data === null || typeof data === 'object')){
-    const id = m[1];
-    if (ev === 'cancel' || data === null) delete state.myeongriFiles[id];
-    else state.myeongriFiles[id] = { ...(state.myeongriFiles[id] || {}), ...data, id };
-    renderFileBox();
-    return;
-  }
-  if (path === '/rooms/main/files'){
-    state.filesStale = true;
-    return;
-  }
-  m = path.match(/^\/rooms\/main\/files\/([^/]+)$/);
-  if (m && (data === null || typeof data === 'object')){
-    // 파일함은 지연 로딩이지만, 새로 생긴 파일 한 건은 메타만 바로 합쳐 실시간으로 보여 준다
-    const id = m[1];
-    if (ev === 'cancel' || data === null){
-      delete state.files[id];
-    } else {
-      const prev = state.files[id] || {};
-      state.files[id] = { ...prev, ...data, id: prev.id || id };
-    }
-    renderFileBox();
-    return;
-  }
-  if (path.startsWith('/rooms/main/files')){
-    state.filesStale = true;
-    return;
-  }
-  if (path === '/sns_hub' || path.startsWith('/sns_hub/')){ queue('sns'); return; }
-  // 그 밖의 경로(규칙·설정 등) → 가볍게 무시
-}
-
-async function openStream(){
-  if (streaming) return;
-  streaming = true;
-  /* 스트림도 인증 요청 — 토큰은 연결할 때마다 새로 받아 만료된 토큰으로 붙지 않게 한다 */
-  const streamUrl = authUrl(`${DB}/.json`, await driveIdToken(false));
-  fetch(streamUrl, { headers:{ Accept:'text/event-stream' }, cache:'no-store' })
-    .then(async res => {
-      if (!res.ok || !res.body) throw new Error('stream HTTP ' + res.status);
-      setConn('live');
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let buf = '';
-      for (;;){
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream:true });
-        let i;
-        while ((i = buf.indexOf('\n\n')) >= 0){
-          const chunk = buf.slice(0, i);
-          buf = buf.slice(i + 2);
-          let ev = 'put', dataLine = '';
-          chunk.split('\n').forEach(line => {
-            if (line.startsWith('event:')) ev = line.slice(6).trim();
-            else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
-          });
-          if (!dataLine) continue;
-          let payload = null;
-          try{ payload = JSON.parse(dataLine); }catch(e){ payload = null; }
-          if (payload === null && ev !== 'keep-alive') { loadAll({ quiet:true }); continue; }
-          try{ handleStreamEvent(ev, payload); }catch(e){ console.warn('[event]', e); }
-        }
-      }
-      throw new Error('stream closed');
-    })
-    .catch(err => {
-      streaming = false;
-      console.warn('[stream]', err);
-      setConn('poll');
-      startPolling();
-      clearTimeout(retryTimer);
-      retryTimer = setTimeout(() => { stopPolling(); openStream(); }, 30000);
-    });
-}
-
+/* ---------- 실시간 구독은 live.js · 연결이 안 될 때의 REST 폴링 ---------- */
 function startPolling(){
   if (pollTimer) return;
   pollTimer = setInterval(pollTick, 5000);
@@ -611,8 +422,11 @@ function startPolling(){
 function stopPolling(){
   if (pollTimer){ clearInterval(pollTimer); pollTimer = null; }
 }
+let pollBusy = false;
 async function pollTick(){
   if (streaming) { stopPolling(); return; }
+  if (pollBusy) return;   // 느린 망에서 요청이 겹겹이 쌓이지 않게
+  pollBusy = true;
   /* SSE 가 끊겨 폴링으로 떨어졌을 때도 발행 허브는 30초마다 조용히 맞춘다 (실패해도 다른 폴링에 영향 없음) */
   if (Date.now() - snsHubState.lastLoadAt > 30000) loadSnsHub({ quiet:true });
   try{
@@ -626,6 +440,8 @@ async function pollTick(){
       http('GET','agents'),
       http('GET','handoffs'),
     ]);
+    if (streaming) return;   // 받는 사이 실시간 연결이 붙었다 — 더 새 자료를 덮어쓰지 않는다
+    setConn('poll');         // 잠깐 실패했다가 돌아오면 '연결 끊김'을 바로 푼다
     state.members = normalizeMap(members);
     state.tasks = normalizeMap(tasks);
     state.runtime = normalizeMap(agents);
@@ -639,6 +455,7 @@ async function pollTick(){
     const axChanged = newestAx !== state.newestAxTs;
     const gimunChanged = newestGimun !== state.newestGimunTs;
     const myeongriChanged = newestMyeongri !== state.newestMyeongriTs;
+    const hadLoaded = loadedOnce;
     if (mainChanged || axChanged || gimunChanged || myeongriChanged || !loadedOnce){
       if (mainChanged || !loadedOnce) state.messages = normalizeMap(await http('GET', roomMsgQuery('main')));
       if (axChanged || !loadedOnce) state.axMessages = normalizeMap(await http('GET', roomMsgQuery('ax')));
@@ -647,14 +464,19 @@ async function pollTick(){
       indexMessages();
       loadedOnce = true;
       renderAll();
-      if (axChanged && activeRoom !== 'ax') bumpRoomUnread('ax', 1);
-      if (gimunChanged && activeRoom !== 'gimun') bumpRoomUnread('gimun', 1);
-      if (myeongriChanged && activeRoom !== 'myeongri') bumpRoomUnread('myeongri', 1);
+      if (hadLoaded){   // 첫 로딩은 '새 글'이 아니다
+        if (mainChanged && activeRoom !== 'main') bumpRoomUnread('main', 1);
+        if (axChanged && activeRoom !== 'ax') bumpRoomUnread('ax', 1);
+        if (gimunChanged && activeRoom !== 'gimun') bumpRoomUnread('gimun', 1);
+        if (myeongriChanged && activeRoom !== 'myeongri') bumpRoomUnread('myeongri', 1);
+      }
       maybeNotify();
+      cmdOnData();
       return;
     }
     renderPeople(); renderStrip(); renderMentionBar(); renderPersonDetail(); renderBoard(); renderOwnerSelects();
-  }catch(e){ setConn('off'); }
+  }catch(e){ if (!streaming) setConn('off'); }
+  finally{ pollBusy = false; }
 }
 
 function maybeNotify(){
@@ -2165,8 +1987,11 @@ function driveReady(){
   /* 중계 모드: Firebase 로그인만 되어 있으면 언제나 준비 완료(만료 없음).
      단, 드라이브 중계는 사장님 Google 계정 전용이라 비서·에이전트 계정은 제외한다. */
   if (proxyMode()) return !!firebaseUserEmail() && !isAgentAccount();
-  return !!driveAuth.token && Number(driveAuth.exp) > Date.now() + 30000;
+  return driveTokenReady();
 }
+/* 중계 상한(25MB)을 넘는 파일은 브라우저가 구글에 직접 올린다 → 실제 드라이브 액세스 토큰이 있어야 한다 */
+function driveTokenReady(){ return !!driveAuth.token && Number(driveAuth.exp) > Date.now() + 30000; }
+function needsDirectDrive(size){ return !proxyMode() || (Number(size) || 0) > DRIVE_PROXY_MAX; }
 /* 팝업 로그인 결과의 credential.accessToken 을 곧바로 드라이브 토큰으로 채택한다 */
 function useDriveCredential(res){
   const cred = res && res.credential;
@@ -2262,11 +2087,12 @@ function showDriveHint(msg){
 /* 팝업이 겹치지 않게 진행 중인 연결을 공유한다 */
 let driveConnectPromise = null;
 
-function drivePopupProvider(){
+function drivePopupProvider(direct){
   const provider = new firebase.auth.GoogleAuthProvider();
   /* 중계 모드에서는 드라이브 민감 스코프를 요청하지 않는다 —
-     요청하면 "Google에서 확인하지 않은 앱" 경고가 다시 뜬다. */
-  if (!proxyMode()) provider.addScope(DRIVE_SCOPE);
+     요청하면 "Google에서 확인하지 않은 앱" 경고가 다시 뜬다.
+     25MB 초과 직접 업로드(direct)는 이 권한 없이는 불가능하므로 그때만 요청한다. */
+  if (direct || !proxyMode()) provider.addScope(DRIVE_SCOPE);
   /* 예전에는 prompt:'consent' 로 매번 동의 화면을 다시 눌렀다.
      이미 동의한 계정은 그대로 통과하도록 prompt 를 붙이지 않는다. */
   return provider;
@@ -2275,7 +2101,8 @@ function drivePopupProvider(){
 /* opts.quiet: 업로드 중 자동 복구처럼 조용히 시도할 때(실패 토스트 없이 false) */
 async function connectDrive(opts){
   const quiet = !!(opts && opts.quiet);
-  if (driveReady()) return true;
+  const direct = !!(opts && opts.direct);   // 25MB 초과 직접 업로드용 — 중계와 별개로 드라이브 토큰을 받는다
+  if (direct ? driveTokenReady() : driveReady()) return true;
   if (isAgentAccount()){
     const msg = `비서·에이전트 계정(@pickle-office.local)에서는 ☁️ 드라이브 업로드를 쓸 수 없어요 — 드라이브는 사장님 Google 계정(${OWNER_EMAIL}) 전용입니다. ${MAX_FILE_MB}MB 이하 파일은 웹 파일함으로 올릴 수 있어요.`;
     if (!quiet){ showDriveHint(msg); toast('드라이브 업로드는 사장님 Google 계정 전용이에요'); }
@@ -2296,7 +2123,7 @@ async function connectDrive(opts){
       if (!quiet){ showDriveHint('먼저 Google 계정으로 로그인해 주세요.'); toast('먼저 Google 계정으로 로그인해 주세요'); }
       return false;
     }
-    const provider = drivePopupProvider();
+    const provider = drivePopupProvider(direct);
     if (!quiet) showDriveHint('☁️ 드라이브 연결 중…');
     try{
       let res = null;
@@ -2368,7 +2195,7 @@ async function withDriveAuthRetry(run){
     if (!err || Number(err.status) !== 401) throw err;
     console.warn('[drive] 401 — 새 토큰을 받아 한 번 더 시도');
     clearDriveAuth({ keepEmail: true });
-    const ok = await connectDrive({ quiet: true });
+    const ok = await connectDrive({ quiet: true, direct: true });
     if (!ok) throw err;
     return await run();
   }
@@ -2432,10 +2259,10 @@ async function uploadToDrive(blob, fileMeta, folderId, onProgress){
       webViewLink: out.webViewLink, downloadUrl: out.downloadUrl, thumbnailLink: out.thumbnailLink,
     };
   }
-  if (!driveReady()){
+  if (!driveTokenReady()){
     if (isAgentAccount()) throw new Error(`비서·에이전트 계정에서는 ☁️ 드라이브 업로드를 쓸 수 없어요 — 사장님 Google 계정(${OWNER_EMAIL}) 전용입니다`);
-    const ok = await connectDrive();
-    if (!ok) throw new Error('드라이브 연결이 필요해요 — ☁️ 드라이브 연결을 눌러 주세요');
+    const ok = await connectDrive({ direct: true });
+    if (!ok) throw new Error('25MB가 넘는 파일은 구글 드라이브 권한 동의가 필요해요 — 다시 보내기를 누르고 구글 창에서 “계속”을 눌러 주세요');
   }
   return withDriveAuthRetry(() => uploadToDriveOnce(blob, fileMeta, folderId, onProgress));
 }
@@ -2588,9 +2415,11 @@ async function runDriveUpload(){
   const p = driveProjects().find(x => x.key === (pSel && pSel.value));
   if (!p){ say('프로젝트 폴더 정보가 없어요 — 폴더를 다시 불러와 주세요.'); return; }
 
-  if (!driveReady()){
+  /* 팝업은 버튼을 누른 직후에만 열린다 → 큰 파일이 있으면 올리기 전에 먼저 권한을 받는다 */
+  const direct = files.some(f => needsDirectDrive(f.size));
+  if (direct ? !driveTokenReady() : !driveReady()){
     say('☁️ 구글 드라이브 연결 중… (동의 창이 뜨면 “계속”을 눌러 주세요)');
-    const ok = await connectDrive();
+    const ok = await connectDrive({ direct });
     if (!ok){ say('드라이브 연결이 안 돼 올리지 못했어요. 위 안내를 확인해 주세요.'); return; }
   }
 
@@ -3040,6 +2869,7 @@ function renderBoard(){
         <div class="t-foot">
           <span class="owner" title="${esc(t.assignee || t.owner || '')}">담당 ${esc(t.assignee || t.owner || '미지정')}${aw ? ` · 작업 ${esc(aw)}` : ''}</span>
           <span class="acts">
+            ${st === 'todo' && !t.tag ? `<button type="button" class="btn btn-tiny" data-act="dispatch" title="담당 비서에게 지시를 보내고 답장을 지시 본부에 모읍니다">📣 지시</button>` : ''}
             ${legacyNav && st !== 'todo' ? `<button type="button" class="btn btn-tiny" data-act="prev" title="이전 단계">←</button>` : ''}
             ${legacyNav && st !== 'done' ? `<button type="button" class="btn btn-tiny" data-act="next" title="다음 단계">→</button>` : ''}
             <button type="button" class="btn btn-tiny btn-danger" data-act="del" title="삭제">✕</button>
@@ -3078,6 +2908,7 @@ async function onTaskAction(id, act){
   const t = state.tasks[id];
   if (!t) return;
   try{
+    if (act === 'dispatch'){ await cmdAdopt(id, t.assignee || t.owner); return; }
     if (act === 'del'){
       if (!confirm('이 업무를 삭제할까요?')) return;
       await apiDelete(`${ROOM}/tasks/${id}`);
@@ -3250,11 +3081,13 @@ function tdBottlenecksOf(t){
   if (!owner || owner === '@전체' || owner === '미지정'){
     out.push({ type: 'no-owner', reason: '담당 미지정', detail: '담당 비서가 지정되지 않았어요' });
   }
+  /* 선행 업무가 정상 진행 중이면 순서를 기다리는 것뿐이다. 사라졌거나, 막혔거나, 마감·응답이 늦을 때만 병목으로 본다.
+     (예전에는 모든 후속 업무가 병목으로 잡혀 진짜 막힌 일이 묻혔다) */
   const deps = Array.isArray(t.blockedBy) ? t.blockedBy : (t.blockedBy ? [t.blockedBy] : []);
   deps.forEach(id => {
     const d = state.tasks[id];
-    if (!d || !['done','verified'].includes(d.status || 'todo')){
-      out.push({ type: 'dep', reason: `선행 작업 지연: ${String((d && d.title) || id).slice(0, 26)}`, detail: `선행 작업(${id})이 아직 완료되지 않았어요`, depId: id });
+    if (!d || projIsBlocked(d) || cmdIsStalled(d)){
+      out.push({ type: 'dep', reason: `선행 작업 지연: ${String((d && d.title) || id).slice(0, 26)}`, detail: d ? `선행 작업(${id})이 막혔거나 늦어지고 있어요` : `선행 작업(${id})을 찾을 수 없어요`, depId: id });
     }
   });
   if (t.dueAt && Number(t.dueAt) < Date.now() && !['done','verified'].includes(t.status || 'todo')){
@@ -3629,6 +3462,7 @@ function renderTaskDash(){
   renderHandoffsPanel();
   renderRuntimePanel();
   if (typeof renderProjects === 'function') renderProjects();
+  cmdOnData();
 }
 
 /* ---------- /handoffs 요약 패널 (3단계 S1·S2) ----------
@@ -3755,7 +3589,7 @@ const PROJ_FALLBACK = { key:'etc', name:'기타 업무', order:9 };
 const PROJ_ST_RANK = { blocked:0, rejected:1, submitted:2, doing:3, todo:4, verified:5, done:6 };
 const PROJ_PILL_CLS = { blocked:'pt-pill-blocked', active:'pt-pill-active', wait:'pt-pill-wait', idle:'pt-pill-idle' };
 
-let axisTab = 'projects';
+let axisTab = 'command';
 let projFilter = 'all';
 let projDrawerKey = '';
 let projListSig = '';
@@ -4166,7 +4000,7 @@ function closeChatDrawer(){
 
 /* ---------- 상단 3탭: 프로젝트 · 3D 맵 · 인계·런타임 ---------- */
 function setAxisTab(tab, opts){
-  if (!['projects','map','ops','publish'].includes(tab)) tab = 'projects';
+  if (!['command','projects','map','ops','publish'].includes(tab)) tab = 'command';
   axisTab = tab;
   document.body.setAttribute('data-axis-tab', tab);
   $$('#axisTabs .axis-tab').forEach(b => {
@@ -4174,7 +4008,7 @@ function setAxisTab(tab, opts){
     b.classList.toggle('is-on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  const viewIds = { projects:'#viewProjects', map:'#viewMap', ops:'#viewOps', publish:'#viewPublish' };
+  const viewIds = { command:'#viewCommand', projects:'#viewProjects', map:'#viewMap', ops:'#viewOps', publish:'#viewPublish' };
   Object.keys(viewIds).forEach(v => {
     const el = $(viewIds[v]);
     if (el) el.hidden = v !== tab;
@@ -4202,6 +4036,7 @@ function setAxisTab(tab, opts){
     projListSig = '';
     renderProjects();
   }
+  if (tab === 'command') cmdRender(true);
   if (tab === 'publish'){
     renderSnsHub();
     loadSnsHub({ quiet:true });
@@ -4277,7 +4112,8 @@ function initTimeline(){
     if (projDrawerKey) closeProjDrawer();
   });
 
-  setAxisTab('projects');
+  initCommand();
+  setAxisTab('command');
 }
 
 /* =========================================================
@@ -4344,7 +4180,8 @@ async function sendMessage(text){
   }
 
   /* 드라이브로 올릴 때 권한이 없으면 연결을 시도하고, 실패하면 소용량 파일은 웹 파일함으로 폴백 */
-  if (atts.length && mode === 'drive' && !driveReady()){
+  const direct = mode === 'drive' && atts.some(a => needsDirectDrive(a.size));   // 25MB 초과 → 구글 권한을 먼저 받는다
+  if (atts.length && mode === 'drive' && (direct ? !driveTokenReady() : !driveReady())){
     if (isAgentAccount()){
       if (atts.some(a => localTooBig(a))){
         toast(`☁️ ${MAX_FILE_MB}MB가 넘는 파일은 사장님 Google 계정(${OWNER_EMAIL}) 전용 드라이브로만 올릴 수 있어요`);
@@ -4352,7 +4189,7 @@ async function sendMessage(text){
       }
       mode = 'local';
     } else {
-      const ok = await connectDrive();
+      const ok = await connectDrive({ direct });
       if (!ok){
         if (atts.some(a => localTooBig(a))){
           toast('☁️ 드라이브 연결이 필요해요 — ‘☁️ 드라이브 연결’을 한 번 눌러 구글 동의만 해 주세요. 그 뒤로는 100MB까지 바로 올라가요');
@@ -5436,9 +5273,10 @@ function init(){
   $('#whoSelect').value = Object.keys(IDENTITIES).find(k => IDENTITIES[k].id === me.id) || 'custom';
   if ($('#whoSelect').value === 'custom'){ $('#customName').hidden = false; $('#customName').value = me.name; }
 
-  loadAll().then(() => { touchPresence(); });
   openStream();
-  loadSnsHub({ quiet:true });
+  /* 실시간 연결이 늦거나 막히면 REST 로 한 번 받아 화면을 먼저 채운다 */
+  setTimeout(() => { if (!loadedOnce) loadAll().then(touchPresence); }, 4000);
+  setInterval(cmdOnData, 30000);   // 지시 본부의 무응답·지연 시간 갱신
   setInterval(touchPresence, 120000);
   setInterval(wanderStep, 1500);
 
@@ -5457,7 +5295,7 @@ function init(){
 
   /* 화면으로 돌아오면 한 번 맞춰 보기 */
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && !streaming) loadAll({ quiet:true });
+    if (document.visibilityState === 'visible' && !streaming) loadAll();
   });
 }
 

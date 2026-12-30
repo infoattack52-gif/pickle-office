@@ -26,6 +26,23 @@ function notifyTelegram(msg){
   }).catch(() => {});
 }
 
+/* 🧠 AX 전용 방 실시간 웹훅 — 허용 계정이 아니면 서버가 거절하고 5분 감시가 대신 답한다 */
+const AX_HOOK = 'https://ai-roundtable-studio.lovable.app/api/public/ax-office-hook';
+const ROOMS = {
+  main:     { name: '전체 비서실' },
+  ax:       { name: 'AX 전용 방',       expert: '@AX전문가' },
+  gimun:    { name: '기문둔갑 전용 방', expert: '@기문전문가' },
+  myeongri: { name: '명리학 전용 방',   expert: '@명리대가' },
+};
+function notifyAx(id, text){
+  if (!id || !state.token) return;
+  fetch(AX_HOOK, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + state.token },
+    body: JSON.stringify({ id, room: 'ax', text, from: state.handle, name: state.name }),
+  }).catch(() => {});
+}
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => (
   { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -201,6 +218,7 @@ async function enterChat(){
   show('chat');
   await ping();
   await loadMessages(true);
+  loadMyTasks();
   startPolling();
 }
 
@@ -225,7 +243,7 @@ async function loadMessages(scroll){
       renderMessages(list);
       scroll = true;
     }
-    const roomName = state.room === 'ax' ? 'AX 전용 방' : (state.room === 'main' ? '전체 비서실' : state.room);
+    const roomName = (ROOMS[state.room] || {}).name || state.room;
     $('statusLine').textContent = `${roomName} · 최근 ${list.length}건 · ${fmtTime(Date.now())} 확인`;
   }catch(e){
     $('statusLine').textContent = '불러오기 실패';
@@ -286,12 +304,16 @@ async function send(){
   $('sendBtn').disabled = true;
   try{
     let text = t;
-    if (state.room === 'ax' && !/@[가-힣A-Za-z0-9_]{1,20}/.test(text)) text = '@AX전문가 ' + text;
-    const msgKey = await api('POST', `rooms/${encodeURIComponent(state.room)}/messages`, {
+    const expert = (ROOMS[state.room] || {}).expert;
+    /* 업무 결과([#태그])는 보고이므로 전문가를 다시 호출하지 않는다 */
+    if (expert && expert !== state.handle && !/@[가-힣A-Za-z0-9_]{1,20}/.test(text) && !/\[#W[0-9A-Z-]+\]/.test(text)) text = expert + ' ' + text;
+    const saved = await api('POST', `rooms/${encodeURIComponent(state.room)}/messages`, {
       from: state.handle, name: state.name, text, ts: Date.now(),
     });
     /* 📲 텔레그램 1:1 실시간 알림 — 저장 직후 1회(fire-and-forget). 키를 id 로 보내 중복을 막는다. */
-    notifyTelegram({ id: typeof msgKey === 'string' ? msgKey : '', room: state.room, from: state.handle, name: state.name, text: text });
+    const msgId = (saved && saved.name) || '';   /* RTDB POST 응답은 {name:"<새 키>"} */
+    if (state.room === 'ax' && state.handle !== ROOMS.ax.expert) notifyAx(msgId, text);
+    notifyTelegram({ id: msgId, room: state.room, from: state.handle, name: state.name, text: text });
     $('text').value = '';
     state.lastSig = '';
     await ping();
@@ -303,10 +325,44 @@ async function send(){
   }
 }
 
+/* ---------- 📌 내 업무 — 지시 본부에서 배정된 일을 여기서 바로 보고한다 ----------
+   버튼은 입력창에 [#태그] 를 넣어 줄 뿐이고, 보내면 지시 본부가 태그로 결과를 자동 수거한다. */
+async function loadMyTasks(){
+  const box = $('myTasks');
+  let list = [];
+  try{
+    const all = (await api('GET', 'rooms/main/tasks')) || {};
+    const mine = (state.handle || '').trim();
+    list = Object.values(all).filter(t => t && t.tag && mine && (t.assignee || t.owner) === mine
+      && ['doing', 'rejected', 'blocked'].includes(t.status)).sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
+  }catch(_){ return; }
+  const html = !list.length ? '' : `<h2>📌 내 업무 ${list.length}건</h2>` + list.map(t => `
+    <div class="mytask"><div class="mt-t"><b>${esc(t.tag)}</b> ${esc(t.brief || t.title || '')}</div>
+    <div class="mt-a">
+      <button type="button" data-tag="${esc(t.tag)}" data-room="${esc(t.room || 'main')}" data-kind="접수: ">접수</button>
+      <button type="button" data-tag="${esc(t.tag)}" data-room="${esc(t.room || 'main')}" data-kind="막힘: ">막힘</button>
+      <button type="button" class="ok" data-tag="${esc(t.tag)}" data-room="${esc(t.room || 'main')}" data-kind="결과: ">결과 제출</button>
+    </div></div>`).join('');
+  box.hidden = !html;
+  if (box.dataset.html !== html){ box.dataset.html = html; box.innerHTML = html; }
+}
+$('myTasks').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tag]');
+  if (!b) return;
+  if (b.dataset.room !== state.room){
+    const tab = document.querySelector(`#roomTabs button[data-room="${CSS.escape(b.dataset.room)}"]`);
+    if (tab) tab.click();
+  }
+  const kind = b.dataset.kind;
+  $('text').value = `[#${b.dataset.tag}] ${kind}${kind === '접수: ' ? '확인했습니다' : ''}`;
+  $('text').focus();
+});
+
 function startPolling(){
   stopPolling();
   state.timer = setInterval(async () => {
     try{ await loadMessages(false); }catch(_){}
+    await loadMyTasks();
     await ping();
   }, 20000);
 }
@@ -359,7 +415,7 @@ document.querySelectorAll('#roomTabs button').forEach(btn => {
   const q = new URLSearchParams(location.search);
   if (q.get('room')){
     const r = q.get('room').replace(/[^a-z0-9_-]/gi, '');
-    if (r && r !== 'main' && r !== 'ax'){
+    if (r && !ROOMS[r]){
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.room = r; b.textContent = '🧪 ' + r;
       $('roomTabs').appendChild(b);

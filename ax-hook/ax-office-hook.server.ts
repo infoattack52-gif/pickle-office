@@ -117,8 +117,12 @@ export async function handleAxOfficeHook(db: string, id?: string): Promise<Recor
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...AX_SENDER, text, ts: Date.now() }),
   });
-  // 고정 키가 이미 있으면 RTDB 규칙이 401(permission denied)로 거절한다 → 다른 요청이 이미 답했다.
-  if (posted.status === 401 || posted.status === 412) return { ok: true, skipped: "already answered" };
+  // 고정 키가 이미 있으면 RTDB 규칙이 401(permission denied)로 거절한다.
+  // 인증 만료도 똑같이 401 이므로, 답장이 실제로 있는지 다시 읽어 확인해야 진짜 오류가 묻히지 않는다.
+  if (posted.status === 401 || posted.status === 403 || posted.status === 412) {
+    const again = await hubFetch(`${db}/rooms/ax/messages/${replyKey}.json`);
+    if (again.ok && (await again.json())) return { ok: true, skipped: "already answered" };
+  }
   if (!posted.ok) return { ok: false, error: `reply save failed (${posted.status})` };
   return { ok: true, replied: [AX_SENDER.name], key: replyKey, chars: text.length };
 }
